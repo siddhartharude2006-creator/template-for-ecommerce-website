@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist — Apex Laptop Hub</title>
+  <meta name="description" content="View your saved refurbished laptops and accessories.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/global.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header-component></header-component>
+
+  <main id="main-content" class="py-12">
+    <div class="container">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <h1 class="heading-2 m-0">Saved Wishlist (<span id="wishlist-count">0</span>)</h1>
+        <button type="button" id="wishlist-clear-btn" class="btn btn-outline btn-sm" hidden>Clear Wishlist</button>
+      </div>
+
+      <div id="wishlist-empty" class="card p-6 text-center" hidden>
+        <p class="text-gray-600 mb-4">No items saved in your wishlist yet.</p>
+        <a href="/laptops.html" class="btn btn-primary">Explore Laptops</a>
+      </div>
+
+      <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </div>
+  </main>
+
+  <footer-component></footer-component>
+  <cart-drawer-component></cart-drawer-component>
+
+  <script type="module" src="../main.js"></script>
+  <script type="module">
+    import { api } from '../services/api.js';
+    import { wishlist } from '../services/wishlist.js';
+    import { renderProductCard } from '../services/catalog.js';
+
+    const grid = document.getElementById('wishlist-grid');
+    const emptyEl = document.getElementById('wishlist-empty');
+    const countEl = document.getElementById('wishlist-count');
+    const clearBtn = document.getElementById('wishlist-clear-btn');
+
+    async function renderWishlist() {
+      const slugs = wishlist.getAll();
+      const all = await api.getProducts();
+      const items = slugs.map((s) => all.find((p) => p.slug === s)).filter(Boolean);
+
+      countEl.textContent = String(items.length);
+      clearBtn.hidden = items.length === 0;
+
+      if (!items.length) {
+        emptyEl.hidden = false;
+        grid.innerHTML = '';
+        return;
+      }
+
+      emptyEl.hidden = true;
+      grid.innerHTML = items.map(renderProductCard).join('');
+    }
+
+    clearBtn?.addEventListener('click', () => {
+      wishlist.clear();
+      renderWishlist();
+    });
+
+    window.addEventListener('wishlist:updated', renderWishlist);
+    renderWishlist();
+  </script>
+</body>
+</html>

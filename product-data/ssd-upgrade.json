@@ -1,0 +1,28 @@
+{
+  "slug": "ssd-upgrade",
+  "name": "SSD Upgrade",
+  "category": "service",
+  "price": 0,
+  "currency": "INR",
+  "stock": 999,
+  "specifications": {
+    "description": "Faster boot times and more storage space",
+    "duration": "1-2 hours",
+    "includes": ["SSD module", "Data migration", "OS installation", "Testing"]
+  },
+  "bookingFields": [
+    { "name": "customerName", "type": "text", "label": "Customer Name", "required": true },
+    { "name": "phone", "type": "tel", "label": "Phone Number", "required": true },
+    { "name": "brand", "type": "select", "label": "Laptop Brand", "required": true },
+    { "name": "model", "type": "text", "label": "Laptop Model", "required": true },
+    { "name": "issue", "type": "textarea", "label": "Desired SSD capacity", "required": true },
+    { "name": "preferredDate", "type": "date", "label": "Preferred Date" }
+  ],
+  "images": {
+    "main": "../assets/images/service-ssd.webp",
+    "thumbnail": "../assets/images/service-ssd-thumb.webp"
+  },
+  "tags": ["ssd", "storage", "upgrade", "speed"],
+  "featured": true,
+  "description": "Upgrade to fast NVMe SSD with data migration included."
+}

@@ -1,0 +1,1 @@
+import{c as t}from"./main-DHq4f27g.js";const o=document.getElementById("about-address"),e=document.getElementById("about-contact");o&&(o.textContent=`${t.shop.address}, ${t.shop.city}`);e&&(e.textContent=`Phone: ${t.shop.phone} | WhatsApp: ${t.shop.whatsapp}`);

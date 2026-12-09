@@ -1,0 +1,24 @@
+{
+  "slug": "mechanical-keyboard",
+  "name": "Mechanical Keyboard",
+  "category": "accessory",
+  "brand": "Redragon",
+  "model": "K552",
+  "price": 2999,
+  "currency": "INR",
+  "condition": "New",
+  "stock": 10,
+  "specifications": {
+    "switch-type": "Blue (Clicky)",
+    "layout": "TKL (87 keys)",
+    "backlight": "Red LED",
+    "connection": "Wired USB"
+  },
+  "images": {
+    "main": "../product-images/accessories/mechanical-keyboard/main.webp",
+    "thumbnail": "../product-images/accessories/mechanical-keyboard/thumbnail.webp"
+  },
+  "tags": ["keyboard", "mechanical", "gaming"],
+  "featured": false,
+  "description": "Compact mechanical keyboard with clicky switches."
+}

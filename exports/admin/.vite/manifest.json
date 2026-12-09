@@ -1,0 +1,129 @@
+{
+  "_admin-shell-DTl6xwT-.js": {
+    "file": "assets/admin-shell-DTl6xwT-.js",
+    "name": "admin-shell",
+    "imports": [
+      "_auth-C9w64nOX.js"
+    ]
+  },
+  "_auth-!~{008}~.js": {
+    "file": "assets/auth-DbkYoNH-.css",
+    "src": "_auth-!~{008}~.js"
+  },
+  "_auth-C9w64nOX.js": {
+    "file": "assets/auth-C9w64nOX.js",
+    "name": "auth",
+    "css": [
+      "assets/auth-DbkYoNH-.css"
+    ]
+  },
+  "_content-CJZyYAZe.js": {
+    "file": "assets/content-CJZyYAZe.js",
+    "name": "content",
+    "imports": [
+      "_admin-shell-DTl6xwT-.js"
+    ]
+  },
+  "_pinCodes-htxdbeqR.js": {
+    "file": "assets/pinCodes-htxdbeqR.js",
+    "name": "pinCodes",
+    "imports": [
+      "_auth-C9w64nOX.js",
+      "_admin-shell-DTl6xwT-.js"
+    ]
+  },
+  "_product-form-1SxJPsEt.js": {
+    "file": "assets/product-form-1SxJPsEt.js",
+    "name": "product-form",
+    "imports": [
+      "_products-CfOQTf_z.js",
+      "_admin-shell-DTl6xwT-.js"
+    ]
+  },
+  "_products-CfOQTf_z.js": {
+    "file": "assets/products-CfOQTf_z.js",
+    "name": "products",
+    "imports": [
+      "_admin-shell-DTl6xwT-.js"
+    ]
+  },
+  "content.html": {
+    "file": "assets/content-CGxuDOUn.js",
+    "name": "content",
+    "src": "content.html",
+    "isEntry": true,
+    "imports": [
+      "_auth-C9w64nOX.js",
+      "_admin-shell-DTl6xwT-.js",
+      "_content-CJZyYAZe.js"
+    ]
+  },
+  "dashboard.html": {
+    "file": "assets/dashboard-y5WdytE-.js",
+    "name": "dashboard",
+    "src": "dashboard.html",
+    "isEntry": true,
+    "imports": [
+      "_auth-C9w64nOX.js",
+      "_admin-shell-DTl6xwT-.js",
+      "_product-form-1SxJPsEt.js",
+      "_products-CfOQTf_z.js"
+    ]
+  },
+  "index.html": {
+    "file": "assets/index-It8ou0tt.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "imports": [
+      "_auth-C9w64nOX.js"
+    ]
+  },
+  "pin-codes.html": {
+    "file": "assets/pin-codes-BURM_j35.js",
+    "name": "pin-codes",
+    "src": "pin-codes.html",
+    "isEntry": true,
+    "imports": [
+      "_auth-C9w64nOX.js",
+      "_admin-shell-DTl6xwT-.js",
+      "_pinCodes-htxdbeqR.js"
+    ]
+  },
+  "products.html": {
+    "file": "assets/products-Nc58Wja3.js",
+    "name": "products",
+    "src": "products.html",
+    "isEntry": true,
+    "imports": [
+      "_auth-C9w64nOX.js",
+      "_admin-shell-DTl6xwT-.js",
+      "_product-form-1SxJPsEt.js",
+      "_products-CfOQTf_z.js"
+    ]
+  },
+  "quick-stock.html": {
+    "file": "assets/quick-stock-VRt5gl2u.js",
+    "name": "quick-stock",
+    "src": "quick-stock.html",
+    "isEntry": true,
+    "imports": [
+      "_auth-C9w64nOX.js",
+      "_admin-shell-DTl6xwT-.js",
+      "_products-CfOQTf_z.js"
+    ]
+  },
+  "settings.html": {
+    "file": "assets/settings-CJ2aMaa4.js",
+    "name": "settings",
+    "src": "settings.html",
+    "isEntry": true,
+    "imports": [
+      "_auth-C9w64nOX.js",
+      "_admin-shell-DTl6xwT-.js",
+      "_products-CfOQTf_z.js",
+      "_pinCodes-htxdbeqR.js",
+      "_content-CJZyYAZe.js"
+    ]
+  }
+}

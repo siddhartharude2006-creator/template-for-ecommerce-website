@@ -1,0 +1,33 @@
+<!-- Price Display Component -->
+<!-- Usage: Include this HTML and customize with data attributes -->
+<!-- BEM: c-price-display, c-price-display--*, c-price-display__* -->
+
+<div class="c-price-display" data-price="38999" data-original-price="45999" data-currency="INR">
+  <span class="c-price-display__current">₹38,999</span>
+  <span class="c-price-display__original">₹45,999</span>
+  <span class="c-price-display__discount">15% OFF</span>
+</div>
+
+<!-- Without discount -->
+<div class="c-price-display" data-price="1299" data-currency="INR">
+  <span class="c-price-display__current">₹1,299</span>
+</div>
+
+<!-- Large variant for product detail -->
+<div class="c-price-display c-price-display--lg" data-price="38999" data-original-price="45999" data-currency="INR">
+  <span class="c-price-display__current">₹38,999</span>
+  <span class="c-price-display__original">₹45,999</span>
+  <span class="c-price-display__discount">15% OFF</span>
+</div>
+
+<!-- Compact variant for cards -->
+<div class="c-price-display c-price-display--sm" data-price="38999" data-original-price="45999" data-currency="INR">
+  <span class="c-price-display__current">₹38,999</span>
+  <span class="c-price-display__original">₹45,999</span>
+  <span class="c-price-display__discount">15% OFF</span>
+</div>
+
+<!-- No original price -->
+<div class="c-price-display" data-price="1299" data-currency="INR">
+  <span class="c-price-display__current">₹1,299</span>
+</div>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account &amp; Order History — Apex Laptop Hub</title>
+  <meta name="description" content="Sign in, register, manage your profile, and view order history.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/global.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header-component></header-component>
+
+  <main id="main-content" class="py-12">
+    <div class="container max-w-4xl space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="heading-2 m-0">Customer Account &amp; Orders</h1>
+        <button type="button" id="acc-logout-btn" class="btn btn-outline btn-sm" hidden>Sign Out</button>
+      </div>
+
+      <!-- Auth Forms (Logged Out) -->
+      <div id="acc-auth-section" class="grid grid-cols-1 md:grid-cols-2 gap-6" hidden>
+        <section class="card p-6">
+          <h2 class="heading-3 mb-4">Sign In</h2>
+          <form id="customer-login-form" class="space-y-4" novalidate>
+            <div>
+              <label for="login-email" class="form-label">Email <span class="text-error">*</span></label>
+              <input id="login-email" name="email" type="email" class="form-input" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="login-password" class="form-label">Password <span class="text-error">*</span></label>
+              <div class="flex gap-2">
+                <input id="login-password" name="password" type="password" class="form-input" autocomplete="current-password" required>
+                <button type="button" class="btn btn-outline btn-sm" data-toggle-pw="login-password">Show</button>
+              </div>
+            </div>
+            <p id="login-err" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary w-full">Sign In</button>
+          </form>
+        </section>
+
+        <section class="card p-6">
+          <h2 class="heading-3 mb-4">Create Account</h2>
+          <form id="customer-register-form" class="space-y-4" novalidate>
+            <div>
+              <label for="reg-name" class="form-label">Full Name <span class="text-error">*</span></label>
+              <input id="reg-name" name="name" type="text" class="form-input" autocomplete="name" required>
+            </div>
+            <div>
+              <label for="reg-email" class="form-label">Email <span class="text-error">*</span></label>
+              <input id="reg-email" name="email" type="email" class="form-input" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="reg-phone" class="form-label">Phone Number</label>
+              <input id="reg-phone" name="phone" type="tel" class="form-input" autocomplete="tel" placeholder="+91 98765 43210">
+            </div>
+            <div>
+              <label for="reg-password" class="form-label">Password (8+ chars, letters &amp; numbers) <span class="text-error">*</span></label>
+              <div class="flex gap-2">
+                <input id="reg-password" name="password" type="password" class="form-input" autocomplete="new-password" required>
+                <button type="button" class="btn btn-outline btn-sm" data-toggle-pw="reg-password">Show</button>
+              </div>
+            </div>
+            <p id="reg-err" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-secondary w-full">Create Account</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Profile Section (Logged In) -->
+      <section id="acc-profile-section" class="card p-6" hidden>
+        <h2 class="heading-3 mb-4">My Profile</h2>
+        <form id="customer-profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="prof-name" class="form-label">Full Name</label>
+            <input id="prof-name" name="name" type="text" class="form-input" required>
+          </div>
+          <div>
+            <label for="prof-email" class="form-label">Email</label>
+            <input id="prof-email" name="email" type="email" class="form-input" disabled>
+          </div>
+          <div>
+            <label for="prof-phone" class="form-label">Phone Number</label>
+            <input id="prof-phone" name="phone" type="tel" class="form-input">
+          </div>
+          <div>
+            <label for="prof-pin" class="form-label">Default PIN Code</label>
+            <input id="prof-pin" name="pinCode" type="text" maxlength="6" class="form-input">
+          </div>
+          <div class="sm:col-span-2" style="grid-column: 1 / -1;">
+            <label for="prof-address" class="form-label">Saved Delivery Address</label>
+            <input id="prof-address" name="address" type="text" class="form-input">
+          </div>
+          <div class="sm:col-span-2" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Order History -->
+      <section id="orders" class="card p-6">
+        <h2 class="heading-3 mb-4">Order History</h2>
+        <div id="order-history-list" class="space-y-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer-component></footer-component>
+  <cart-drawer-component></cart-drawer-component>
+
+  <script type="module" src="../main.js"></script>
+  <script type="module">
+    import { customerAuth } from '../services/customerAuth.js';
+    import { orders } from '../services/orders.js';
+    import { showToast } from '../services/forms.js';
+    import { escapeHtml } from '../services/utils.js';
+
+    const authSection = document.getElementById('acc-auth-section');
+    const profileSection = document.getElementById('acc-profile-section');
+    const logoutBtn = document.getElementById('acc-logout-btn');
+    const ordersList = document.getElementById('order-history-list');
+
+    document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.togglePw);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? 'Hide' : 'Show';
+      });
+    });
+
+    function render() {
+      const user = customerAuth.getCurrentUser();
+      authSection.hidden = Boolean(user);
+      profileSection.hidden = !user;
+      logoutBtn.hidden = !user;
+
+      if (user) {
+        const pf = document.getElementById('customer-profile-form');
+        pf.elements.name.value = user.name || '';
+        pf.elements.email.value = user.email || '';
+        pf.elements.phone.value = user.phone || '';
+        pf.elements.pinCode.value = user.pinCode || '';
+        pf.elements.address.value = user.address || '';
+      }
+
+      const list = user ? orders.getByCustomerEmail(user.email) : orders.getAll();
+      if (!list.length) {
+        ordersList.innerHTML = `
+          <p class="text-sm text-gray-600 m-0">No orders placed yet. <a href="/laptops.html">Browse laptops</a> to place your first order.</p>`;
+        return;
+      }
+
+      ordersList.innerHTML = list
+        .map(
+          (o) => `
+          <div class="border rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-semibold text-primary m-0">${escapeHtml(o.id)} · <span class="badge badge-success">${escapeHtml(o.status)}</span></p>
+              <p class="text-xs text-gray-500 m-0 mt-1">${new Date(o.createdAt).toLocaleString('en-IN')} · ${o.items.length} item(s) · ${escapeHtml(o.paymentMethod.toUpperCase())}</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <strong>₹${Number(o.total || 0).toLocaleString('en-IN')}</strong>
+              <a href="/order-confirmation.html?id=${encodeURIComponent(o.id)}" class="btn btn-outline btn-sm">View Receipt</a>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    document.getElementById('customer-login-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('login-err');
+      errEl.hidden = true;
+      const fd = new FormData(e.target);
+      try {
+        await customerAuth.login({ email: fd.get('email'), password: fd.get('password') });
+        showToast('Signed in successfully!', 'success');
+        e.target.reset();
+        render();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.hidden = false;
+      }
+    });
+
+    document.getElementById('customer-register-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('reg-err');
+      errEl.hidden = true;
+      const fd = new FormData(e.target);
+      try {
+        await customerAuth.register({
+          name: fd.get('name'),
+          email: fd.get('email'),
+          phone: fd.get('phone'),
+          password: fd.get('password'),
+        });
+        showToast('Account created & signed in!', 'success');
+        e.target.reset();
+        render();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.hidden = false;
+      }
+    });
+
+    document.getElementById('customer-profile-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      try {
+        customerAuth.updateProfile({
+          name: fd.get('name'),
+          phone: fd.get('phone'),
+          pinCode: fd.get('pinCode'),
+          address: fd.get('address'),
+        });
+        showToast('Profile saved!', 'success');
+        render();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    logoutBtn?.addEventListener('click', () => {
+      customerAuth.logout();
+      showToast('Signed out.', 'info');
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

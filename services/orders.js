@@ -1,0 +1,157 @@
+import { api } from './api.js';
+import { getDeliveryCharge, requiresHighValueConfirmation } from './config.js';
+import { cart } from './cart.js';
+
+const ORDERS_KEY = 'laptop-shop-orders';
+const PRODUCTS_OVERRIDES_KEY = 'admin_products_map';
+const LAST_SUBMIT_KEY = 'laptop-shop-last-order-token';
+
+function readOrders() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeOrders(list) {
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
+}
+
+function generateOrderId() {
+  const datePart = new Date().toISOString().slice(0, 10).replaceAll('-', '');
+  const randPart = Math.floor(1000 + Math.random() * 9000);
+  return `ORD-${datePart}-${randPart}`;
+}
+
+export const orders = {
+  getAll() {
+    return readOrders().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  },
+
+  getById(orderId) {
+    return readOrders().find((o) => o.id === orderId) || null;
+  },
+
+  getByCustomerEmail(email) {
+    const target = String(email || '').trim().toLowerCase();
+    if (!target) return [];
+    return this.getAll().filter((o) => (o.customer?.email || '').toLowerCase() === target);
+  },
+
+  async placeOrder({
+    customer,
+    deliveryMethod,
+    address = null,
+    paymentMethod,
+    paymentSimulation = 'success',
+    idempotencyKey = '',
+  }) {
+    if (idempotencyKey) {
+      const existing = readOrders().find((o) => o.idempotencyKey === idempotencyKey);
+      if (existing) return existing;
+    }
+
+    const lastSubmit = sessionStorage.getItem(LAST_SUBMIT_KEY);
+    if (lastSubmit) {
+      const [token, ts] = lastSubmit.split('|');
+      if (token === idempotencyKey && Date.now() - Number(ts) < 10000) {
+        const recent = readOrders().find((o) => o.idempotencyKey === idempotencyKey);
+        if (recent) return recent;
+      }
+    }
+
+    const items = [...(cart.items || [])];
+    if (!items.length) {
+      throw new Error('Your cart is empty.');
+    }
+
+    // Re-validate stock and fresh prices from catalog before confirming order
+    const verifiedItems = [];
+    for (const item of items) {
+      const slug = item.slug || item.productId;
+      const qty = Math.max(1, Number(item.qty || item.quantity || 1));
+      const product = await api.getProduct(slug);
+      if (!product) {
+        throw new Error(`Product "${item.name || slug}" is no longer available.`);
+      }
+      if (product.category !== 'service') {
+        const available = Number(product.stock ?? 0);
+        if (available < qty) {
+          throw new Error(
+            available <= 0
+              ? `"${product.name}" just went out of stock.`
+              : `Only ${available} unit(s) of "${product.name}" remaining in stock.`
+          );
+        }
+      }
+      verifiedItems.push({
+        slug: product.slug,
+        name: product.name,
+        category: product.category,
+        price: Number(product.price || 0),
+        qty,
+        image: item.image,
+      });
+    }
+
+    if (paymentSimulation === 'fail') {
+      throw new Error('Payment authorization was declined (sandbox failure test). No order placed.');
+    }
+
+    const subtotal = verifiedItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+    const deliveryCharge = deliveryMethod === 'delivery' ? getDeliveryCharge(subtotal) : 0;
+    const total = subtotal + deliveryCharge;
+
+    // Deduct stock in local catalog overrides
+    let overrides = {};
+    try {
+      overrides = JSON.parse(localStorage.getItem(PRODUCTS_OVERRIDES_KEY) || '{}');
+    } catch {
+      overrides = {};
+    }
+    for (const vItem of verifiedItems) {
+      if (vItem.category !== 'service') {
+        const current = await api.getProduct(vItem.slug);
+        if (current) {
+          overrides[vItem.slug] = {
+            ...current,
+            stock: Math.max(0, Number(current.stock ?? 0) - vItem.qty),
+          };
+        }
+      }
+    }
+    localStorage.setItem(PRODUCTS_OVERRIDES_KEY, JSON.stringify(overrides));
+
+    const order = {
+      id: generateOrderId(),
+      idempotencyKey,
+      createdAt: new Date().toISOString(),
+      status:
+        paymentMethod === 'cod' || paymentMethod === 'pickup'
+          ? 'Confirmed (Pay on Delivery/Pickup)'
+          : 'Paid & Confirmed',
+      highValueConfirmation: requiresHighValueConfirmation(subtotal),
+      customer,
+      deliveryMethod,
+      address,
+      paymentMethod,
+      items: verifiedItems,
+      subtotal,
+      deliveryCharge,
+      total,
+    };
+
+    const list = readOrders();
+    list.push(order);
+    writeOrders(list);
+
+    if (idempotencyKey) {
+      sessionStorage.setItem(LAST_SUBMIT_KEY, `${idempotencyKey}|${Date.now()}`);
+    }
+
+    await cart.clear();
+    return order;
+  },
+};

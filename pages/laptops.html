@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refurbished Laptops — Shop Online with Local Pickup & Delivery</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Buy refurbished laptops online with store pickup & local delivery. HP, Dell, Lenovo, Asus, Acer & Apple. 6-month warranty.">
+  <meta name="keywords" content="refurbished laptops, used laptops, laptop shop, laptop buying guide">
+  <meta name="author" content="Laptop Shop">
+
+  <!-- JSON-LD Schema -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Refurbished Laptops",
+    "description": "Buy refurbished laptops online with store pickup & local delivery",
+    "url": "/laptops.html",
+    "about": {
+      "@type": "Thing",
+      "name": "Refurbished laptops"
+    }
+  }
+  </script>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <!-- Global CSS -->
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <style>
+    .filter-sidebar-mobile { display: block; }
+    .filter-sidebar-desktop { display: none; }
+    @media (min-width: 1024px) {
+      .filter-sidebar-mobile { display: none; }
+      .filter-sidebar-desktop { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  <header-component></header-component>
+
+  <!-- Main Content -->
+  <main id="main-content">
+
+    <!-- Main Content Area -->
+    <div class="pt-4 sm:pt-6 pb-8">
+      <div class="container mx-auto">
+        
+        <!-- Responsive Filter & Sort Bar -->
+        <div class="filter-bar mb-6" id="laptop-filter-bar">
+          <h2 class="font-semibold text-primary mb-4">Refurbished Laptops</h2>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="laptop-grid">
+          <!-- Laptops injected by JS -->
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer-component></footer-component>
+
+  <!-- Cart Drawer -->
+  <cart-drawer-component></cart-drawer-component>
+
+  <script type="module" src="../main.js"></script>
+</body>
+</html>

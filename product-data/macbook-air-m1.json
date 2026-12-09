@@ -1,0 +1,37 @@
+{
+  "slug": "macbook-air-m1",
+  "name": "MacBook Air M1",
+  "category": "laptop",
+  "brand": "Apple",
+  "model": "M1",
+  "price": 54999,
+  "originalPrice": 89999,
+  "currency": "INR",
+  "condition": "Excellent",
+  "conditionGrade": "Excellent",
+  "warrantyMonths": 6,
+  "stock": 1,
+  "specifications": {
+    "processor": "Apple M1 Chip",
+    "ram": "8 GB Unified",
+    "storage": "256 GB SSD",
+    "display": "13.3\" Retina (2560×1600)",
+    "graphics": "Apple 7-core GPU",
+    "battery": "49.9 Wh, ~15 hrs claimed",
+    "os": "macOS Sonoma (upgradable)",
+    "ports": ["2× Thunderbolt/USB-C", "Headphone jack"],
+    "weight": "1.29 kg"
+  },
+  "images": {
+    "main": "../product-images/macbook-air-m1/main.webp",
+    "gallery": [
+      "../product-images/macbook-air-m1/gallery-1.webp",
+      "../product-images/macbook-air-m1/gallery-2.webp"
+    ],
+    "thumbnail": "../product-images/macbook-air-m1/thumbnail.webp"
+  },
+  "useCases": ["Coding", "Business", "Design"],
+  "tags": ["refurbished", "m1-chip", "apple"],
+  "featured": true,
+  "description": "Apple Silicon performance with all-day battery life."
+}

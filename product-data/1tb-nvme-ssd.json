@@ -1,0 +1,24 @@
+{
+  "slug": "1tb-nvme-ssd",
+  "name": "1TB NVMe SSD",
+  "category": "accessory",
+  "brand": "Samsung",
+  "model": "980",
+  "price": 5999,
+  "currency": "INR",
+  "condition": "New",
+  "stock": 8,
+  "specifications": {
+    "capacity": "1 TB",
+    "type": "NVMe M.2 2280",
+    "read-speed": "3500 MB/s",
+    "write-speed": "3000 MB/s"
+  },
+  "images": {
+    "main": "../product-images/accessories/1tb-nvme-ssd/main.webp",
+    "thumbnail": "../product-images/accessories/1tb-nvme-ssd/thumbnail.webp"
+  },
+  "tags": ["ssd", "nvme", "storage", "upgrade"],
+  "featured": false,
+  "description": "High-speed NVMe SSD for laptop upgrades."
+}

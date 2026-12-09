@@ -1,0 +1,33 @@
+<!-- Service Card Component -->
+<div class="c-service-card group" data-component="service-card" tabindex="0" role="button" aria-label="{{serviceName}} service">
+  <div class="c-service-card__wrapper">
+    <!-- Icon -->
+    <div class="c-service-card__icon aspect-w-1 aspect-h-1 flex items-center justify-center mb-4">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+        <path d="M2 17l10 5 10-5"/>
+        <path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+
+    <!-- Content -->
+    <div class="c-service-card__content p-4 flex flex-col flex-1">
+      <h3 class="c-service-card__title line-clamp-2 text-sm font-medium text-gray-900 mb-2">{{serviceName}}</h3>
+
+      <p class="c-service-card__description text-xs text-gray-500 line-clamp-2">
+        {{serviceDescription}}
+      </p>
+    </div>
+
+    <!-- CTA -->
+    <div class="c-service-card__cta flex items-center justify-between pt-3">
+      <span class="c-service-card__price text-sm font-medium text-primary">
+        From {{serviceStartingPrice}} INR
+      </span>
+      <a href="/service-booking.html?service={{serviceSlug}}" class="c-service-card__link text-accent text-sm font-medium hover:underline transition-colors">
+        Book Now
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 5 19"></polyline></svg>
+      </a>
+    </div>
+  </div>
+</div>

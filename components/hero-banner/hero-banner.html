@@ -1,0 +1,62 @@
+<!-- Homepage Hero Banner Component -->
+<section class="c-hero-banner" data-component="hero-banner" aria-labelledby="hero-banner-title">
+  <div class="c-hero-banner__bg" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);">
+    <div class="c-hero-banner__overlay"></div>
+  </div>
+
+  <div class="c-hero-banner__container">
+    <div class="container">
+      <div class="c-hero-banner__content flex flex-col sm:flex-row gap-8 items-center justify-center py-16 sm:py-24">
+        <!-- Text Content -->
+        <div class="c-hero-banner__text sm:w-1/2">
+          <span class="c-hero-banner__subtitle text-accent text-sm font-medium uppercase tracking-wider mb-4">Best Laptops Near You</span>
+
+          <h1 id="hero-banner-title" class="c-hero-banner__headline text-5xl sm:text-6xl lg:text-7xl font-display font-bold text-white leading-tight mb-6">
+            Best Laptops Near You — New, Refurbished & Upgraded
+          </h1>
+
+          <div class="c-hero-banner__cta flex flex-col sm:flex-row gap-4 mb-8">
+            <a href="/laptops.html" class="c-hero-banner__cta-primary btn btn-primary btn-lg cta-btn">
+              Shop Laptops
+            </a>
+            <a href="/accessories.html" class="c-hero-banner__cta-secondary btn btn-accent btn-lg cta-btn">
+              Shop Accessories
+            </a>
+            <a href="/service-booking.html" class="c-hero-banner__cta-tertiary btn btn-ghost btn-lg cta-btn">
+              Book a Service
+            </a>
+          </div>
+
+          <p class="c-hero-banner__excerpt text-gray-400 text-base sm:text-lg leading-relaxed max-w-lg">
+            Tested, graded, and ready to ship with 6-month shop warranty. Local delivery available.
+          </p>
+        </div>
+
+        <!-- Visual / Featured Laptop -->
+        <div class="c-hero-banner__visual sm:w-1/2">
+          <div class="c-hero-banner__featured-item relative">
+            <div class="c-hero-banner__featured-image aspect-w-4 aspect-h3 relative overflow-hidden rounded-lg">
+              <img
+                src="{{featuredLaptopImage}}"
+                alt="Featured refurbished laptop"
+                class="w-full h-full object-cover transition-transform duration-750 ease-out hover:scale-105"
+                loading="lazy"
+              />
+              {{#if featuredLaptopBadge}}
+              <span class="c-hero-banner__badge absolute top-3 left-3 px-2 py-1 text-xs font-medium rounded" style="background: var(--color-excellent); color: var(--color-white);">
+                {{featuredLaptopBadge}}
+              </span>
+              {{/if}}
+            </div>
+
+            {{#if featuredLaptopSpecs}}
+            <div class="c-hero-banner__specs absolute bottom-3 left-3 text-xs text-gray-200">
+              {{featuredLaptopSpecs}}
+            </div>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

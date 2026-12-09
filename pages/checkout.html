@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Apex Laptop Hub</title>
+  <meta name="description" content="Complete your laptop or accessory order with Store Pickup or Local Delivery.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/global.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header-component></header-component>
+
+  <main id="main-content" class="py-12">
+    <div class="container">
+      <h1 class="heading-2 mb-6">Checkout</h1>
+
+      <div id="checkout-empty" class="card p-6 text-center" hidden>
+        <p class="text-lg text-gray-600 mb-4">Your cart is empty. Add a laptop or accessory before checking out.</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="/laptops.html" class="btn btn-primary">Shop Laptops</a>
+          <a href="/accessories.html" class="btn btn-outline">Shop Accessories</a>
+        </div>
+      </div>
+
+      <div id="checkout-layout" class="grid grid-cols-1 lg:grid-cols-3 gap-8" hidden>
+        <form id="checkout-form" class="lg:col-span-2 space-y-6" style="grid-column: span 2 / span 2;" novalidate>
+          <section class="card p-6">
+            <h2 class="heading-3 mb-4">1. Customer Details</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="co-name" class="form-label">Full Name <span class="text-error">*</span></label>
+                <input id="co-name" name="name" type="text" class="form-input" autocomplete="name" required>
+              </div>
+              <div>
+                <label for="co-phone" class="form-label">Phone Number <span class="text-error">*</span></label>
+                <input id="co-phone" name="phone" type="tel" class="form-input" autocomplete="tel" placeholder="+91 98765 43210" required>
+              </div>
+              <div class="sm:col-span-2" style="grid-column: 1 / -1;">
+                <label for="co-email" class="form-label">Email Address <span class="text-error">*</span></label>
+                <input id="co-email" name="email" type="email" class="form-input" autocomplete="email" required>
+              </div>
+            </div>
+          </section>
+
+          <section class="card p-6">
+            <h2 class="heading-3 mb-4">2. Fulfillment Method</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <label class="border rounded-lg p-4 cursor-pointer flex items-start gap-3">
+                <input type="radio" name="deliveryMethod" value="pickup" checked>
+                <div>
+                  <strong class="block text-primary">Store Pickup (Free)</strong>
+                  <span class="text-xs text-gray-500" id="co-pickup-info">Collect &amp; inspect at our shop</span>
+                </div>
+              </label>
+              <label class="border rounded-lg p-4 cursor-pointer flex items-start gap-3">
+                <input type="radio" name="deliveryMethod" value="delivery">
+                <div>
+                  <strong class="block text-primary">Local Delivery</strong>
+                  <span class="text-xs text-gray-500">₹99 (Free above ₹20,000) · Select PIN codes</span>
+                </div>
+              </label>
+            </div>
+
+            <div id="co-address-fields" class="space-y-4" hidden>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="co-pin" class="form-label">6-Digit Delivery PIN Code <span class="text-error">*</span></label>
+                  <div class="flex gap-2">
+                    <input id="co-pin" name="pinCode" type="text" maxlength="6" class="form-input" autocomplete="postal-code" placeholder="e.g., 560001">
+                    <button type="button" id="co-check-pin" class="btn btn-outline btn-sm">Check</button>
+                  </div>
+                  <p id="co-pin-status" class="text-xs mt-1" hidden></p>
+                </div>
+                <div>
+                  <label for="co-city" class="form-label">City / Area <span class="text-error">*</span></label>
+                  <input id="co-city" name="city" type="text" class="form-input" autocomplete="address-level2" placeholder="Bengaluru">
+                </div>
+              </div>
+              <div>
+                <label for="co-street" class="form-label">Street Address &amp; Landmark <span class="text-error">*</span></label>
+                <textarea id="co-street" name="street" class="form-input" rows="2" autocomplete="street-address" placeholder="House/Flat No., Building, Road, Landmark"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="card p-6">
+            <h2 class="heading-3 mb-4">3. Payment Method</h2>
+            <div id="co-payment-methods" class="space-y-3"></div>
+            <div id="co-sandbox-row" class="mt-4 p-3 bg-gray-50 border rounded-lg">
+              <label for="co-sandbox-outcome" class="form-label">Sandbox Payment Simulation (Test Environment)</label>
+              <select id="co-sandbox-outcome" name="sandboxOutcome" class="form-input">
+                <option value="success">Simulate Payment Success</option>
+                <option value="fail">Simulate Payment Failure (Declined)</option>
+              </select>
+            </div>
+          </section>
+
+          <div id="co-error-box" class="p-4 border rounded-lg text-sm" style="background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;" role="alert" hidden></div>
+
+          <button type="submit" id="co-submit-btn" class="btn btn-primary btn-lg w-full">
+            Place Order
+          </button>
+        </form>
+
+        <aside class="card p-6" style="align-self:start;">
+          <h2 class="heading-3 mb-4">Order Summary</h2>
+          <div id="co-items" class="space-y-3 mb-4"></div>
+          <div class="border-t pt-4 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Subtotal</span>
+              <strong id="co-subtotal">₹0</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Delivery</span>
+              <strong id="co-delivery">₹0</strong>
+            </div>
+            <div class="flex justify-between text-base pt-2 border-t">
+              <strong>Total</strong>
+              <strong id="co-total" class="text-primary">₹0</strong>
+            </div>
+          </div>
+          <div id="co-high-value-note" class="mt-4 p-3 rounded-lg text-xs" style="background:#D1FAE5;color:#065F46;" hidden>
+            High-value order: our team will confirm via WhatsApp/call prior to dispatch.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer-component></footer-component>
+  <cart-drawer-component></cart-drawer-component>
+
+  <script type="module" src="../main.js"></script>
+  <script type="module">
+    import { cart } from '../services/cart.js';
+    import { config, getDeliveryCharge, requiresHighValueConfirmation } from '../services/config.js';
+    import { delivery } from '../services/delivery.js';
+    import { payments } from '../services/payments.js';
+    import { orders } from '../services/orders.js';
+    import { customerAuth } from '../services/customerAuth.js';
+    import { validators, showToast } from '../services/forms.js';
+    import { escapeHtml } from '../services/utils.js';
+
+    const emptyEl = document.getElementById('checkout-empty');
+    const layoutEl = document.getElementById('checkout-layout');
+    const form = document.getElementById('checkout-form');
+    const addressFields = document.getElementById('co-address-fields');
+    const pinInput = document.getElementById('co-pin');
+    const pinStatus = document.getElementById('co-pin-status');
+    const paymentMethodsEl = document.getElementById('co-payment-methods');
+    const sandboxRow = document.getElementById('co-sandbox-row');
+    const errorBox = document.getElementById('co-error-box');
+    const submitBtn = document.getElementById('co-submit-btn');
+
+    let deliveryMethod = localStorage.getItem('laptop-shop-delivery-method') || 'pickup';
+    let selectedPayment = 'upi';
+    let isSubmitting = false;
+    const idempotencyKey = `IDEM-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+    async function initCheckout() {
+      await cart.init();
+      if (!cart.items.length) {
+        emptyEl.hidden = false;
+        layoutEl.hidden = true;
+        return;
+      }
+
+      emptyEl.hidden = true;
+      layoutEl.hidden = false;
+
+      const pickupEl = document.getElementById('co-pickup-info');
+      if (pickupEl) pickupEl.textContent = `${config.shop.address}, ${config.shop.city}`;
+
+      const user = customerAuth.getCurrentUser();
+      const savedDraft = JSON.parse(sessionStorage.getItem('laptop-shop-checkout-draft') || '{}');
+      form.elements.name.value = savedDraft.name || user?.name || '';
+      form.elements.email.value = savedDraft.email || user?.email || '';
+      form.elements.phone.value = savedDraft.phone || user?.phone || '';
+      form.elements.pinCode.value = savedDraft.pinCode || localStorage.getItem('laptop-shop-delivery-pin') || user?.pinCode || '';
+      form.elements.city.value = savedDraft.city || '';
+      form.elements.street.value = savedDraft.street || user?.address || '';
+      if (savedDraft.deliveryMethod) deliveryMethod = savedDraft.deliveryMethod;
+
+      form.querySelectorAll('input[name="deliveryMethod"]').forEach((r) => {
+        r.checked = r.value === deliveryMethod;
+      });
+      addressFields.hidden = deliveryMethod !== 'delivery';
+
+      await renderSummaryAndPayments();
+    }
+
+    async function renderSummaryAndPayments() {
+      const items = cart.items || [];
+      if (!items.length) {
+        emptyEl.hidden = false;
+        layoutEl.hidden = true;
+        return;
+      }
+
+      const itemsEl = document.getElementById('co-items');
+      itemsEl.innerHTML = items
+        .map((item) => {
+          const qty = Number(item.qty || item.quantity || 1);
+          const lineTotal = Number(item.price || 0) * qty;
+          return `
+            <div class="flex justify-between items-start gap-2 text-sm border-b pb-2">
+              <div>
+                <p class="font-medium text-primary m-0">${escapeHtml(item.name)}</p>
+                <span class="text-xs text-gray-500">Qty: ${qty} × ₹${Number(item.price || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <strong>₹${lineTotal.toLocaleString('en-IN')}</strong>
+            </div>`;
+        })
+        .join('');
+
+      const subtotal = cart.calculateTotal();
+      const deliveryCharge = deliveryMethod === 'delivery' ? getDeliveryCharge(subtotal) : 0;
+      const total = subtotal + deliveryCharge;
+
+      document.getElementById('co-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      document.getElementById('co-delivery').textContent =
+        deliveryMethod === 'delivery' && deliveryCharge === 0
+          ? 'Free'
+          : `₹${deliveryCharge.toLocaleString('en-IN')}`;
+      document.getElementById('co-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('co-high-value-note').hidden = !requiresHighValueConfirmation(subtotal);
+
+      const methods = await payments.getPaymentMethods(total, pinInput?.value || '', deliveryMethod);
+      const validSelection = methods.find((m) => m.id === selectedPayment && m.enabled);
+      if (!validSelection) {
+        selectedPayment = methods.find((m) => m.enabled)?.id || 'upi';
+      }
+
+      paymentMethodsEl.innerHTML = methods
+        .map(
+          (m) => `
+          <label class="border rounded-lg p-3 flex items-start gap-3 ${m.enabled ? 'cursor-pointer' : 'opacity-50'}" style="${m.enabled ? '' : 'background:#F8FAFC;'}">
+            <input type="radio" name="paymentMethod" value="${escapeHtml(m.id)}" ${m.id === selectedPayment ? 'checked' : ''} ${m.enabled ? '' : 'disabled'}>
+            <div class="flex-1">
+              <strong class="block text-sm text-primary">${escapeHtml(m.name)}</strong>
+              <span class="text-xs text-gray-500">${escapeHtml(m.description || '')}</span>
+            </div>
+          </label>`
+        )
+        .join('');
+
+      sandboxRow.hidden = !['upi', 'card', 'netbanking'].includes(selectedPayment);
+    }
+
+    async function checkPin() {
+      const val = (pinInput.value || '').replace(/\D/g, '').slice(0, 6);
+      pinInput.value = val;
+      const res = await delivery.checkPinCode(val);
+      pinStatus.hidden = false;
+      if (!res.valid) {
+        pinStatus.style.color = '#B91C1C';
+        pinStatus.textContent = res.message;
+        return false;
+      }
+      if (!res.available) {
+        pinStatus.style.color = '#B91C1C';
+        pinStatus.textContent = `Delivery is not available for PIN ${val}. Please choose Store Pickup.`;
+        return false;
+      }
+      pinStatus.style.color = '#047857';
+      pinStatus.textContent = `Local delivery available for ${val} (within ${res.eta} hrs).`;
+      await renderSummaryAndPayments();
+      return true;
+    }
+
+    form?.addEventListener('input', () => {
+      const fd = new FormData(form);
+      sessionStorage.setItem(
+        'laptop-shop-checkout-draft',
+        JSON.stringify({
+          name: fd.get('name') || '',
+          email: fd.get('email') || '',
+          phone: fd.get('phone') || '',
+          pinCode: fd.get('pinCode') || '',
+          city: fd.get('city') || '',
+          street: fd.get('street') || '',
+          deliveryMethod,
+        })
+      );
+    });
+
+    form?.addEventListener('change', async (e) => {
+      if (e.target.name === 'deliveryMethod') {
+        deliveryMethod = e.target.value;
+        localStorage.setItem('laptop-shop-delivery-method', deliveryMethod);
+        addressFields.hidden = deliveryMethod !== 'delivery';
+        await renderSummaryAndPayments();
+      }
+      if (e.target.name === 'paymentMethod') {
+        selectedPayment = e.target.value;
+        sandboxRow.hidden = !['upi', 'card', 'netbanking'].includes(selectedPayment);
+      }
+    });
+
+    document.getElementById('co-check-pin')?.addEventListener('click', checkPin);
+    pinInput?.addEventListener('input', () => {
+      pinInput.value = pinInput.value.replace(/\D/g, '').slice(0, 6);
+      pinStatus.hidden = true;
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isSubmitting) return;
+      errorBox.hidden = true;
+
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const pinCode = String(fd.get('pinCode') || '').trim();
+      const city = String(fd.get('city') || '').trim();
+      const street = String(fd.get('street') || '').trim();
+
+      const showError = (msg) => {
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+        showToast(msg, 'error');
+      };
+
+      if (!name) return showError('Please enter your full name.');
+      const phoneErr = validators.phone(phone);
+      if (!phone || phoneErr) return showError(phoneErr || 'Please enter a valid 10-digit Indian phone number.');
+      const emailErr = validators.email(email);
+      if (!email || emailErr) return showError(emailErr || 'Please enter a valid email address.');
+
+      let address = null;
+      if (deliveryMethod === 'delivery') {
+        const pinOk = await checkPin();
+        if (!pinOk) return showError('Please enter a serviceable 6-digit PIN code or select Store Pickup.');
+        if (!city) return showError('Please enter your city/area.');
+        if (!street) return showError('Please enter your street address.');
+        address = { pinCode, city, street };
+      }
+
+      isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Processing Order...';
+
+      try {
+        const sandboxOutcome =
+          ['upi', 'card', 'netbanking'].includes(selectedPayment)
+            ? form.elements.sandboxOutcome.value
+            : 'success';
+
+        const order = await orders.placeOrder({
+          customer: { name, phone, email },
+          deliveryMethod,
+          address,
+          paymentMethod: selectedPayment,
+          paymentSimulation: sandboxOutcome,
+          idempotencyKey,
+        });
+
+        sessionStorage.removeItem('laptop-shop-checkout-draft');
+        window.location.href = `/order-confirmation.html?id=${encodeURIComponent(order.id)}`;
+      } catch (err) {
+        showError(err.message || 'Could not place order.');
+        isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Place Order';
+      }
+    });
+
+    window.addEventListener('cart:updated', renderSummaryAndPayments);
+    initCheckout();
+  </script>
+</body>
+</html>

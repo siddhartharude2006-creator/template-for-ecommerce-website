@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account &amp; Order History — Apex Laptop Hub</title>
+  <meta name="description" content="Sign in, register, manage your profile, and view order history.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script type="module" crossorigin src="/assets/js/account-UfeIHoTn.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/js/main-DHq4f27g.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/customerAuth-BWDIcTwd.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/orders-BSfWJR_t.js">
+  <link rel="stylesheet" crossorigin href="/assets/css/main-DQ54gqMi.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header-component></header-component>
+
+  <main id="main-content" class="py-12">
+    <div class="container max-w-4xl space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="heading-2 m-0">Customer Account &amp; Orders</h1>
+        <button type="button" id="acc-logout-btn" class="btn btn-outline btn-sm" hidden>Sign Out</button>
+      </div>
+
+      <!-- Auth Forms (Logged Out) -->
+      <div id="acc-auth-section" class="grid grid-cols-1 md:grid-cols-2 gap-6" hidden>
+        <section class="card p-6">
+          <h2 class="heading-3 mb-4">Sign In</h2>
+          <form id="customer-login-form" class="space-y-4" novalidate>
+            <div>
+              <label for="login-email" class="form-label">Email <span class="text-error">*</span></label>
+              <input id="login-email" name="email" type="email" class="form-input" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="login-password" class="form-label">Password <span class="text-error">*</span></label>
+              <div class="flex gap-2">
+                <input id="login-password" name="password" type="password" class="form-input" autocomplete="current-password" required>
+                <button type="button" class="btn btn-outline btn-sm" data-toggle-pw="login-password">Show</button>
+              </div>
+            </div>
+            <p id="login-err" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary w-full">Sign In</button>
+          </form>
+        </section>
+
+        <section class="card p-6">
+          <h2 class="heading-3 mb-4">Create Account</h2>
+          <form id="customer-register-form" class="space-y-4" novalidate>
+            <div>
+              <label for="reg-name" class="form-label">Full Name <span class="text-error">*</span></label>
+              <input id="reg-name" name="name" type="text" class="form-input" autocomplete="name" required>
+            </div>
+            <div>
+              <label for="reg-email" class="form-label">Email <span class="text-error">*</span></label>
+              <input id="reg-email" name="email" type="email" class="form-input" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="reg-phone" class="form-label">Phone Number</label>
+              <input id="reg-phone" name="phone" type="tel" class="form-input" autocomplete="tel" placeholder="+91 98765 43210">
+            </div>
+            <div>
+              <label for="reg-password" class="form-label">Password (8+ chars, letters &amp; numbers) <span class="text-error">*</span></label>
+              <div class="flex gap-2">
+                <input id="reg-password" name="password" type="password" class="form-input" autocomplete="new-password" required>
+                <button type="button" class="btn btn-outline btn-sm" data-toggle-pw="reg-password">Show</button>
+              </div>
+            </div>
+            <p id="reg-err" class="form-error" role="alert" hidden></p>
+            <button type="submit" class="btn btn-secondary w-full">Create Account</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Profile Section (Logged In) -->
+      <section id="acc-profile-section" class="card p-6" hidden>
+        <h2 class="heading-3 mb-4">My Profile</h2>
+        <form id="customer-profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="prof-name" class="form-label">Full Name</label>
+            <input id="prof-name" name="name" type="text" class="form-input" required>
+          </div>
+          <div>
+            <label for="prof-email" class="form-label">Email</label>
+            <input id="prof-email" name="email" type="email" class="form-input" disabled>
+          </div>
+          <div>
+            <label for="prof-phone" class="form-label">Phone Number</label>
+            <input id="prof-phone" name="phone" type="tel" class="form-input">
+          </div>
+          <div>
+            <label for="prof-pin" class="form-label">Default PIN Code</label>
+            <input id="prof-pin" name="pinCode" type="text" maxlength="6" class="form-input">
+          </div>
+          <div class="sm:col-span-2" style="grid-column: 1 / -1;">
+            <label for="prof-address" class="form-label">Saved Delivery Address</label>
+            <input id="prof-address" name="address" type="text" class="form-input">
+          </div>
+          <div class="sm:col-span-2" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Order History -->
+      <section id="orders" class="card p-6">
+        <h2 class="heading-3 mb-4">Order History</h2>
+        <div id="order-history-list" class="space-y-4"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer-component></footer-component>
+  <cart-drawer-component></cart-drawer-component>
+
+</body>
+</html>

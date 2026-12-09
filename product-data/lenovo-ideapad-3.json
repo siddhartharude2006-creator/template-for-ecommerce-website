@@ -1,0 +1,37 @@
+{
+  "slug": "lenovo-ideapad-3",
+  "name": "Lenovo Ideapad 3",
+  "category": "laptop",
+  "brand": "Lenovo",
+  "model": "Ideapad 3",
+  "price": 35999,
+  "originalPrice": 48999,
+  "currency": "INR",
+  "condition": "Good",
+  "conditionGrade": "Good",
+  "warrantyMonths": 6,
+  "stock": 7,
+  "specifications": {
+    "processor": "AMD Ryzen 5 5500U",
+    "ram": "16 GB DDR4",
+    "storage": "512 GB SSD",
+    "display": "15.6\" FHD (1920×1080) Anti-glare",
+    "graphics": "AMD Radeon Graphics",
+    "battery": "3-cell 52.5 Wh, ~8 hrs claimed",
+    "os": "Windows 11 Home",
+    "ports": ["1× USB-C", "2× USB-A", "1× HDMI", "1× 3.5 mm"],
+    "weight": "1.85 kg"
+  },
+  "images": {
+    "main": "../product-images/lenovo-ideapad-3/main.webp",
+    "gallery": [
+      "../product-images/lenovo-ideapad-3/gallery-1.webp",
+      "../product-images/lenovo-ideapad-3/gallery-2.webp"
+    ],
+    "thumbnail": "../product-images/lenovo-ideapad-3/thumbnail.webp"
+  },
+  "useCases": ["Office", "Coding", "Business"],
+  "tags": ["refurbished", "ryzen5", "16gb-ram"],
+  "featured": true,
+  "description": "Powerful multitasking laptop with 16GB RAM for demanding workloads."
+}

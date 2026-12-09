@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Admin Sign In — Laptop Shop</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/components/admin/admin-layout.css">
+</head>
+<body class="c-admin-body">
+  <main class="c-admin-login-wrap">
+    <section class="c-admin-login-card" aria-labelledby="admin-login-title">
+      <div class="c-admin-login-card__brand">
+        <div class="c-admin-login-card__logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <path d="M8 21h8"></path>
+            <path d="M12 17v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="admin-login-title" class="c-admin-login-card__title">Shop Manager Sign In</h1>
+          <p class="c-admin-login-card__subtitle">Manage products, stock, delivery areas &amp; website text</p>
+        </div>
+      </div>
+
+      <div id="login-notice" class="mb-4 text-sm" hidden></div>
+
+      <form id="admin-login-form" novalidate>
+        <div class="c-admin-field mb-4">
+          <label class="c-admin-field__label" for="admin-password">Password</label>
+          <div class="flex gap-2">
+            <input
+              id="admin-password"
+              name="password"
+              type="password"
+              class="c-admin-field__input"
+              autocomplete="current-password"
+              placeholder="Enter admin password"
+              required
+            >
+            <button
+              type="button"
+              id="toggle-login-password"
+              class="c-admin-btn c-admin-btn--outline c-admin-btn--sm"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              Show
+            </button>
+          </div>
+          <span id="login-error" class="c-admin-field__error" role="alert" hidden></span>
+        </div>
+
+        <button type="submit" id="login-submit" class="c-admin-btn c-admin-btn--primary w-full">
+          Sign In
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="/services/admin/pages/login.js"></script>
+</body>
+</html>

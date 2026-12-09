@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Apex Laptop Hub</title>
+  <meta name="description" content="Complete your laptop or accessory order with Store Pickup or Local Delivery.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script type="module" crossorigin src="/assets/js/checkout-Cq1sRae4.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/js/main-DHq4f27g.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/payments-DoMQ-EmU.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/orders-BSfWJR_t.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/customerAuth-BWDIcTwd.js">
+  <link rel="stylesheet" crossorigin href="/assets/css/main-DQ54gqMi.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header-component></header-component>
+
+  <main id="main-content" class="py-12">
+    <div class="container">
+      <h1 class="heading-2 mb-6">Checkout</h1>
+
+      <div id="checkout-empty" class="card p-6 text-center" hidden>
+        <p class="text-lg text-gray-600 mb-4">Your cart is empty. Add a laptop or accessory before checking out.</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="/laptops.html" class="btn btn-primary">Shop Laptops</a>
+          <a href="/accessories.html" class="btn btn-outline">Shop Accessories</a>
+        </div>
+      </div>
+
+      <div id="checkout-layout" class="grid grid-cols-1 lg:grid-cols-3 gap-8" hidden>
+        <form id="checkout-form" class="lg:col-span-2 space-y-6" style="grid-column: span 2 / span 2;" novalidate>
+          <section class="card p-6">
+            <h2 class="heading-3 mb-4">1. Customer Details</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="co-name" class="form-label">Full Name <span class="text-error">*</span></label>
+                <input id="co-name" name="name" type="text" class="form-input" autocomplete="name" required>
+              </div>
+              <div>
+                <label for="co-phone" class="form-label">Phone Number <span class="text-error">*</span></label>
+                <input id="co-phone" name="phone" type="tel" class="form-input" autocomplete="tel" placeholder="+91 98765 43210" required>
+              </div>
+              <div class="sm:col-span-2" style="grid-column: 1 / -1;">
+                <label for="co-email" class="form-label">Email Address <span class="text-error">*</span></label>
+                <input id="co-email" name="email" type="email" class="form-input" autocomplete="email" required>
+              </div>
+            </div>
+          </section>
+
+          <section class="card p-6">
+            <h2 class="heading-3 mb-4">2. Fulfillment Method</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <label class="border rounded-lg p-4 cursor-pointer flex items-start gap-3">
+                <input type="radio" name="deliveryMethod" value="pickup" checked>
+                <div>
+                  <strong class="block text-primary">Store Pickup (Free)</strong>
+                  <span class="text-xs text-gray-500" id="co-pickup-info">Collect &amp; inspect at our shop</span>
+                </div>
+              </label>
+              <label class="border rounded-lg p-4 cursor-pointer flex items-start gap-3">
+                <input type="radio" name="deliveryMethod" value="delivery">
+                <div>
+                  <strong class="block text-primary">Local Delivery</strong>
+                  <span class="text-xs text-gray-500">₹99 (Free above ₹20,000) · Select PIN codes</span>
+                </div>
+              </label>
+            </div>
+
+            <div id="co-address-fields" class="space-y-4" hidden>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="co-pin" class="form-label">6-Digit Delivery PIN Code <span class="text-error">*</span></label>
+                  <div class="flex gap-2">
+                    <input id="co-pin" name="pinCode" type="text" maxlength="6" class="form-input" autocomplete="postal-code" placeholder="e.g., 560001">
+                    <button type="button" id="co-check-pin" class="btn btn-outline btn-sm">Check</button>
+                  </div>
+                  <p id="co-pin-status" class="text-xs mt-1" hidden></p>
+                </div>
+                <div>
+                  <label for="co-city" class="form-label">City / Area <span class="text-error">*</span></label>
+                  <input id="co-city" name="city" type="text" class="form-input" autocomplete="address-level2" placeholder="Bengaluru">
+                </div>
+              </div>
+              <div>
+                <label for="co-street" class="form-label">Street Address &amp; Landmark <span class="text-error">*</span></label>
+                <textarea id="co-street" name="street" class="form-input" rows="2" autocomplete="street-address" placeholder="House/Flat No., Building, Road, Landmark"></textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="card p-6">
+            <h2 class="heading-3 mb-4">3. Payment Method</h2>
+            <div id="co-payment-methods" class="space-y-3"></div>
+            <div id="co-sandbox-row" class="mt-4 p-3 bg-gray-50 border rounded-lg">
+              <label for="co-sandbox-outcome" class="form-label">Sandbox Payment Simulation (Test Environment)</label>
+              <select id="co-sandbox-outcome" name="sandboxOutcome" class="form-input">
+                <option value="success">Simulate Payment Success</option>
+                <option value="fail">Simulate Payment Failure (Declined)</option>
+              </select>
+            </div>
+          </section>
+
+          <div id="co-error-box" class="p-4 border rounded-lg text-sm" style="background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;" role="alert" hidden></div>
+
+          <button type="submit" id="co-submit-btn" class="btn btn-primary btn-lg w-full">
+            Place Order
+          </button>
+        </form>
+
+        <aside class="card p-6" style="align-self:start;">
+          <h2 class="heading-3 mb-4">Order Summary</h2>
+          <div id="co-items" class="space-y-3 mb-4"></div>
+          <div class="border-t pt-4 space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-gray-600">Subtotal</span>
+              <strong id="co-subtotal">₹0</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-gray-600">Delivery</span>
+              <strong id="co-delivery">₹0</strong>
+            </div>
+            <div class="flex justify-between text-base pt-2 border-t">
+              <strong>Total</strong>
+              <strong id="co-total" class="text-primary">₹0</strong>
+            </div>
+          </div>
+          <div id="co-high-value-note" class="mt-4 p-3 rounded-lg text-xs" style="background:#D1FAE5;color:#065F46;" hidden>
+            High-value order: our team will confirm via WhatsApp/call prior to dispatch.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer-component></footer-component>
+  <cart-drawer-component></cart-drawer-component>
+
+</body>
+</html>

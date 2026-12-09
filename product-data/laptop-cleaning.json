@@ -1,0 +1,28 @@
+{
+  "slug": "laptop-cleaning",
+  "name": "Laptop Cleaning",
+  "category": "service",
+  "price": 0,
+  "currency": "INR",
+  "stock": 999,
+  "specifications": {
+    "description": "Internal cleaning and thermal paste replacement",
+    "duration": "1-2 hours",
+    "includes": ["Internal dust cleaning", "Thermal paste replacement", "Fan lubrication", "Temperature testing"]
+  },
+  "bookingFields": [
+    { "name": "customerName", "type": "text", "label": "Customer Name", "required": true },
+    { "name": "phone", "type": "tel", "label": "Phone Number", "required": true },
+    { "name": "brand", "type": "select", "label": "Laptop Brand", "required": true },
+    { "name": "model", "type": "text", "label": "Laptop Model", "required": true },
+    { "name": "issue", "type": "textarea", "label": "Specific concerns", "required": false },
+    { "name": "preferredDate", "type": "date", "label": "Preferred Date" }
+  ],
+  "images": {
+    "main": "../assets/images/service-cleaning.webp",
+    "thumbnail": "../assets/images/service-cleaning-thumb.webp"
+  },
+  "tags": ["cleaning", "thermal-paste", "maintenance", "fan"],
+  "featured": false,
+  "description": "Professional laptop cleaning with thermal paste replacement."
+}

@@ -1,0 +1,28 @@
+{
+  "slug": "trade-in",
+  "name": "Trade-in / Exchange",
+  "category": "service",
+  "price": 0,
+  "currency": "INR",
+  "stock": 999,
+  "specifications": {
+    "description": "Exchange your old laptop for a refurbished one",
+    "duration": "Same day",
+    "includes": ["Valuation", "Data transfer", "Exchange discount"]
+  },
+  "bookingFields": [
+    { "name": "customerName", "type": "text", "label": "Customer Name", "required": true },
+    { "name": "phone", "type": "tel", "label": "Phone Number", "required": true },
+    { "name": "brand", "type": "select", "label": "Current Laptop Brand", "required": true },
+    { "name": "model", "type": "text", "label": "Current Laptop Model", "required": true },
+    { "name": "issue", "type": "textarea", "label": "Condition description", "required": true },
+    { "name": "preferredDate", "type": "date", "label": "Preferred Date" }
+  ],
+  "images": {
+    "main": "../assets/images/service-tradein.webp",
+    "thumbnail": "../assets/images/service-tradein-thumb.webp"
+  },
+  "tags": ["trade-in", "exchange", "valuation", "upgrade"],
+  "featured": true,
+  "description": "Trade in your old laptop for credit towards a refurbished one."
+}

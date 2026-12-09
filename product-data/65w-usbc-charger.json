@@ -1,0 +1,24 @@
+{
+  "slug": "65w-usbc-charger",
+  "name": "65W USB-C Charger",
+  "category": "accessory",
+  "brand": "Generic",
+  "model": "65W USB-C Power Adapter",
+  "price": 1299,
+  "currency": "INR",
+  "condition": "New",
+  "stock": 20,
+  "specifications": {
+    "output": "65W USB-C Power Delivery",
+    "input": "100-240V ~ 1.5A 50/60Hz",
+    "connector": "USB-C",
+    "cable-length": "1.5 m"
+  },
+  "images": {
+    "main": "../product-images/accessories/65w-usbc-charger/main.webp",
+    "thumbnail": "../product-images/accessories/65w-usbc-charger/thumbnail.webp"
+  },
+  "tags": ["charger", "usb-c", "power-adapter"],
+  "featured": false,
+  "description": "65W USB-C fast charger compatible with most laptops."
+}

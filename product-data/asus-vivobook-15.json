@@ -1,0 +1,37 @@
+{
+  "slug": "asus-vivobook-15",
+  "name": "Asus Vivobook 15",
+  "category": "laptop",
+  "brand": "Asus",
+  "model": "Vivobook 15",
+  "price": 31999,
+  "originalPrice": 42999,
+  "currency": "INR",
+  "condition": "Fair",
+  "conditionGrade": "Fair",
+  "warrantyMonths": 3,
+  "stock": 2,
+  "specifications": {
+    "processor": "Intel Core i3-1005G1",
+    "ram": "4 GB DDR4",
+    "storage": "256 GB SSD",
+    "display": "15.6\" FHD (1920×1080) Anti-glare",
+    "graphics": "Intel UHD Graphics",
+    "battery": "3-cell 42 Wh, ~6 hrs claimed",
+    "os": "Windows 11 Home",
+    "ports": ["1× USB-C", "2× USB-A", "1× HDMI", "1× 3.5 mm"],
+    "weight": "1.8 kg"
+  },
+  "images": {
+    "main": "../product-images/asus-vivobook-15/main.webp",
+    "gallery": [
+      "../product-images/asus-vivobook-15/gallery-1.webp",
+      "../product-images/asus-vivobook-15/gallery-2.webp"
+    ],
+    "thumbnail": "../product-images/asus-vivobook-15/thumbnail.webp"
+  },
+  "useCases": ["Office", "Student"],
+  "tags": ["refurbished", "corei3", "256gb-ssd"],
+  "featured": false,
+  "description": "Budget-friendly laptop for everyday computing."
+}

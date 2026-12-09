@@ -1,0 +1,23 @@
+{
+  "name": "laptop-shop",
+  "version": "1.0.0",
+  "description": "Local laptop shop e-commerce website",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:admin": "vite build --config vite.config.admin.js",
+    "build:all": "vite build && vite build --config vite.config.admin.js",
+    "preview": "vite preview",
+    "test": "node --test tests/admin/*.test.js tests/storefront/*.test.js",
+    "lint": "eslint . --ext .js",
+    "format": "prettier --write \"**/*.{js,css,html,md,json}\""
+  },
+  "devDependencies": {
+    "vite": "^5.4.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.0",
+    "glob": "^11.0.0"
+  },
+  "dependencies": {}
+}

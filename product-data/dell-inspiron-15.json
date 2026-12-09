@@ -1,0 +1,37 @@
+{
+  "slug": "dell-inspiron-15",
+  "name": "Dell Inspiron 15",
+  "category": "laptop",
+  "brand": "Dell",
+  "model": "Inspiron 15",
+  "price": 27999,
+  "originalPrice": 34999,
+  "currency": "INR",
+  "condition": "Fair",
+  "conditionGrade": "Fair",
+  "warrantyMonths": 3,
+  "stock": 8,
+  "specifications": {
+    "processor": "Intel Core i3-1215U",
+    "ram": "4 GB DDR4",
+    "storage": "128 GB SSD",
+    "display": "15.6\" HD (1366×768) Anti-glare",
+    "graphics": "Intel UHD Graphics",
+    "battery": "3-cell 41 Wh, ~5 hrs claimed",
+    "os": "Windows 11 Home",
+    "ports": ["1× USB-C", "2× USB-A", "1× HDMI"],
+    "weight": "1.8 kg"
+  },
+  "images": {
+    "main": "../product-images/dell-inspiron-15/main.webp",
+    "gallery": [
+      "../product-images/dell-inspiron-15/gallery-1.webp",
+      "../product-images/dell-inspiron-15/gallery-2.webp"
+    ],
+    "thumbnail": "../product-images/dell-inspiron-15/thumbnail.webp"
+  },
+  "useCases": ["Student"],
+  "tags": ["refurbished", "core-i3", "128gb-ssd"],
+  "featured": false,
+  "description": "Budget-friendly laptop for basic computing needs."
+}

@@ -1,0 +1,103 @@
+import { config } from './config.js';
+import { showToast } from './forms.js';
+
+// WhatsApp module
+export const whatsapp = {
+  getNumber() {
+    return (config.shop.whatsapp || '').replace(/\D/g, '');
+  },
+
+  // Build pre-filled product enquiry URL
+  async buildProductEnquiryUrl(product) {
+    const whatsappNumber = this.getNumber();
+    const warrantyPart =
+      product.warrantyMonths && product.warrantyMonths !== 'N/A'
+        ? ` Does it come with ${product.warrantyMonths}-month warranty?`
+        : '';
+    const message = `Hi, I'm interested in the ${product.name} (${product.slug}). Price: ₹${product.price}. Is it available?${warrantyPart}`;
+    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  },
+
+  // Build pre-filled service booking URL
+  async buildServiceBookingUrl(formData) {
+    const whatsappNumber = this.getNumber();
+    const {
+      customerName = '',
+      phone = '',
+      brand = '',
+      model = '',
+      issue = '',
+      preferredDate = '',
+      serviceType = 'repair/upgrade',
+    } = formData;
+
+    const message = [
+      `Hi ${config.shop.name}, I'd like to book a ${serviceType} service.`,
+      customerName ? `Name: ${customerName}` : '',
+      phone ? `Phone: ${phone}` : '',
+      brand || model ? `Laptop: ${brand} ${model}`.trim() : '',
+      issue ? `Details: ${issue}` : '',
+      preferredDate ? `Preferred Date: ${preferredDate}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+  },
+
+  // Build pre-filled contact inquiry URL
+  async buildContactUrl(formData) {
+    const whatsappNumber = this.getNumber();
+    const { name = '', email = '', phone = '', subject = 'General Inquiry', message = '' } = formData;
+    const text = [
+      `Hi ${config.shop.name}, new website inquiry:`,
+      `Subject: ${subject}`,
+      `Name: ${name}`,
+      email ? `Email: ${email}` : '',
+      phone ? `Phone: ${phone}` : '',
+      `Message: ${message}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
+  },
+
+  // Open WhatsApp URL safely without blocking alerts
+  open(url) {
+    const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    window.open(url, '_blank', 'noopener,noreferrer');
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(url).then(
+        () => showToast('WhatsApp link opened and copied to clipboard.', 'success'),
+        () => showToast('WhatsApp chat opened in a new tab.', 'info')
+      );
+    }
+  },
+
+  // Quick enquire button
+  async enquire(product) {
+    const url = await this.buildProductEnquiryUrl(product);
+    this.open(url);
+  },
+
+  // Booking form submit handler
+  async handleBookingSubmit(formData) {
+    const url = await this.buildServiceBookingUrl(formData);
+    this.open(url);
+    showToast('Service booking prepared for WhatsApp!', 'success');
+    return url;
+  },
+
+  // Contact form submit handler
+  async handleContactSubmit(formData) {
+    const url = await this.buildContactUrl(formData);
+    this.open(url);
+    showToast('Your message is ready to send via WhatsApp!', 'success');
+    return url;
+  },
+};

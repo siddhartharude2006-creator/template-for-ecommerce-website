@@ -1,0 +1,24 @@
+{
+  "slug": "laptop-backpack-15",
+  "name": "Laptop Backpack 15 inches",
+  "category": "accessory",
+  "brand": "Laptop Shop",
+  "model": "LS-BP-15",
+  "price": 2499,
+  "currency": "INR",
+  "condition": "New",
+  "stock": 15,
+  "specifications": {
+    "compatibility": "15-inch laptops",
+    "material": "Water-resistant nylon",
+    "compartments": "Main + front pocket",
+    "straps": "Padded shoulder straps"
+  },
+  "images": {
+    "main": "../product-images/accessories/laptop-backpack-15/main.webp",
+    "thumbnail": "../product-images/accessories/laptop-backpack-15/thumbnail.webp"
+  },
+  "tags": ["bag", "backpack", "15inch"],
+  "featured": false,
+  "description": "Padded laptop backpack for 15-inch laptops."
+}

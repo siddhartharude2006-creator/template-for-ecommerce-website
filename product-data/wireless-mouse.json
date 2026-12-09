@@ -1,0 +1,24 @@
+{
+  "slug": "wireless-mouse",
+  "name": "Wireless Mouse",
+  "category": "accessory",
+  "brand": "Logitech",
+  "model": "M185",
+  "price": 599,
+  "currency": "INR",
+  "condition": "New",
+  "stock": 30,
+  "specifications": {
+    "connectivity": "2.4 GHz USB receiver",
+    "battery": "1× AA (included)",
+    "dpi": "1000 DPI",
+    "color": "Gray"
+  },
+  "images": {
+    "main": "../product-images/accessories/wireless-mouse/main.webp",
+    "thumbnail": "../product-images/accessories/wireless-mouse/thumbnail.webp"
+  },
+  "tags": ["mouse", "wireless", "logitech"],
+  "featured": false,
+  "description": "Reliable wireless mouse with 1-year battery life."
+}

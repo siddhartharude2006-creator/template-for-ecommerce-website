@@ -1,0 +1,114 @@
+<!-- Service Booking Form Component -->
+<form class="c-booking-form" data-component="booking-form" novalidate>
+  <div class="c-booking-form__grid grid gap-6 md:grid-cols-2">
+    <!-- Customer Name -->
+    <div class="c-booking-form__field">
+      <label for="booking-name" class="form-label">Full Name <span class="text-error">*</span></label>
+      <input
+        type="text"
+        id="booking-name"
+        name="customerName"
+        class="form-input"
+        required
+        autocomplete="name"
+        placeholder="John Doe"
+      >
+    </div>
+
+    <!-- Phone Number -->
+    <div class="c-booking-form__field">
+      <label for="booking-phone" class="form-label">Phone Number <span class="text-error">*</span></label>
+      <input
+        type="tel"
+        id="booking-phone"
+        name="customerPhone"
+        class="form-input"
+        required
+        autocomplete="tel"
+        placeholder="+91 98765 43210"
+        pattern="^(\+91[\-\s]?)?[0-9]{10}$"
+      >
+      <p class="form-help">Used for WhatsApp confirmation</p>
+    </div>
+
+    <!-- Laptop Brand -->
+    <div class="c-booking-form__field">
+      <label for="booking-brand" class="form-label">Laptop Brand <span class="text-error">*</span></label>
+      <select id="booking-brand" name="laptopBrand" class="form-input" required>
+        <option value="">Select brand</option>
+        <option value="HP">HP</option>
+        <option value="Dell">Dell</option>
+        <option value="Lenovo">Lenovo</option>
+        <option value="Asus">Asus</option>
+        <option value="Acer">Acer</option>
+        <option value="Apple">Apple</option>
+        <option value="Microsoft">Microsoft</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <!-- Laptop Model -->
+    <div class="c-booking-form__field">
+      <label for="booking-model" class="form-label">Laptop Model <span class="text-error">*</span></label>
+      <input
+        type="text"
+        id="booking-model"
+        name="laptopModel"
+        class="form-input"
+        required
+        placeholder="e.g., Pavilion 14, Latitude 5420"
+      >
+    </div>
+
+    <!-- Service Type -->
+    <div class="c-booking-form__field">
+      <label for="booking-service" class="form-label">Service Required <span class="text-error">*</span></label>
+      <select id="booking-service" name="service" class="form-input" required>
+        <option value="">Select service</option>
+        <option value="repair">Laptop Repair</option>
+        <option value="ram-upgrade">RAM Upgrade</option>
+        <option value="ssd-upgrade">SSD Upgrade</option>
+        <option value="windows-install">Windows/Software Installation</option>
+        <option value="cleaning">Laptop Cleaning</option>
+        <option value="trade-in">Trade-in / Exchange</option>
+      </select>
+    </div>
+
+    <!-- Preferred Date -->
+    <div class="c-booking-form__field">
+      <label for="booking-date" class="form-label">Preferred Date <span class="text-error">*</span></label>
+      <input
+        type="date"
+        id="booking-date"
+        name="preferredDate"
+        class="form-input"
+        required
+        min="{{tomorrow}}"
+      >
+    </div>
+
+    <!-- Issue Description (Full width) -->
+    <div class="c-booking-form__field md:col-span-2">
+      <label for="booking-message" class="form-label">Issue / Request Details <span class="text-error">*</span></label>
+      <textarea
+        id="booking-message"
+        name="message"
+        class="form-input"
+        rows="4"
+        required
+        placeholder="Describe the issue, upgrade request, or any other details..."
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Submit -->
+  <div class="c-booking-form__actions flex justify-end gap-4 mt-8 pt-6 border-t">
+    <button type="submit" class="btn btn-primary btn-lg c-booking-form__submit">
+      <span class="c-booking-form__submit-text">Submit Booking Request</span>
+      <span class="c-booking-form__submit-loading hidden">Submitting...</span>
+    </button>
+    <button type="button" class="btn btn-secondary btn-lg" onclick="window.location.href='/services.html'">
+      Back to Services
+    </button>
+  </div>
+</form>

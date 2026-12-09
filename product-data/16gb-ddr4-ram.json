@@ -1,0 +1,24 @@
+{
+  "slug": "16gb-ddr4-ram",
+  "name": "16GB DDR4 RAM (2666 MHz)",
+  "category": "accessory",
+  "brand": "Crucial",
+  "model": "CT16G4SFD8266",
+  "price": 2799,
+  "currency": "INR",
+  "condition": "New",
+  "stock": 12,
+  "specifications": {
+    "capacity": "16 GB",
+    "type": "DDR4 SO-DIMM",
+    "speed": "2666 MHz",
+    "voltage": "1.2V"
+  },
+  "images": {
+    "main": "../product-images/accessories/16gb-ddr4-ram/main.webp",
+    "thumbnail": "../product-images/accessories/16gb-ddr4-ram/thumbnail.webp"
+  },
+  "tags": ["ram", "memory", "upgrade", "16gb"],
+  "featured": false,
+  "description": "16GB DDR4 laptop memory upgrade."
+}

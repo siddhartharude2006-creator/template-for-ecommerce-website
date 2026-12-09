@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Shop Admin</title>
+  <script type="module" crossorigin src="/admin/assets/dashboard-y5WdytE-.js"></script>
+  <link rel="modulepreload" crossorigin href="/admin/assets/auth-C9w64nOX.js">
+  <link rel="modulepreload" crossorigin href="/admin/assets/admin-shell-DTl6xwT-.js">
+  <link rel="modulepreload" crossorigin href="/admin/assets/products-CfOQTf_z.js">
+  <link rel="modulepreload" crossorigin href="/admin/assets/product-form-1SxJPsEt.js">
+  <link rel="stylesheet" crossorigin href="/admin/assets/auth-DbkYoNH-.css">
+</head>
+<body class="c-admin-body">
+  <div id="admin-shell-root"></div>
+
+  <div id="admin-page-content" hidden>
+    <div class="c-admin-page-head">
+      <div>
+        <h1 class="c-admin-page-title">Shop Overview</h1>
+        <p class="c-admin-page-desc">Quick summary of your laptops, accessories, services, and low-stock items.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="c-admin-btn c-admin-btn--primary" id="dash-add-product">+ Add Product</button>
+        <a href="/admin/quick-stock.html" class="c-admin-btn c-admin-btn--outline">Update Stock</a>
+      </div>
+    </div>
+
+    <section class="c-admin-stats" aria-label="Catalog counts">
+      <div class="c-admin-stat">
+        <p class="c-admin-stat__label">Laptops Listed</p>
+        <div class="c-admin-stat__value" id="stat-laptops">0</div>
+      </div>
+      <div class="c-admin-stat">
+        <p class="c-admin-stat__label">Accessories Listed</p>
+        <div class="c-admin-stat__value" id="stat-accessories">0</div>
+      </div>
+      <div class="c-admin-stat">
+        <p class="c-admin-stat__label">Repair &amp; Upgrade Services</p>
+        <div class="c-admin-stat__value" id="stat-services">0</div>
+      </div>
+    </section>
+
+    <section class="c-admin-panel" aria-labelledby="low-stock-title">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 id="low-stock-title" class="c-admin-panel__title m-0">Low Stock Alerts (2 or fewer left)</h2>
+        <a href="/admin/quick-stock.html" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm">Fix Stock Now</a>
+      </div>
+      <div id="low-stock-list"></div>
+    </section>
+
+    <section class="c-admin-panel" aria-labelledby="quick-links-title">
+      <h2 id="quick-links-title" class="c-admin-panel__title">Common Tasks</h2>
+      <div class="flex flex-wrap gap-3">
+        <a href="/admin/products.html" class="c-admin-btn c-admin-btn--secondary">Manage All Products</a>
+        <a href="/admin/pin-codes.html" class="c-admin-btn c-admin-btn--outline">Delivery PIN Codes</a>
+        <a href="/admin/content.html" class="c-admin-btn c-admin-btn--outline">Edit Homepage &amp; FAQ</a>
+        <a href="/admin/settings.html" class="c-admin-btn c-admin-btn--outline">Backup Shop Data</a>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>

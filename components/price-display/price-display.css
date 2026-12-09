@@ -1,0 +1,106 @@
+/**
+ * Price Display Component Styles
+ * BEM: c-price-display, c-price-display--*, c-price-display__*
+ */
+
+.c-price-display {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-family: var(--font-family-base);
+}
+
+/* Sizes */
+.c-price-display--sm {
+  gap: var(--space-1);
+}
+
+.c-price-display--md {
+  gap: var(--space-2);
+}
+
+.c-price-display--lg {
+  gap: var(--space-3);
+}
+
+/* Current Price */
+.c-price-display__current {
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.c-price-display--sm .c-price-display__current {
+  font-size: var(--font-size-base);
+}
+
+.c-price-display--md .c-price-display__current {
+  font-size: var(--font-size-lg);
+}
+
+.c-price-display--lg .c-price-display__current {
+  font-size: var(--font-size-2xl);
+}
+
+/* Original Price (struck through) */
+.c-price-display__original {
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-neutral-500);
+  text-decoration: line-through;
+}
+
+.c-price-display--sm .c-price-display__original {
+  font-size: var(--font-size-sm);
+}
+
+.c-price-display--md .c-price-display__original {
+  font-size: var(--font-size-base);
+}
+
+.c-price-display--lg .c-price-display__original {
+  font-size: var(--font-size-lg);
+}
+
+/* Discount Badge */
+.c-price-display__discount {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-secondary);
+  background-color: var(--color-success);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.c-price-display--sm .c-price-display__discount {
+  padding: var(--space-0) var(--space-1);
+  font-size: 0.625rem; /* 10px */
+}
+
+.c-price-display--md .c-price-display__discount {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.c-price-display--lg .c-price-display__discount {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .c-price-display--lg .c-price-display__current {
+    font-size: var(--font-size-xl);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .c-price-display {
+    transition: none;
+  }
+}

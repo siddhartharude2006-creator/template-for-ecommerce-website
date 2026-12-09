@@ -1,0 +1,73 @@
+/**
+ * Condition Badge Component Styles
+ * BEM: c-condition-badge, c-condition-badge--*, c-condition-badge__*
+ */
+
+.c-condition-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Sizes */
+.c-condition-badge--sm {
+  padding: var(--space-0) var(--space-1);
+  font-size: 0.625rem; /* 10px */
+}
+
+.c-condition-badge--md {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.c-condition-badge--lg {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+/* Condition Variants */
+.c-condition-badge--excellent {
+  background-color: var(--color-grade-excellent);
+  color: var(--color-secondary);
+}
+
+.c-condition-badge--good {
+  background-color: var(--color-grade-good);
+  color: var(--color-secondary);
+}
+
+.c-condition-badge--fair {
+  background-color: var(--color-grade-fair);
+  color: var(--color-primary);
+}
+
+/* With Icon */
+.c-condition-badge--with-icon {
+  gap: var(--space-1);
+}
+
+.c-condition-badge__icon {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .c-condition-badge {
+    font-size: 0.6875rem; /* 11px */
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .c-condition-badge {
+    transition: none;
+  }
+}

@@ -1,0 +1,177 @@
+<!-- Product Card Component -->
+<!-- Usage: Include this HTML and populate with product data -->
+<!-- BEM: c-product-card, c-product-card--*, c-product-card__* -->
+
+<article class="c-product-card" data-component="product-card" data-product-slug="hp-15s-eq2144au">
+  <!-- Product Image -->
+  <div class="c-product-card__image-wrapper">
+    <a href="/laptop-detail.html?slug=hp-15s-eq2144au" class="c-product-card__image-link" aria-label="View HP 15s-eq2144au details">
+      <img
+        src="/assets/images/placeholder-laptop.webp"
+        alt="HP 15s-eq2144au - AMD Ryzen 5, 8GB RAM, 512GB SSD"
+        class="c-product-card__image"
+        loading="lazy"
+        width="300"
+        height="225"
+      >
+    </a>
+
+    <!-- Badges -->
+    <div class="c-product-card__badges">
+      <span class="c-badge c-badge--condition c-badge--excellent">Excellent</span>
+      <span class="c-badge c-badge--stock">In Stock</span>
+      <span class="c-badge c-badge--warranty">6 Month Warranty</span>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="c-product-card__quick-actions">
+      <button
+        class="c-btn c-btn--ghost c-btn--sm c-product-card__quick-btn"
+        data-whatsapp-action="enquire"
+        data-product-slug="hp-15s-eq2144au"
+        aria-label="Enquire about HP 15s-eq2144au on WhatsApp"
+      >
+        <svg class="c-btn__icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.466-2.39-1.475-.883-.788-1.48-1.48-1.653-1.678-.173-.199-.01-.358.13-.535.14-.178.297-.347.446-.52.149-.174.198-.298.298-.471.099-.174.05-.372-.025-.52-.075-.149-.669-1.612-.916-2.207-.247-.579-.487-.5-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.194 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/>
+        </svg>
+      </button>
+      <button
+        class="c-btn c-btn--ghost c-btn--sm c-product-card__quick-btn"
+        data-action="compare"
+        data-product-slug="hp-15s-eq2144au"
+        aria-label="Add HP 15s-eq2144au to compare"
+      >
+        <svg class="c-btn__icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M10 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4v-2H6V5h4v-2zm0 16h4v-2h-4v2zm8-16H14a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4v-2h-4V5h4v-2zm0 16h4v-2h-4v2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Product Info -->
+  <div class="c-product-card__content">
+    <!-- Brand & Category -->
+    <div class="c-product-card__meta">
+      <span class="c-product-card__brand">HP</span>
+      <span class="c-product-card__category">Laptop</span>
+    </div>
+
+    <!-- Title -->
+    <h3 class="c-product-card__title">
+      <a href="/laptop-detail.html?slug=hp-15s-eq2144au" class="c-product-card__title-link">
+        HP 15s-eq2144au
+      </a>
+    </h3>
+
+    <!-- Key Specs Preview -->
+    <dl class="c-product-card__specs">
+      <div class="c-product-card__spec">
+        <dt class="c-product-card__spec-label">Processor</dt>
+        <dd class="c-product-card__spec-value">AMD Ryzen 5 5500U</dd>
+      </div>
+      <div class="c-product-card__spec">
+        <dt class="c-product-card__spec-label">RAM</dt>
+        <dd class="c-product-card__spec-value">8 GB DDR4</dd>
+      </div>
+      <div class="c-product-card__spec">
+        <dt class="c-product-card__spec-label">Storage</dt>
+        <dd class="c-product-card__spec-value">512 GB SSD</dd>
+      </div>
+      <div class="c-product-card__spec">
+        <dt class="c-product-card__spec-label">Display</dt>
+        <dd class="c-product-card__spec-value">15.6" FHD</dd>
+      </div>
+    </dl>
+
+    <!-- Use Cases -->
+    <div class="c-product-card__use-cases" aria-label="Suitable for">
+      <span class="c-product-card__use-case">Student</span>
+      <span class="c-product-card__use-case">Office</span>
+      <span class="c-product-card__use-case">Coding</span>
+    </div>
+
+    <!-- Price & CTA -->
+    <div class="c-product-card__footer">
+      <div class="c-product-card__price-wrapper">
+        <span class="c-product-card__price" data-price="38999">₹38,999</span>
+        <span class="c-product-card__original-price" data-original-price="45999">₹45,999</span>
+        <span class="c-product-card__discount">15% OFF</span>
+      </div>
+      <div class="c-product-card__actions">
+        <button
+          class="c-btn c-btn--primary c-btn--sm c-btn--full c-product-card__add-to-cart"
+          data-action="add-to-cart"
+          data-product-slug="hp-15s-eq2144au"
+          type="button"
+        >
+          Add to Cart
+        </button>
+        <a
+          href="/laptop-detail.html?slug=hp-15s-eq2144au"
+          class="c-btn c-btn--outline c-btn--sm c-btn--full c-product-card__view-details"
+        >
+          View Details
+        </a>
+      </div>
+    </div>
+  </div>
+</article>
+
+<!-- Accessory Card Variant (simpler) -->
+<article class="c-product-card c-product-card--accessory" data-component="product-card" data-product-slug="65w-usbc-charger">
+  <div class="c-product-card__image-wrapper">
+    <a href="/accessory-detail.html?slug=65w-usbc-charger" class="c-product-card__image-link">
+      <img
+        src="/assets/images/placeholder-accessory.webp"
+        alt="65W USB-C Charger"
+        class="c-product-card__image"
+        loading="lazy"
+        width="300"
+        height="225"
+      >
+    </a>
+    <div class="c-product-card__badges">
+      <span class="c-badge c-badge--stock">In Stock</span>
+    </div>
+  </div>
+  <div class="c-product-card__content">
+    <div class="c-product-card__meta">
+      <span class="c-product-card__brand">Generic</span>
+      <span class="c-product-card__category">Charger</span>
+    </div>
+    <h3 class="c-product-card__title">
+      <a href="/accessory-detail.html?slug=65w-usbc-charger" class="c-product-card__title-link">
+        65W USB-C Laptop Charger
+      </a>
+    </h3>
+    <dl class="c-product-card__specs">
+      <div class="c-product-card__spec">
+        <dt class="c-product-card__spec-label">Power</dt>
+        <dd class="c-product-card__spec-value">65W</dd>
+      </div>
+      <div class="c-product-card__spec">
+        <dt class="c-product-card__spec-label">Connector</dt>
+        <dd class="c-product-card__spec-value">USB-C</dd>
+      </div>
+      <div class="c-product-card__spec">
+        <dt class="c-product-card__spec-label">Compatibility</dt>
+        <dd class="c-product-card__spec-value">Most USB-C Laptops</dd>
+      </div>
+    </dl>
+    <div class="c-product-card__footer">
+      <div class="c-product-card__price-wrapper">
+        <span class="c-product-card__price" data-price="1299">₹1,299</span>
+      </div>
+      <div class="c-product-card__actions">
+        <button
+          class="c-btn c-btn--primary c-btn--sm c-btn--full c-product-card__add-to-cart"
+          data-action="add-to-cart"
+          data-product-slug="65w-usbc-charger"
+          type="button"
+        >
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</article>

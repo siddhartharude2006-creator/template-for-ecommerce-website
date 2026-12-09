@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmation — Apex Laptop Hub</title>
+  <meta name="description" content="Your order summary and confirmation details.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/global.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header-component></header-component>
+
+  <main id="main-content" class="py-12">
+    <div class="container max-w-3xl">
+      <div id="order-missing" class="card p-6 text-center" hidden>
+        <h1 class="heading-2 mb-3">Order Not Found</h1>
+        <p class="text-gray-600 mb-6">We couldn't find that order ID in your browser session.</p>
+        <div class="flex flex-wrap gap-3 justify-center">
+          <a href="/account.html#orders" class="btn btn-primary">View Order History</a>
+          <a href="/laptops.html" class="btn btn-outline">Continue Shopping</a>
+        </div>
+      </div>
+
+      <div id="order-details" class="card p-6 space-y-6" hidden>
+        <div class="border-b pb-4">
+          <span class="badge badge-success mb-2" id="ord-status">Confirmed</span>
+          <h1 class="heading-2 mb-1">Thank You for Your Order!</h1>
+          <p class="text-sm text-gray-600 m-0">Order ID: <strong id="ord-id"></strong> · Placed on <span id="ord-date"></span></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <h2 class="font-semibold text-primary mb-2 text-base">Customer &amp; Fulfillment</h2>
+            <p class="m-0 mb-1" id="ord-customer"></p>
+            <p class="m-0 mb-1" id="ord-fulfillment"></p>
+            <p class="m-0 text-gray-600" id="ord-address"></p>
+          </div>
+          <div class="p-4 bg-gray-50 rounded-lg">
+            <h2 class="font-semibold text-primary mb-2 text-base">Payment Details</h2>
+            <p class="m-0 mb-1" id="ord-payment"></p>
+            <div id="ord-upi-box" class="mt-2" hidden>
+              <a id="ord-upi-link" href="#" class="btn btn-primary btn-sm">Pay via UPI App</a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-semibold text-primary mb-3 text-base">Items Ordered</h2>
+          <div id="ord-items" class="space-y-2 border-t pt-3 text-sm"></div>
+          <div class="border-t mt-4 pt-3 space-y-1 text-sm">
+            <div class="flex justify-between"><span>Subtotal</span><strong id="ord-subtotal"></strong></div>
+            <div class="flex justify-between"><span>Delivery</span><strong id="ord-delivery"></strong></div>
+            <div class="flex justify-between text-base pt-2 border-t"><strong>Total</strong><strong id="ord-total" class="text-primary"></strong></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-4 border-t no-print">
+          <button type="button" id="ord-wa-btn" class="btn btn-whatsapp">Confirm Order on WhatsApp</button>
+          <button type="button" onclick="window.print()" class="btn btn-outline">Print Receipt</button>
+          <a href="/account.html#orders" class="btn btn-secondary">View Order History</a>
+          <a href="/laptops.html" class="btn btn-ghost">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer-component></footer-component>
+  <cart-drawer-component></cart-drawer-component>
+
+  <script type="module" src="../main.js"></script>
+  <script type="module">
+    import { orders } from '../services/orders.js';
+    import { payments } from '../services/payments.js';
+    import { whatsapp } from '../services/whatsapp.js';
+    import { config } from '../services/config.js';
+    import { escapeHtml } from '../services/utils.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const orderId = params.get('id');
+    const order = orderId ? orders.getById(orderId) : orders.getAll()[0];
+
+    const missingEl = document.getElementById('order-missing');
+    const detailsEl = document.getElementById('order-details');
+
+    if (!order) {
+      missingEl.hidden = false;
+    } else {
+      detailsEl.hidden = false;
+      document.getElementById('ord-id').textContent = order.id;
+      document.getElementById('ord-status').textContent = order.status;
+      document.getElementById('ord-date').textContent = new Date(order.createdAt).toLocaleString('en-IN');
+      document.getElementById('ord-customer').textContent = `${order.customer.name} · ${order.customer.phone}`;
+      document.getElementById('ord-fulfillment').textContent =
+        order.deliveryMethod === 'delivery' ? 'Local Delivery' : 'Store Pickup';
+      document.getElementById('ord-address').textContent =
+        order.deliveryMethod === 'delivery' && order.address
+          ? `${order.address.street}, ${order.address.city} - ${order.address.pinCode}`
+          : `${config.shop.address}, ${config.shop.city}`;
+      document.getElementById('ord-payment').textContent = `Method: ${order.paymentMethod.toUpperCase()}`;
+
+      if (order.paymentMethod === 'upi') {
+        const upiBox = document.getElementById('ord-upi-box');
+        const upiLink = document.getElementById('ord-upi-link');
+        upiBox.hidden = false;
+        upiLink.href = payments.buildUpiUrl(order.total, order.id);
+      }
+
+      document.getElementById('ord-items').innerHTML = order.items
+        .map(
+          (i) => `
+          <div class="flex justify-between">
+            <span>${escapeHtml(i.name)} × ${i.qty}</span>
+            <strong>₹${(i.price * i.qty).toLocaleString('en-IN')}</strong>
+          </div>`
+        )
+        .join('');
+
+      document.getElementById('ord-subtotal').textContent = `₹${order.subtotal.toLocaleString('en-IN')}`;
+      document.getElementById('ord-delivery').textContent =
+        order.deliveryCharge === 0 ? 'Free' : `₹${order.deliveryCharge.toLocaleString('en-IN')}`;
+      document.getElementById('ord-total').textContent = `₹${order.total.toLocaleString('en-IN')}`;
+
+      document.getElementById('ord-wa-btn')?.addEventListener('click', () => {
+        const summary = order.items.map((i) => `${i.name} x${i.qty}`).join(', ');
+        const msg = `Hi ${config.shop.name}, I've placed order #${order.id} for ${summary} (Total: ₹${order.total.toLocaleString('en-IN')}). Please confirm ${order.deliveryMethod === 'delivery' ? 'delivery' : 'store pickup'}.`;
+        whatsapp.open(`https://wa.me/${whatsapp.getNumber()}?text=${encodeURIComponent(msg)}`);
+      });
+    }
+  </script>
+</body>
+</html>

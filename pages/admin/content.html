@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Text — Shop Admin</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/components/admin/admin-layout.css">
+</head>
+<body class="c-admin-body">
+  <div id="admin-shell-root"></div>
+
+  <div id="admin-page-content" hidden>
+    <div class="c-admin-page-head">
+      <div>
+        <h1 class="c-admin-page-title">Website Text Editor</h1>
+        <p class="c-admin-page-desc">Update your homepage headlines, About Us story, and Frequently Asked Questions.</p>
+      </div>
+      <button type="button" class="c-admin-btn c-admin-btn--primary" id="content-save-btn">Save Changes</button>
+    </div>
+
+    <div class="c-admin-tabs" role="tablist" aria-label="Content sections">
+      <button type="button" class="c-admin-tab is-active" role="tab" data-content-file="hero-headlines.md">Homepage Banner</button>
+      <button type="button" class="c-admin-tab" role="tab" data-content-file="about-us.md">About Us Page</button>
+      <button type="button" class="c-admin-tab" role="tab" data-content-file="faq.md">FAQ Page</button>
+    </div>
+
+    <div class="c-admin-panel">
+      <div class="c-admin-form-grid c-admin-form-grid--2">
+        <div class="c-admin-field">
+          <label class="c-admin-field__label" for="content-textarea">Edit Text</label>
+          <textarea id="content-textarea" class="c-admin-field__textarea" style="min-height: 360px;"></textarea>
+        </div>
+        <div class="c-admin-field">
+          <span class="c-admin-field__label">Live Preview</span>
+          <div id="content-preview" class="c-admin-preview"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/services/admin/pages/content.js"></script>
+</body>
+</html>

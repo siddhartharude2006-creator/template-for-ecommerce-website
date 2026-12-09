@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery PIN Codes — Shop Admin</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/components/admin/admin-layout.css">
+</head>
+<body class="c-admin-body">
+  <div id="admin-shell-root"></div>
+
+  <div id="admin-page-content" hidden>
+    <div class="c-admin-page-head">
+      <div>
+        <h1 class="c-admin-page-title">Delivery PIN Codes</h1>
+        <p class="c-admin-page-desc">Customers entering one of these 6-digit PIN codes will see Local Delivery at checkout.</p>
+      </div>
+      <button type="button" class="c-admin-btn c-admin-btn--outline" id="pin-download-btn">Download PIN List</button>
+    </div>
+
+    <div class="c-admin-panel">
+      <h2 class="c-admin-panel__title">Add a Single PIN Code</h2>
+      <form id="pin-add-form" class="flex flex-wrap items-end gap-3" novalidate>
+        <div class="c-admin-field" style="min-width: 220px;">
+          <label class="c-admin-field__label" for="single-pin-input">6-Digit PIN Code</label>
+          <input id="single-pin-input" type="text" inputmode="numeric" maxlength="6" class="c-admin-field__input" placeholder="e.g., 400001">
+        </div>
+        <button type="submit" class="c-admin-btn c-admin-btn--primary">Add PIN Code</button>
+      </form>
+    </div>
+
+    <div class="c-admin-panel">
+      <h2 class="c-admin-panel__title">Paste Multiple PIN Codes</h2>
+      <div class="c-admin-field mb-3">
+        <label class="c-admin-field__label" for="bulk-pin-input">Separate with commas or spaces</label>
+        <textarea id="bulk-pin-input" class="c-admin-field__textarea" placeholder="400001, 400002, 400003"></textarea>
+      </div>
+      <button type="button" class="c-admin-btn c-admin-btn--secondary" id="pin-bulk-add-btn">Add All Valid PIN Codes</button>
+    </div>
+
+    <div class="c-admin-panel">
+      <h2 class="c-admin-panel__title">Active Delivery PIN Codes (<span id="pin-count">0</span>)</h2>
+      <div id="pin-list" class="c-admin-pin-list"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/services/admin/pages/pin-codes.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "slug": "ram-upgrade",
+  "name": "RAM Upgrade",
+  "category": "service",
+  "price": 0,
+  "currency": "INR",
+  "stock": 999,
+  "specifications": {
+    "description": "Increase your laptop memory for better performance",
+    "duration": "30-60 minutes",
+    "includes": ["Compatible RAM module", "Installation", "Testing"]
+  },
+  "bookingFields": [
+    { "name": "customerName", "type": "text", "label": "Customer Name", "required": true },
+    { "name": "phone", "type": "tel", "label": "Phone Number", "required": true },
+    { "name": "brand", "type": "select", "label": "Laptop Brand", "required": true },
+    { "name": "model", "type": "text", "label": "Laptop Model", "required": true },
+    { "name": "issue", "type": "textarea", "label": "Desired RAM capacity", "required": true },
+    { "name": "preferredDate", "type": "date", "label": "Preferred Date" }
+  ],
+  "images": {
+    "main": "../assets/images/service-ram.webp",
+    "thumbnail": "../assets/images/service-ram-thumb.webp"
+  },
+  "tags": ["ram", "memory", "upgrade", "performance"],
+  "featured": true,
+  "description": "Upgrade your laptop RAM for smoother multitasking."
+}

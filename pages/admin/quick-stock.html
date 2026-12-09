@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Stock — Shop Admin</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/components/admin/admin-layout.css">
+</head>
+<body class="c-admin-body">
+  <div id="admin-shell-root"></div>
+
+  <div id="admin-page-content" hidden>
+    <div class="c-admin-page-head">
+      <div>
+        <h1 class="c-admin-page-title">Quick Stock Update</h1>
+        <p class="c-admin-page-desc">Type the new stock count for any laptop or accessory, then click Save All Changes.</p>
+      </div>
+      <button type="button" class="c-admin-btn c-admin-btn--primary" id="save-all-stock-btn">Save All Changes</button>
+    </div>
+
+    <div class="c-admin-panel">
+      <div class="c-admin-field mb-4" style="max-width: 360px;">
+        <label class="c-admin-field__label" for="stock-search">Find Product</label>
+        <input id="stock-search" type="search" class="c-admin-field__input" placeholder="Type product name...">
+      </div>
+
+      <div class="c-admin-table-wrap">
+        <table class="c-admin-table" aria-label="Quick stock table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Type</th>
+              <th>Condition</th>
+              <th>Price</th>
+              <th>Stock Count</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="stock-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/services/admin/pages/quick-stock.js"></script>
+</body>
+</html>

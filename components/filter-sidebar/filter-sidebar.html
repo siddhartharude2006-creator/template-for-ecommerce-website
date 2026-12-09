@@ -1,0 +1,125 @@
+<!-- Filter Sidebar component -->
+<aside class="border-r border-gray-100 sm:hidden" aria-label="Filter sidebar mobile">
+  <div class="p-4">
+    <h3 class="font-semibold text-primary mb-4">Refine Your Search</h3>
+    
+    <!-- Brand filter -->
+    <details>
+      <summary class="cursor-pointer flex items-center gap-2 py-2 border rounded-md text-sm text-gray-600 hover:text-primary transition-colors">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        Brands
+      </summary>
+      <div class="p-2 mt-2 space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="HP">
+          <span>HP</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Dell">
+          <span>Dell</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Lenovo">
+          <span>Lenovo</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Asus">
+          <span>Asus</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Acer">
+          <span>Acer</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Apple">
+          <span>Apple</span>
+        </label>
+      </div>
+    </details>
+
+    <!-- Price range -->
+    <div class="mb-4">
+      <label class="block text-sm text-gray-500 mb-2">Price range</label>
+      <input type="range" min="10000" max="100000" value="35000" class="w-full accent-primary" aria-label="Price range slider">
+      <div class="flex justify-between text-xs mt-1">
+        <span>₹10K</span>
+        <span>₹1L+</span>
+      </div>
+    </div>
+
+    <!-- Condition -->
+    <details>
+      <summary class="cursor-pointer flex items-center gap-2 py-2 border rounded-md text-sm text-gray-600 hover:text-primary transition-colors">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        Condition
+      </summary>
+      <div class="p-2 mt-2 space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="condition" class="radio accent-primary" value="Excellent">
+          <span>Excellent</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="condition" class="radio accent-primary" value="Good">
+          <span>Good</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="radio" name="condition" class="radio accent-primary" value="Fair">
+          <span>Fair</span>
+        </label>
+      </div>
+    </details>
+
+    <!-- Use case -->
+    <details>
+      <summary class="cursor-pointer flex items-center gap-2 py-2 border rounded-md text-sm text-gray-600 hover:text-primary transition-colors">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        Use Case
+      </summary>
+      <div class="p-2 mt-2 space-y-1">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Student">
+          <span>Student</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Office">
+          <span>Office</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Coding">
+          <span>Coding</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Gaming">
+          <span>Gaming</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" class="checkbox accent-primary" value="Business">
+          <span>Business</span>
+        </label>
+      </div>
+    </details>
+
+    <!-- Apply button -->
+    <div class="mt-6 pt-4 border-t border-gray-200">
+      <button class="w-full py-2 px-4 font-medium text-primary bg-white rounded-md shadow-sm hover:bg-gray-100 transition-colors">
+        Apply Filters
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- Desktop filter area -->
+<div class="sm:hidden border-b border-gray-100 py-4">
+  <button class="w-full flex items-center justify-between text-sm text-gray-500 hover:text-primary transition-colors mb-4">
+    <span>Filters</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2">
+      <path d="M5 12h14M12 5l7 7-7 7"/>
+    </svg>
+  </button>
+</div>

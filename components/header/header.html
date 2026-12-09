@@ -1,0 +1,103 @@
+<!-- Header Component -->
+<header class="c-header" data-component="header" role="banner">
+  <div class="c-header__top">
+    <div class="container">
+      <div class="c-header__top-content flex justify-between items-center gap-4 flex-wrap">
+        <div class="c-header__contact flex items-center gap-6 flex-wrap hidden-mobile">
+          <a href="tel:{{shopPhone}}" class="c-header__phone flex items-center gap-2 text-sm" aria-label="Call us">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+            <span>{{shopPhone}}</span>
+          </a>
+          <a href="https://wa.me/{{shopWhatsApp}}" class="c-header__whatsapp flex items-center gap-2 text-sm" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp us">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173 0-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a20.16 20.16 0 01-3.478-.43c-1.723-.26-3.414-.79-4.682-1.794a21.177 21.177 0 01-2.16-5.157c-.26-1.657.015-3.286.792-4.766.815-1.548 2.03-2.842 3.437-3.808 1.487-1.02 3.285-1.584 4.995-1.487 1.587.086 3.086.476 4.46.997 1.573.6 2.876 1.51 3.919 2.721 1.195 1.384 1.958 3.174 1.998 4.803.021.977-.13 1.934-.41 2.868a.43.43 0 01-.175.213 11.26 11.26 0 01-2.117.62 13.52 13.52 0 01-.346.038c-.083.003-.167.007-.25.008l-.12.01-.167.03-.255.05a1.3 1.3 0 00-.31.126c-.265.16-.456.39-.57.674l-.082.19-.066.225a13.17 13.17 0 01-.23.68c-.148.39-.303.736-.455.994l-.144.235-.088.165-.061.13-.146.298h-.007a378.94 378.94 0 01-1.137 1.173l-.242.213-.332.202-.365.147-.208.068a1.37 1.37 0 00-.468.026 5.4 5.4 0 01-.507-.12 2.94 2.94 0 01-.4-.26c-.397-.3-.74-.66-.97-.964l-.196-.245-.068-.08a42.41 42.41 0 01-.385-.556l-.15-.17-.133-.152-.11-.125-.076-.086-.042-.047-.014-.017h-.002a322 322 0 01-1.168-.894c-.465-.298-.887-.586-1.263-.856l-.32-.23-.173-.123-.105-.075-.052-.037a.5.5 0 00-.08-.017h-.002c-.205.005-.41.02-.61.038a321 321 0 01-1.33.518 317 317 0 01-1.332.206 15.2 15.2 0 01-.61-.127c-.24-.056-.454-.13-.63-.22l-.11-.058-.127-.047a1.55 1.55 0 01-.49-.07c-.22-.02-.42-.04-.6-.056l-.17-.012a250 250 0 01-1.04-.06c-.133 0-.267.005-.397.017l-.22.02-.15.01a166 166 0 01-.533.043c-.228.014-.447.023-.653.026-.326.005-.64-.025-.912-.084l-.16-.032-.112-.02a86 86 0 01-.42-.052c-.18-.015-.35-.03-.5-.044l-.1-.01a52 52 0 01-.34-.023c-.12-.007-.225-.013-.32-.017l-.15-.008a122 122 0 01-.4-.012c-.138 0-.28.002-.412.003l-.12.002a107 107 0 01-.377.006c-.108 0-.205.002-.298.003l-.14.002a218 218 0 01-.44.008c-.083.002-.16.003-.232.003l-.1.0a526 526 0 01-.478.006c-.122 0-.237 0-.342-.003l-.14-.005a224 224 0 01-.443-.012c-.102-.005-.193-.01-.27-.017l-.11-.01a147 147 0 01-.35-.03l-.103-.01a92 92 0 01-.29-.025l-.08-.01a205 205 0 01-.27-.02l-.08-.01a460 460 0 01-.52-.033c-.1-.008-.19-.014-.27-.02l-.1-.01a163 163 0 01-.33-.023l-.08-.01a307 307 0 01-.3-.013l-.08 0a118 118 0 01-.25-.003l-.08 0c-.12 0-.23-.005-.33-.01l-.08-.005a168 168 0 01-.29-.013l-.07-.005a120 120 0 01-.23-.01l-.06-.005c-.1-.003-.19-.007-.27-.01l-.06-.005a224 224 0 01-.44-.017l-.1-.01a148 148 0 01-.35-.02l-.08-.008c-.115-.008-.22-.017-.315-.025l-.06-.007a378 378 0 01-.49-.037l-.11-.01-.1-.01-.1-.007-.08-.005-.07-.003-.07 0a.8.8 0 00-.12 0 .8.8 0 00-.1.005l-.06.007a153 153 0 01-.22.017l-.07.01a215 215 0 01-.29.023l-.08.01a460 460 0 01-.61.03l-.1.005-.1.005a.75.75 0 00-.1.005.75.75 0 00-.08.005l-.07.007a143 143 0 01-.21.017l-.07.01a215 215 0 01-.28.02l-.08.008a378 378 0 01-.49.02l-.08.003a570 570 0 01-.29 0c-.128 0-.25-.002-.36-.01l-.07-.005a300 300 0 01-.27-.01l-.07-.003a186 186 0 01-.22-.007l-.06-.002-.07.0c-.105 0-.195-.005-.27-.01l-.06-.003a278 278 0 01-.36-.017l-.08-.008-.08-.007-.07-.005-.07-.003a.85.85 0 00-.12 0 .85.85 0 00-.08.005l-.06.007a153 153 0 01-.22.017l-.07.01a215 215 0 01-.28.02l-.08.008a378 378 0 01-.49.02l-.08.003a570 570 0 01-.29 0c-.128 0-.25-.002-.36-.01l-.07-.005a300 300 0 01-.27-.01l-.07-.003a186 186 0 01-.22-.007l-.06-.002-.07.0c-.105 0-.195-.005-.27-.01l-.06-.003a278 278 0 01-.36-.017l-.08-.008-.08-.007-.07-.005-.07-.003a.85.85 0 00-.12 0 .85.85 0 00-.08.005l-.06.007a153 153 0 01-.22.017l-.07.01a215 215 0 01-.28.02l-.08.008a378 378 0 01-.49.02l-.08.003a570 570 0 01-.29 0c-.128 0-.25-.002-.36-.01l-.07-.005a300 300 0 01-.27-.01l-.07-.003a186 186 0 01-.22-.007l-.06-.002-.07.0c-.105 0-.195-.005-.27-.01l-.06-.003a278 278 0 01-.36-.017l-.08-.008-.08-.007-.07-.005-.07-.003a.85.85 0 00-.12 0 .85.85 0 00-.08.005l-.06.007a153 153 0 01-.22.017l-.07.01a215 215 0 01-.28.02l-.08.008a378 378 0 01-.49.02l-.08.003a570 570 0 01-.29 0l-.08-.005h-.004z"/></svg>
+            <span>Chat</span>
+          </a>
+        </div>
+        <div class="c-header__hours flex items-center gap-2 text-sm text-gray-600 hidden-mobile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>{{shopHours}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="c-header__main">
+    <div class="container">
+      <div class="c-header__main-content flex justify-between items-center gap-4">
+        <a href="/" class="c-header__logo flex items-center gap-3" aria-label="{{shopName}} - Home">
+          <svg class="c-header__logo-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+          <span class="c-header__logo-text font-display font-bold text-xl">{{shopName}}</span>
+        </a>
+        <div class="c-header__search flex-1 max-w-md hidden-mobile" role="search">
+          <form class="c-header__search-form flex" action="/search-results.html" method="get">
+            <label for="header-search" class="visually-hidden">Search products</label>
+            <input type="search" id="header-search" name="q" class="c-header__search-input form-input flex-1" placeholder="Search laptops, accessories, services..." autocomplete="off" aria-label="Search">
+            <button type="submit" class="c-header__search-btn btn btn-primary" aria-label="Search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+            </button>
+          </form>
+        </div>
+        <div class="c-header__actions flex items-center gap-3">
+          <a href="/wishlist.html" class="c-header__wishlist btn btn-ghost btn-sm relative" aria-label="Wishlist">
+            <span aria-hidden="true">♡</span>
+            <span class="hidden-mobile">Wishlist</span>
+            <span class="c-header__wishlist-count badge badge-stock" aria-live="polite" hidden>0</span>
+          </a>
+          <a href="/account.html" class="c-header__account btn btn-ghost btn-sm hidden-mobile" aria-label="Customer Account and Orders">Account</a>
+          <a href="/admin/index.html" class="c-header__admin-link btn btn-outline btn-sm hidden-mobile" aria-label="Shop Admin Login">Admin</a>
+          <button class="c-header__cart btn btn-ghost relative" aria-label="Shopping cart" data-component="cart-toggle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+            <span class="c-header__cart-count badge badge-stock" aria-live="polite" hidden>0</span>
+          </button>
+          <button class="c-header__menu-toggle btn btn-ghost sm:block md:hidden" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-menu" data-component="mobile-menu-toggle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="c-header__nav" aria-label="Main navigation">
+    <div class="container">
+      <ul class="c-header__nav-list flex justify-center gap-1 md:gap-4 flex-wrap" role="menubar">
+        <li role="none"><a href="/laptops.html" class="c-header__nav-link" role="menuitem">Laptops</a></li>
+        <li role="none"><a href="/accessories.html" class="c-header__nav-link" role="menuitem">Accessories</a></li>
+        <li role="none"><a href="/services.html" class="c-header__nav-link" role="menuitem">Services</a></li>
+        <li role="none"><a href="/about.html" class="c-header__nav-link" role="menuitem">About Us</a></li>
+        <li role="none"><a href="/contact.html" class="c-header__nav-link" role="menuitem">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="c-header__mobile-menu" role="dialog" aria-labelledby="mobile-menu-title" hidden>
+    <div class="c-header__mobile-menu-header flex justify-between items-center p-4 border-b">
+      <h2 id="mobile-menu-title" class="font-semibold">Menu</h2>
+      <button class="c-header__mobile-menu-close btn btn-ghost" aria-label="Close menu" data-component="mobile-menu-close">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="c-header__mobile-search p-4 border-b">
+      <form class="c-header__search-form flex" action="/search-results.html" method="get" role="search">
+        <label for="mobile-header-search" class="visually-hidden">Search products</label>
+        <input type="search" id="mobile-header-search" name="q" class="c-header__search-input form-input flex-1" placeholder="Search laptops, accessories..." autocomplete="off">
+        <button type="submit" class="c-header__search-btn btn btn-primary" aria-label="Search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        </button>
+      </form>
+    </div>
+    <nav class="c-header__mobile-nav p-4">
+      <ul class="space-y-2" role="menubar">
+        <li role="none"><a href="/laptops.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Laptops</a></li>
+        <li role="none"><a href="/accessories.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Accessories</a></li>
+        <li role="none"><a href="/services.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Services</a></li>
+        <li role="none"><a href="/about.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">About Us</a></li>
+        <li role="none"><a href="/contact.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Contact</a></li>
+        <li role="none"><a href="/wishlist.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Wishlist</a></li>
+        <li role="none"><a href="/account.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">My Account &amp; Orders</a></li>
+        <li role="none"><a href="/admin/index.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Admin Login</a></li>
+        <li role="none"><a href="tel:{{shopPhone}}" class="c-header__mobile-nav-link btn btn-primary btn-full mt-4" role="menuitem">Call Us</a></li>
+        <li role="none"><a href="https://wa.me/{{shopWhatsApp}}" class="c-header__mobile-nav-link btn btn-whatsapp btn-full" target="_blank" rel="noopener noreferrer" role="menuitem">WhatsApp</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

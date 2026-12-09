@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results — Laptop Shop</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+  <!-- Global CSS -->
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <style>
+    .search-results .badge { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  <header-component></header-component>
+
+  <!-- Main Content -->
+  <main id="main-content">
+
+    <!-- Search Results -->
+    <section class="py-12" id="search-results">
+      <div class="container">
+        <div class="mb-6">
+          <h2 class="heading-2 text-primary">Search Results</h2>
+          <p class="text-gray-500" id="search-query-display">Showing results for: <span class="text-primary font-medium" id="search-term"></span></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="search-results-grid">
+          <!-- Results injected by JS -->
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer-component></footer-component>
+
+  <!-- Cart Drawer -->
+  <cart-drawer-component></cart-drawer-component>
+
+  <script type="module" src="../main.js"></script>
+</body>
+</html>

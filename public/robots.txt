@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Disallow private/admin paths
+Disallow: /admin/
+Disallow: /*.json$
+Disallow: /components/
+Disallow: /services/

@@ -1,0 +1,23 @@
+{
+  "slug": "usb-c-hub",
+  "name": "USB-C Hub 7-in-1",
+  "category": "accessory",
+  "brand": "Anker",
+  "model": "341",
+  "price": 2499,
+  "currency": "INR",
+  "condition": "New",
+  "stock": 12,
+  "specifications": {
+    "ports": ["HDMI 4K@30Hz", "USB-A 3.0 x2", "USB-C Data", "SD", "microSD"],
+    "power-delivery": "Up to 100W PD",
+    "connector": "USB-C"
+  },
+  "images": {
+    "main": "../product-images/accessories/usb-c-hub/main.webp",
+    "thumbnail": "../product-images/accessories/usb-c-hub/thumbnail.webp"
+  },
+  "tags": ["hub", "usb-c", "adapter", "dock"],
+  "featured": false,
+  "description": "7-in-1 USB-C hub with 4K HDMI and 100W PD."
+}
