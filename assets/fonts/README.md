@@ -21,3 +21,11 @@
 ```
 
 **Do not put here:** TTF/OTF/EOT/WOFF — only WOFF2 for production.
+## Currently shipped
+| File | Family / weight | Used by | Master |
+|------|-----------------|---------|--------|
+| `montserrat-latin-300.woff2` | Montserrat Light | `components/iso-hero` (subtitles, CTA) | `brand-kit/fonts/montserrat/` |
+| `montserrat-latin-500.woff2` | Montserrat Medium | `components/iso-hero` (nav, body copy) | `brand-kit/fonts/montserrat/` |
+| `montserrat-latin-800.woff2` | Montserrat ExtraBold | `components/iso-hero` (headline; preloaded on index) | `brand-kit/fonts/montserrat/` |
+
+Montserrat is SIL OFL 1.1 (see `brand-kit/fonts/montserrat/OFL.txt`), taken from the `@fontsource/montserrat` 5.3.1 package, Latin subset.
