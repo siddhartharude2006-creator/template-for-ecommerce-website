@@ -3,7 +3,7 @@
  * Handles cart drawer open/close, item rendering, quantity updates
  */
 
-import { getDeliveryCharge, requiresHighValueConfirmation, isCodAvailable } from '../../services/config.js';
+import { getDeliveryCharge, requiresHighValueConfirmation } from '../../services/config.js';
 import { cart } from '../../services/cart.js';
 import { delivery } from '../../services/delivery.js';
 import { escapeHtml } from '../../services/utils.js';
@@ -186,9 +186,8 @@ export function initCartDrawer(root = document) {
       return;
     }
     if (result.available) {
-      const codText = isCodAvailable(currentPinCode) ? ' · COD available' : ' · Prepay/UPI only';
       pinMessageEl.className = 'c-cart-drawer__pin-message c-cart-drawer__pin-message--ok';
-      pinMessageEl.textContent = `Local delivery available (within ${result.eta} hrs${codText}).`;
+      pinMessageEl.textContent = `Local delivery available (within ${result.eta} hrs). Contact owner for payment on delivery.`;
     } else {
       pinMessageEl.className = 'c-cart-drawer__pin-message c-cart-drawer__pin-message--error';
       pinMessageEl.textContent = `Delivery unavailable for ${currentPinCode}. Please select Store Pickup.`;

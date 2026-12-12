@@ -1,0 +1,37 @@
+{
+  "slug": "dell-latitude-7400",
+  "name": "Dell Latitude 7400",
+  "category": "laptop",
+  "brand": "Dell",
+  "model": "Latitude 7400",
+  "price": 28900,
+  "originalPrice": 85000,
+  "currency": "INR",
+  "condition": "Excellent",
+  "conditionGrade": "Excellent",
+  "warrantyMonths": 6,
+  "stock": 1,
+  "specifications": {
+    "processor": "Intel Core i5-8365U (8th Gen)",
+    "ram": "16 GB DDR4",
+    "storage": "512 GB SSD",
+    "display": "14\" FHD (1920×1080) Touch Anti-glare",
+    "graphics": "Intel UHD 620",
+    "battery": "4-cell 60 Wh, ~12 hrs claimed",
+    "os": "Windows 11 Pro",
+    "ports": ["2× USB-C Thunderbolt 3", "2× USB-A", "1× HDMI", "1× 3.5 mm", "MicroSD"],
+    "weight": "1.35 kg"
+  },
+  "images": {
+    "main": "../product-images/dell-latitude-7400/main.webp",
+    "gallery": [
+      "../product-images/dell-latitude-7400/gallery-1.webp",
+      "../product-images/dell-latitude-7400/gallery-2.webp"
+    ],
+    "thumbnail": "../product-images/dell-latitude-7400/thumbnail.webp"
+  },
+  "useCases": ["Office", "Business", "Coding"],
+  "tags": ["refurbished", "corei5", "512gb-ssd", "16gb-ram", "touch"],
+  "featured": true,
+  "description": "Premium 2-in-1 business laptop, certified & tested. 66% off original price."
+}

@@ -124,12 +124,14 @@ export const orders = {
     }
     localStorage.setItem(PRODUCTS_OVERRIDES_KEY, JSON.stringify(overrides));
 
+    const isContactOwner = paymentMethod === 'contact-owner';
     const order = {
       id: generateOrderId(),
       idempotencyKey,
       createdAt: new Date().toISOString(),
-      status:
-        paymentMethod === 'cod' || paymentMethod === 'pickup'
+      status: isContactOwner
+        ? 'Confirmed (Pay on Delivery/Pickup)'
+        : paymentMethod === 'cod' || paymentMethod === 'pickup'
           ? 'Confirmed (Pay on Delivery/Pickup)'
           : 'Paid & Confirmed',
       highValueConfirmation: requiresHighValueConfirmation(subtotal),

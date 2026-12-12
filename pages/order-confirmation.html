@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Order Confirmation — Apex Laptop Hub</title>
+  <title>Order Confirmation — Computer Town</title>
   <meta name="description" content="Your order summary and confirmation details.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="../assets/css/global.css">
@@ -40,9 +40,7 @@
           <div class="p-4 bg-gray-50 rounded-lg">
             <h2 class="font-semibold text-primary mb-2 text-base">Payment Details</h2>
             <p class="m-0 mb-1" id="ord-payment"></p>
-            <div id="ord-upi-box" class="mt-2" hidden>
-              <a id="ord-upi-link" href="#" class="btn btn-primary btn-sm">Pay via UPI App</a>
-            </div>
+            <p class="m-0 text-xs text-gray-600" id="ord-payment-note"></p>
           </div>
         </div>
 
@@ -98,13 +96,16 @@
         order.deliveryMethod === 'delivery' && order.address
           ? `${order.address.street}, ${order.address.city} - ${order.address.pinCode}`
           : `${config.shop.address}, ${config.shop.city}`;
-      document.getElementById('ord-payment').textContent = `Method: ${order.paymentMethod.toUpperCase()}`;
+      const isContactOwner = order.paymentMethod === 'contact-owner';
+      document.getElementById('ord-payment').textContent = isContactOwner
+        ? 'Contact Owner (Cash/UPI)'
+        : `Method: ${order.paymentMethod.toUpperCase()}`;
 
-      if (order.paymentMethod === 'upi') {
-        const upiBox = document.getElementById('ord-upi-box');
-        const upiLink = document.getElementById('ord-upi-link');
-        upiBox.hidden = false;
-        upiLink.href = payments.buildUpiUrl(order.total, order.id);
+      const paymentNoteEl = document.getElementById('ord-payment-note');
+      if (isContactOwner) {
+        paymentNoteEl.textContent = order.deliveryMethod === 'delivery'
+          ? 'Our team will call/WhatsApp to confirm. Pay cash or UPI on delivery.'
+          : 'Pay cash or UPI when you inspect & collect from our shop.';
       }
 
       document.getElementById('ord-items').innerHTML = order.items
