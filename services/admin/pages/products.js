@@ -76,10 +76,14 @@ if (initAdminShell('products')) {
         title: 'Remove Product?',
         message: `Are you sure you want to remove "${product.name}" from your shop?`,
         confirmLabel: 'Yes, Remove',
-        onConfirm: () => {
-          deleteProduct(product.slug);
-          showToast(`Removed "${product.name}".`, 'info');
-          renderTable();
+        onConfirm: async () => {
+          try {
+            await deleteProduct(product.slug);
+            showToast(`Removed "${product.name}".`, 'info');
+            renderTable();
+          } catch (err) {
+            showToast(err.message || 'Could not remove product.', 'error');
+          }
         },
       });
     }

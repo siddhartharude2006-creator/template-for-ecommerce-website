@@ -1,0 +1,121 @@
+# Laptop Shop API (MongoDB backend)
+
+An optional Express + MongoDB backend for the storefront/admin panel in the
+parent project. **The site works exactly as it does today without this** —
+it only takes effect once you deploy it and point the frontend at it (see
+"Switching the site over" below). Until then, the admin panel keeps saving
+products locally/as downloaded files, and the storefront keeps reading
+`product-data/*.json`, unchanged.
+
+## What this gives you
+
+Today, adding a product means: fill in the admin form → a JSON file is
+saved locally or downloaded → you (the developer) copy it into
+`product-data/` → rebuild → redeploy. With this backend running and
+configured, the same admin form instead writes straight into MongoDB, and
+the change is live immediately — no rebuild, no redeploy, no developer in
+the loop.
+
+## Setup
+
+```bash
+cd server
+npm install
+cp .env.example .env
+# edit .env: set MONGODB_URI to your MongoDB connection string
+#   (a free MongoDB Atlas cluster, or mongodb://127.0.0.1:27017/laptop-shop
+#   for a local MongoDB)
+```
+
+### One-time: import the existing catalog
+
+Copies every `product-data/*.json` file into MongoDB (safe to re-run; it
+upserts by slug):
+
+```bash
+npm run migrate
+```
+
+### Run the API
+
+```bash
+npm start        # or: npm run dev (restarts on file changes)
+```
+
+It listens on `http://localhost:4000` by default (`PORT` in `.env`).
+`GET http://localhost:4000/health` should return `{"ok":true}`.
+
+## Switching the site over
+
+Once the server above is running somewhere reachable, point the frontend
+at it by setting an environment variable Vite picks up at build time:
+
+```bash
+# in the project root (same folder as this project's package.json), in a
+# .env or .env.local file — picked up by Vite via envDir in vite.config.js
+# and vite.config.admin.js:
+VITE_API_BASE_URL=https://your-api-host.example.com
+```
+
+With that set:
+- The storefront (`services/api.js`) reads the live catalog from this API
+  instead of the bundled `product-data/*.json` files.
+- The admin panel (`services/admin/products.js`) writes new/edited
+  products, stock changes, and deletions to this API — in addition to its
+  existing local-file/localStorage behaviour, which keeps working as a
+  fallback/offline copy.
+
+Leave `VITE_API_BASE_URL` unset and nothing changes from today's behaviour.
+
+## API
+
+All endpoints are under `/api/products` and return/accept the same JSON
+shape as `product-data/<slug>.json` (see `src/models/Product.js`).
+
+| Method | Path                         | Purpose                                   |
+|--------|------------------------------|--------------------------------------------|
+| GET    | `/api/products`              | List products; query filters: `category`, `featured`, `brand`, `condition`, `useCase`, `useCases` (comma-separated), `minPrice`, `maxPrice`, `ram`, `storage`, `search` |
+| GET    | `/api/products/:slug`        | Get one product                           |
+| POST   | `/api/products`              | Create a product (owner "adds a laptop")  |
+| PUT    | `/api/products/:slug`        | Update a product (slug itself is not changed by this; see note below) |
+| PATCH  | `/api/products/:slug/stock`  | Update just the stock count               |
+| DELETE | `/api/products/:slug`        | Remove a product                          |
+
+A slug rename is handled client-side as create-under-new-slug +
+delete-old-slug (see `services/admin/products.js`'s `save()`), since a
+slug is also the product's URL and MongoDB's `_id` isn't the slug.
+
+## Project layout
+
+```
+server/
+  src/
+    models/Product.js            Mongoose schema
+    repositories/productRepository.js   All MongoDB queries live here
+    routes/products.js            Express routes (depend on the repository's
+                                   shape, not on Mongoose directly)
+    app.js                        Express app factory (injectable repository)
+    db.js                         Mongoose connect/disconnect
+    index.js                      Real entrypoint: connect, then serve
+  scripts/migrate-json-to-mongo.js
+  tests/
+    fakeProductRepository.js       In-memory stand-in for the repository
+    products.routes.test.js        Full HTTP contract test, no DB needed
+```
+
+`routes.js` depends only on the repository's function shape
+(`list/getBySlug/create/update/remove/updateStock/slugExists`), not on
+Mongoose directly — that's what lets `tests/products.routes.test.js` test
+every route over real HTTP, with real validation and error-handling, using
+an in-memory fake repository instead of a MongoDB connection.
+
+## Tests
+
+```bash
+npm test
+```
+
+Runs the full product API test suite (list/filter, get, create, validation
+errors, duplicate-slug conflict, update, stock patch, delete — 15 tests)
+against the real Express app, with `tests/fakeProductRepository.js`
+standing in for MongoDB. No database or network access required.

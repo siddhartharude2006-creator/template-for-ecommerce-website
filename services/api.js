@@ -1,4 +1,5 @@
 import { config } from './config.js';
+import { apiClient, isBackendConfigured } from './apiClient.js';
 
 const productModules = import.meta.glob('../product-data/*.json', { eager: true });
 const BASE_PRODUCTS = Object.values(productModules).map((mod) => mod.default || mod);
@@ -44,6 +45,13 @@ export const api = {
   },
 
   async getProducts(filters = {}) {
+    // When a MongoDB-backed server/ is configured (config.backend.apiBaseUrl),
+    // read the live catalog from it instead of the static product-data/*.json
+    // files; the API implements the same filters, so nothing below changes.
+    if (isBackendConfigured()) {
+      return apiClient.listProducts(filters);
+    }
+
     let list = getMergedProducts();
 
     if (filters.category) {
@@ -124,6 +132,15 @@ export const api = {
   },
 
   async getProduct(slug) {
+    if (isBackendConfigured()) {
+      try {
+        return await apiClient.getProduct(slug);
+      } catch (err) {
+        if (err.status === 404) return null;
+        throw err;
+      }
+    }
+
     const found = getMergedProducts().find((p) => p.slug === slug);
     if (found) return found;
     return null;

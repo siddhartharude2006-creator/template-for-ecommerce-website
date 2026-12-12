@@ -1,0 +1,151 @@
+/**
+ * MongoDB-backed product repository.
+ *
+ * This is the only module that talks to Mongoose directly; routes.js
+ * depends on the *shape* of this module (list/getBySlug/create/update/
+ * remove/updateStock), not on Mongoose itself, so routes can be tested
+ * against server/tests/fakeProductRepository.js without a real database.
+ *
+ * Filters mirror services/api.js's getProducts() on the frontend, so the
+ * storefront can switch from static JSON to this API with no filter-logic
+ * changes on its side (see server/README.md).
+ */
+import { Product } from '../models/Product.js';
+
+export class RepositoryValidationError extends Error {
+  constructor(message, errors = {}) {
+    super(message);
+    this.name = 'RepositoryValidationError';
+    this.errors = errors;
+  }
+}
+
+export class DuplicateSlugError extends Error {
+  constructor(slug) {
+    super(`A product with slug "${slug}" already exists.`);
+    this.name = 'DuplicateSlugError';
+    this.slug = slug;
+  }
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildQuery(filters = {}) {
+  const query = {};
+
+  if (filters.category) query.category = filters.category;
+  if (filters.featured !== undefined) query.featured = filters.featured === true || filters.featured === 'true';
+  if (filters.brand) query.brand = new RegExp(`^${escapeRegExp(filters.brand)}$`, 'i');
+  if (filters.condition) {
+    query.$or = [
+      { conditionGrade: new RegExp(`^${escapeRegExp(filters.condition)}$`, 'i') },
+      { condition: new RegExp(`^${escapeRegExp(filters.condition)}$`, 'i') },
+    ];
+  }
+  if (filters.useCase) query.useCases = new RegExp(`^${escapeRegExp(filters.useCase)}$`, 'i');
+  if (Array.isArray(filters.useCases) && filters.useCases.length) {
+    query.useCases = { $in: filters.useCases.map((u) => new RegExp(`^${escapeRegExp(u)}$`, 'i')) };
+  }
+  if (filters.minPrice !== undefined && filters.minPrice !== '') {
+    const min = Number(filters.minPrice);
+    if (!Number.isNaN(min)) query.price = { ...query.price, $gte: min };
+  }
+  if (filters.maxPrice !== undefined && filters.maxPrice !== '') {
+    const max = Number(filters.maxPrice);
+    if (!Number.isNaN(max)) query.price = { ...query.price, $lte: max };
+  }
+  if (filters.ram) query['specifications.ram'] = new RegExp(escapeRegExp(filters.ram), 'i');
+  if (filters.storage) query['specifications.storage'] = new RegExp(escapeRegExp(filters.storage), 'i');
+  if (filters.search) {
+    const q = new RegExp(escapeRegExp(filters.search), 'i');
+    query.$and = [
+      ...(query.$and || []),
+      {
+        $or: [{ name: q }, { brand: q }, { model: q }, { category: q }, { description: q }, { tags: q }, { useCases: q }],
+      },
+    ];
+  }
+
+  return query;
+}
+
+export async function list(filters = {}) {
+  const docs = await Product.find(buildQuery(filters)).sort({ name: 1 }).lean({ virtuals: false });
+  return docs.map(toPlain);
+}
+
+export async function getBySlug(slug) {
+  const doc = await Product.findOne({ slug }).lean();
+  return doc ? toPlain(doc) : null;
+}
+
+export async function create(data) {
+  try {
+    const doc = await Product.create(data);
+    return toPlain(doc.toObject());
+  } catch (err) {
+    throw translateMongooseError(err, data.slug);
+  }
+}
+
+export async function update(slug, data) {
+  try {
+    const payload = { ...data };
+    delete payload.slug; // slug changes go through a dedicated rename, not a plain update
+    const doc = await Product.findOneAndUpdate({ slug }, payload, {
+      new: true,
+      runValidators: true,
+      context: 'query',
+    }).lean();
+    return doc ? toPlain(doc) : null;
+  } catch (err) {
+    throw translateMongooseError(err, slug);
+  }
+}
+
+export async function remove(slug) {
+  const res = await Product.deleteOne({ slug });
+  return res.deletedCount > 0;
+}
+
+export async function updateStock(slug, quantity) {
+  const stock = Math.max(0, Math.floor(Number(quantity) || 0));
+  const doc = await Product.findOneAndUpdate({ slug }, { stock }, { new: true }).lean();
+  return doc ? toPlain(doc) : null;
+}
+
+export async function slugExists(slug) {
+  const count = await Product.countDocuments({ slug });
+  return count > 0;
+}
+
+function toPlain(doc) {
+  const { _id, __v, ...rest } = doc;
+  return rest;
+}
+
+function translateMongooseError(err, slug) {
+  if (err?.code === 11000) {
+    return new DuplicateSlugError(slug);
+  }
+  if (err?.name === 'ValidationError') {
+    const errors = {};
+    for (const [field, detail] of Object.entries(err.errors || {})) {
+      errors[field] = detail.message;
+    }
+    return new RepositoryValidationError('Validation failed', errors);
+  }
+  return err;
+}
+
+export const mongoProductRepository = {
+  list,
+  getBySlug,
+  create,
+  update,
+  remove,
+  updateStock,
+  slugExists,
+};

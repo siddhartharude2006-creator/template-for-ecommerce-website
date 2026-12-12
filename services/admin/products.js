@@ -1,4 +1,5 @@
 import { saveJsonFile } from './storage.js';
+import { apiClient, isBackendConfigured } from '../apiClient.js';
 
 const STORAGE_MAP_KEY = 'admin_products_map';
 const STORAGE_DELETED_KEY = 'admin_products_deleted';
@@ -107,8 +108,28 @@ export async function save(product, { exportFile = true } = {}) {
   }
 
   const normalized = structuredClone(product);
-  normalized.slug = ensureUniqueSlug(normalized.slug || normalized.name, normalized._originalSlug || null);
+  const originalSlug = normalized._originalSlug || null;
+  normalized.slug = ensureUniqueSlug(normalized.slug || normalized.name, originalSlug);
   delete normalized._originalSlug;
+
+  // When a MongoDB-backed server/ is configured, this is the real write:
+  // the owner's "Save" in the admin panel creates/updates the product in
+  // the live database, and it appears on the storefront immediately (no
+  // rebuild). Errors here propagate — the caller shows them via showToast,
+  // so the owner knows the save didn't reach the database, rather than
+  // silently only saving the local copy below.
+  if (isBackendConfigured()) {
+    if (originalSlug && originalSlug === normalized.slug) {
+      await apiClient.updateProduct(normalized.slug, normalized);
+    } else if (originalSlug) {
+      // Renamed slug: the API has no rename endpoint, so re-create under
+      // the new slug, then remove the old document.
+      await apiClient.createProduct(normalized);
+      await apiClient.deleteProduct(originalSlug).catch(() => {});
+    } else {
+      await apiClient.createProduct(normalized);
+    }
+  }
 
   saveToLocalStore(normalized);
 
@@ -120,7 +141,11 @@ export async function save(product, { exportFile = true } = {}) {
   return { product: normalized, saveResult };
 }
 
-export function deleteProduct(slug) {
+export async function deleteProduct(slug) {
+  if (isBackendConfigured()) {
+    await apiClient.deleteProduct(slug);
+  }
+
   const overrides = readOverrides();
   delete overrides[slug];
   localStorage.setItem(STORAGE_MAP_KEY, JSON.stringify(overrides));
@@ -137,6 +162,11 @@ export async function updateStock(slug, qty, { exportFile = false } = {}) {
   }
   const nextQty = Math.max(0, Math.floor(Number(qty) || 0));
   product.stock = nextQty;
+
+  if (isBackendConfigured()) {
+    await apiClient.updateStock(slug, nextQty);
+  }
+
   saveToLocalStore(product);
 
   let saveResult = null;

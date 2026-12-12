@@ -80,6 +80,10 @@ export default defineConfig({
   plugins: [adminPasswordDevPlugin(), copyStaticImagesPlugin()],
   root: 'pages',
   publicDir: '../public',
+  // root is 'pages', so Vite's envDir would default there too;
+  // force it back to the project root so a root-level .env/.env.local
+  // (e.g. VITE_API_BASE_URL — see server/README.md) is actually read.
+  envDir: __dirname,
   build: {
     outDir: '../exports',
     emptyOutDir: true,

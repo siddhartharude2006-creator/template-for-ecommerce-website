@@ -1,0 +1,23 @@
+{
+  "name": "laptop-shop-server",
+  "version": "1.0.0",
+  "description": "MongoDB-backed product API for the Laptop Shop admin panel and storefront",
+  "type": "module",
+  "private": true,
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "migrate": "node scripts/migrate-json-to-mongo.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
