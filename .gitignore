@@ -1,3 +1,10 @@
+# Dependencies
+node_modules/
+
+# Production build output
+dist/
+dist-admin/
+
 # Local environment files (e.g. VITE_API_BASE_URL for server/) — never commit real values.
 .env
 .env.local
@@ -5,3 +12,4 @@
 
 # Local Netlify folder
 .netlify
+
