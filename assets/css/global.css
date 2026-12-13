@@ -383,6 +383,7 @@ img {
 .h-full { height: 100%; }
 .h-\[500px\] { height: 500px; }
 .min-h-\[60vh\] { min-height: 60vh; }
+.min-h-\[70vh\] { min-height: 70vh; }
 .max-w-xs { max-width: 20rem; }
 .max-w-md { max-width: 28rem; }
 .max-w-lg { max-width: 32rem; }
@@ -404,6 +405,7 @@ img {
 .bg-gray-50 { background-color: var(--color-gray-50); }
 .bg-primary\/10 { background-color: rgb(11 29 58 / 0.1); }
 .bg-success\/10 { background-color: rgb(16 185 129 / 0.1); }
+.bg-success\/20 { background-color: rgb(16 185 129 / 0.2); }
 .bg-info\/10 { background-color: rgb(59 130 246 / 0.1); }
 .bg-warning\/10 { background-color: rgb(245 158 11 / 0.1); }
 
@@ -447,6 +449,9 @@ img {
 .tracking-wider { letter-spacing: 0.05em; }
 
 .text-white { color: var(--color-white); }
+.text-white\/80 { color: rgb(255 255 255 / 0.85); }
+.text-white\/90 { color: rgb(255 255 255 / 0.92); }
+.rounded-full { border-radius: var(--radius-full); }
 .text-primary { color: var(--color-primary); }
 .text-secondary { color: var(--color-neutral-600); }
 .text-accent { color: var(--color-accent); }
@@ -520,6 +525,19 @@ img {
 }
 
 /* Hero Banner Contrast */
+.hero-bg .bg-success\/20 {
+  background-color: rgb(16 185 129 / 0.22);
+  color: #A7F3D0;
+}
+
+.hero-bg .text-white\/80 {
+  color: rgb(255 255 255 / 0.88);
+}
+
+.hero-bg .text-white\/90 {
+  color: rgb(255 255 255 / 0.95);
+}
+
 .hero-bg h1,
 .hero-bg h2,
 .hero-bg h3,

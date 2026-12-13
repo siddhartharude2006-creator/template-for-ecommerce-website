@@ -18,7 +18,7 @@ We accept UPI, Credit/Debit/RuPay cards, Net Banking, Cash on Delivery (for appr
 Local delivery is available for selected PIN codes with a charge of ₹99. Orders above ₹20,000 qualify for free delivery. Estimated delivery time is 24 hours within serviceable areas.
 
 ### How can I contact customer support?
-You can reach us via WhatsApp at +91 98765 43210, email at support@apexlaptophub.in, or visit our shop during operating hours: Weekdays 9AM–8PM, Saturdays 10AM–7PM.
+You can reach us via WhatsApp at +91 98765 43210, email at support@computertown.in, or visit our shop during operating hours: Weekdays 10AM–8PM, Saturdays 10AM–7PM.
 
 ## Delivery Questions
 

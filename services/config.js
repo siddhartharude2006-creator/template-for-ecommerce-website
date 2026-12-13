@@ -23,15 +23,15 @@ const shopOverrides = readAdminShopOverrides();
 export const config = {
   // Shop identity
   shop: {
-    name: shopOverrides.name || 'Apex Laptop Hub',
-    address: shopOverrides.address || '128, 100 Feet Road, Indiranagar',
-    city: shopOverrides.city || 'Bengaluru',
+    name: shopOverrides.name || 'Computer Town',
+    address: shopOverrides.address || 'Shop 12, ABC Complex, JM Road, Shivajinagar',
+    city: shopOverrides.city || 'Pune',
     phone: shopOverrides.phone || '+91 98765 43210',
     whatsapp: shopOverrides.whatsapp || '919876543210',
-    email: 'support@apexlaptophub.in',
-    mapsLink: shopOverrides.mapsLink || 'https://maps.google.com/?q=Indiranagar+Bengaluru',
+    email: 'support@computertown.in',
+    mapsLink: shopOverrides.mapsLink || 'https://maps.google.com/?q=JM+Road+Shivajinagar+Pune',
     hours: {
-      weekdays: '9:00 AM – 8:00 PM',
+      weekdays: '10:00 AM – 8:00 PM',
       saturday: '10:00 AM – 7:00 PM',
       sunday: 'Closed'
     }
@@ -41,9 +41,13 @@ export const config = {
   delivery: {
     enabled: true,
     pinCodes: [
-      '110001', '110002', '110003', '110004', '110005',
-      '400001', '400002', '400003', '400004', '400005',
-      '560001', '560002', '560003', '560004', '560005'
+      '411001', '411002', '411003', '411004', '411005', '411006', '411007',
+      '411008', '411009', '411010', '411011', '411012', '411013', '411014',
+      '411015', '411016', '411017', '411018', '411019', '411020', '411021',
+      '411022', '411023', '411024', '411025', '411026', '411027', '411028',
+      '411030', '411031', '411032', '411033', '411034', '411035', '411036',
+      '411037', '411038', '411039', '411040', '411041', '411042', '411043',
+      '411044', '411045', '411046', '411047', '411048', '411057'
     ],
     charge: 99, // INR
     freeDeliveryThreshold: 20000, // Free delivery above this amount
@@ -51,38 +55,26 @@ export const config = {
     highValueThreshold: 50000 // Above this: WhatsApp/call confirmation required
   },
 
-  // Payment configuration
+  // Payment configuration - simplified to Contact Owner only
   payments: {
-    upi: {
+    contactOwner: {
       enabled: true,
-      vpa: 'apexlaptophub@upi',
-      name: shopOverrides.name || 'Apex Laptop Hub'
-    },
-    cards: {
-      enabled: true,
-      gatewayUrl: ''
-    },
-    netBanking: { enabled: true },
-    cashAtPickup: { enabled: true },
-    cod: {
-      enabled: true,
-      maxAmount: 50000,
-      pinCodes: ['110001', '110002', '110003', '400001', '560001']
+      description: 'Cash or UPI payment directly to owner at pickup or on delivery'
     }
   },
 
   // WhatsApp configuration
   whatsapp: {
     number: shopOverrides.whatsapp || '919876543210',
-    defaultMessage: `Hi ${shopOverrides.name || 'Apex Laptop Hub'}, I'm interested in your laptops.`
+    defaultMessage: `Hi ${shopOverrides.name || 'Computer Town'}, I'm interested in your laptops.`
   },
 
   // SEO / Analytics
   seo: {
-    siteName: `${shopOverrides.name || 'Apex Laptop Hub'} — Laptops, Accessories & Services`,
+    siteName: `${shopOverrides.name || 'Computer Town'} — Laptops, Accessories & Services`,
     defaultDescription: 'Buy refurbished laptops, accessories & book repair services. Local delivery & store pickup. 6-month warranty.',
     ogImage: '/assets/images/placeholder-laptop.svg',
-    twitterHandle: '@apexlaptophub'
+    twitterHandle: '@computertown'
   },
 
   analytics: {
@@ -124,7 +116,9 @@ export function isDeliveryAvailable(pinCode) {
  * Helper: Check if PIN code is eligible for COD
  */
 export function isCodAvailable(pinCode) {
-  return config.payments.cod.pinCodes.includes(String(pinCode).trim());
+  const codPins = config.payments?.cod?.pinCodes;
+  if (!Array.isArray(codPins)) return false;
+  return codPins.includes(String(pinCode).trim());
 }
 
 /**

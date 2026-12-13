@@ -13,6 +13,7 @@ import './components/condition-badge/condition-badge.css';
 import './components/price-display/price-display.css';
 import './components/trust-badges/trust-badges.css';
 import './components/whatsapp-fab/whatsapp-fab.css';
+import './components/motion/motion.css';
 
 import { initComponents } from './services/components.js';
 import { initCatalog } from './services/catalog.js';
@@ -23,6 +24,7 @@ import { wishlist } from './services/wishlist.js';
 import { filters } from './services/filters.js';
 import { delivery } from './services/delivery.js';
 import { showToast } from './services/forms.js';
+import { initMotion } from './services/motion.js';
 
 // Make utilities globally available
 window.formatCurrency = formatCurrency;
@@ -37,6 +39,9 @@ window.delivery = delivery;
  */
 async function initApp() {
   try {
+    // Visual effects (tilt, reveal, ripple) — presentation only
+    initMotion();
+
     // Initialize components
     await initComponents();
 

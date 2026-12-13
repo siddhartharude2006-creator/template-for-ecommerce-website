@@ -1,0 +1,98 @@
+/**
+ * Stats strip + trust ticker (c-stats, c-ticker)
+ * Dark band under the hero: count-up stats, then an infinite marquee.
+ */
+
+.c-stats {
+  background: linear-gradient(180deg, #0b1724 0%, #0b1d3a 100%);
+  color: #fff;
+}
+.c-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.c-stats__item {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.c-stats__item:nth-child(2n) { border-right: 0; }
+.c-stats__num {
+  display: block;
+  font-family: 'Montserrat', var(--font-family-heading);
+  font-size: clamp(1.6rem, 3.4vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+.c-stats__label {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+.c-stats__item:hover .c-stats__num { color: #fcc12b; }
+
+@media (min-width: 768px) {
+  .c-stats__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .c-stats__item { border-bottom: 0; }
+  .c-stats__item:nth-child(2n) { border-right: 1px solid rgba(255, 255, 255, 0.08); }
+  .c-stats__item:last-child { border-right: 0; }
+}
+
+/* ---------- Ticker ---------- */
+.c-ticker {
+  overflow: hidden;
+  background: #142d5e;
+  color: rgba(255, 255, 255, 0.78);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.c-ticker__track {
+  display: flex;
+  width: max-content;
+  animation: c-ticker-marquee 32s linear infinite;
+}
+.c-ticker:hover .c-ticker__track { animation-play-state: paused; }
+.c-ticker__list {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-ticker__list li {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  padding: 0.7rem 0 0.7rem 2.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.c-ticker__list li::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f97316;
+}
+
+@keyframes c-ticker-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-ticker__track { animation: none; flex-wrap: wrap; width: auto; }
+  .c-ticker__list[aria-hidden='true'] { display: none; }
+}

@@ -1,0 +1,540 @@
+/**
+ * Isometric Hero — c-iso-hero
+ * Recreates the "isometric infographic landing page" reference:
+ * dark navy → coral card with chevron bands, a skewed glass dashboard
+ * board with floating panels, and an isometric viewer figure.
+ * Motion: staggered entrance, pointer tilt, scroll parallax, slide dots.
+ */
+
+/* Self-hosted Montserrat (OFL) — master copies in brand-kit/fonts/montserrat/ */
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../../assets/fonts/montserrat-latin-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../../assets/fonts/montserrat-latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../../assets/fonts/montserrat-latin-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+.c-iso-hero {
+  --iso-yellow: #fcc12b;
+  --iso-orange: #f0441f;
+  --iso-panel: #17223d;
+  --iso-panel-2: #0e1830;
+  --iso-line: rgba(122, 134, 214, 0.75);
+  --iso-line-pink: rgba(246, 120, 150, 0.9);
+  --iso-font-title: 'Montserrat', var(--font-family-heading, sans-serif);
+  --iso-font-light: 'Montserrat', var(--font-family-base, sans-serif); /* Light 300 stands in for Caviar Dreams */
+
+  /* Driven by iso-hero.js */
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --scroll: 0;
+
+  position: relative;
+  padding: clamp(1rem, 4vw, 4rem) clamp(0.75rem, 3vw, 3rem) clamp(2.5rem, 6vw, 6rem);
+  background:
+    radial-gradient(70% 45% at 50% 100%, rgba(160, 46, 40, 0.85) 0%, rgba(160, 46, 40, 0) 70%),
+    radial-gradient(80% 60% at 50% 30%, rgba(110, 36, 40, 0.6) 0%, rgba(110, 36, 40, 0) 70%),
+    linear-gradient(180deg, #0b1724 0%, #24161e 45%, #2b1a20 100%);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---------- Card ---------- */
+.c-iso-hero__card {
+  position: relative;
+  max-width: 1320px;
+  margin: 0 auto;
+  border-radius: clamp(18px, 3vw, 44px);
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(105deg, #0a1b2c 0%, #0e2134 28%, #2b1b28 46%, #8d2f2c 64%, #e2493a 84%, #ff5b3c 100%);
+  box-shadow:
+    0 40px 80px -20px rgba(0, 0, 0, 0.65),
+    0 20px 60px -10px rgba(120, 20, 20, 0.45);
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+/* Chevron bands — large rotated rounded squares */
+.c-iso-hero__bands {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.c-iso-hero__band {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 9%;
+  transform: translate3d(0, calc(var(--scroll) * var(--band-speed, 0px)), 0) rotate(45deg);
+}
+.c-iso-hero__band--1 { /* navy chevron upper-left */
+  width: 60%; left: -24%; top: -46%;
+  background: linear-gradient(135deg, rgba(24, 58, 88, 0.55), rgba(10, 27, 44, 0));
+  --band-speed: -40px;
+}
+.c-iso-hero__band--2 { /* dark wedge lower-left */
+  width: 46%; left: -30%; bottom: -40%;
+  background: linear-gradient(315deg, rgba(4, 12, 22, 0.7), rgba(4, 12, 22, 0));
+  --band-speed: 30px;
+}
+.c-iso-hero__band--3 { /* peach stripe upper-right */
+  width: 52%; right: -36%; top: -40%;
+  background: linear-gradient(225deg, rgba(255, 178, 140, 0.55), rgba(255, 120, 90, 0) 60%);
+  --band-speed: -60px;
+}
+.c-iso-hero__band--4 { /* dark red chevron lower-right */
+  width: 44%; right: -14%; bottom: -46%;
+  background: linear-gradient(45deg, rgba(80, 18, 24, 0.55), rgba(140, 40, 40, 0));
+  --band-speed: 40px;
+}
+.c-iso-hero__band--5 { /* big centre diamond under the board */
+  width: 62%; left: 38%; top: 8%;
+  background: linear-gradient(135deg, rgba(255, 120, 95, 0.18), rgba(60, 20, 30, 0.25));
+  --band-speed: -25px;
+}
+
+/* ---------- Copy column ---------- */
+.c-iso-hero__copy {
+  position: relative;
+  z-index: 2;
+  padding: clamp(1.75rem, 5vw, 4.5rem) clamp(1.25rem, 5vw, 5rem) 0;
+  display: flex;
+  flex-direction: column;
+  opacity: calc(1 - var(--scroll) * 0.9);
+  transform: translate3d(0, calc(var(--scroll) * -40px), 0);
+}
+
+.c-iso-hero__nav {
+  display: none;
+  margin-bottom: clamp(2rem, 6vw, 4.5rem);
+}
+.c-iso-hero__nav ul {
+  display: inline-flex;
+  gap: clamp(1rem, 2.6vw, 2.6rem);
+  list-style: none;
+  margin: 0;
+  padding: 0 0 1rem;
+  position: relative;
+}
+.c-iso-hero__nav ul::after { /* gradient rule under the nav */
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--iso-orange), var(--iso-yellow));
+  transform-origin: left;
+}
+.c-iso-hero__nav a {
+  font-family: var(--iso-font-title);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+  transition: color 0.25s;
+}
+.c-iso-hero__nav a:hover,
+.c-iso-hero__nav a.is-current { color: var(--iso-yellow); }
+.c-iso-hero__nav a:focus-visible {
+  outline: 2px solid var(--iso-yellow);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* Slides stack in one grid cell so the tallest sets the height */
+.c-iso-hero__slides { display: grid; }
+.c-iso-hero__slide {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.5s;
+}
+.c-iso-hero__slide.is-active {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s, 0.1s, 0s;
+}
+
+.c-iso-hero__title {
+  margin: 0;
+  font-family: var(--iso-font-title);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4.6vw, 3.7rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: #fff;
+}
+.c-iso-hero__title span {
+  display: block;
+  margin-top: 0.3em;
+  font-family: var(--iso-font-light);
+  font-weight: 300;
+  font-size: 0.72em;
+  letter-spacing: 0.01em;
+}
+.c-iso-hero__text {
+  margin: clamp(1rem, 2.2vw, 1.75rem) 0 0;
+  max-width: 30rem;
+  font-family: var(--iso-font-title);
+  font-size: clamp(0.875rem, 1.1vw, 1rem);
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.86);
+}
+.c-iso-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-top: clamp(1.5rem, 3.4vw, 3rem);
+  min-width: 15rem;
+  min-height: 48px;
+  padding: 0.85rem 2.25rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--iso-orange) 0%, #fb7a1d 50%, var(--iso-yellow) 100%);
+  color: #fff;
+  font-family: var(--iso-font-light);
+  font-weight: 300;
+  font-size: 1.05rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 10px 30px -8px rgba(240, 68, 31, 0.65);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+}
+.c-iso-hero__cta:hover {
+  color: #fff;
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 16px 36px -8px rgba(252, 160, 40, 0.7);
+}
+.c-iso-hero__cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- 3D scene ---------- */
+.c-iso-hero__scene {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 640px);
+  margin: 1rem auto 0;
+  aspect-ratio: 1 / 0.92;
+  container-type: inline-size;
+  pointer-events: none;
+}
+.c-iso-hero__rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform:
+    perspective(2200px)
+    translate3d(0, calc(var(--scroll) * 60px), 0)
+    rotateX(var(--tilt-x))
+    rotateY(var(--tilt-y));
+  will-change: transform;
+}
+
+/* The skewed board = isometric wall (top edge rises ~27° to the right) */
+.c-iso-hero__board {
+  position: absolute;
+  left: 4cqw;
+  top: 39cqw;
+  width: 72cqw;
+  height: 52cqw;
+  transform-origin: 0 0;
+  transform: skewY(-27deg);
+  transform-style: preserve-3d;
+}
+
+.c-iso-hero__frame {
+  position: absolute;
+  border-radius: 2.4cqw;
+}
+.c-iso-hero__frame--outer { /* thin outline offset behind the board */
+  inset: 3cqw -4cqw -6cqw -3.4cqw;
+  border: 1px solid rgba(255, 190, 200, 0.35);
+  transform: translateZ(-3cqw);
+}
+.c-iso-hero__frame--plate { /* glowing red glass plate */
+  inset: 0;
+  border: 1.5px solid rgba(255, 220, 225, 0.75);
+  border-left-color: rgba(150, 175, 255, 0.75);
+  border-bottom-color: rgba(200, 170, 230, 0.7);
+  background: linear-gradient(160deg, rgba(220, 70, 60, 0.55), rgba(120, 30, 40, 0.35) 60%, rgba(70, 30, 70, 0.3));
+  box-shadow:
+    0 0 1.6cqw rgba(255, 140, 140, 0.55),
+    inset 0 0 3cqw rgba(255, 90, 80, 0.35);
+}
+
+/* Ghost glass sheets poking out on the right */
+.c-iso-hero__ghost {
+  position: absolute;
+  background: linear-gradient(180deg, rgba(255, 210, 200, 0.32), rgba(255, 190, 180, 0.08));
+  border-radius: 1.2cqw;
+  transform: translateZ(-1.5cqw);
+}
+.c-iso-hero__ghost--a { left: 86%; top: 8%; width: 23%; height: 42%; }
+.c-iso-hero__ghost--b { left: 88%; top: 62%; width: 23%; height: 10%; }
+.c-iso-hero__ghost--c { left: 26%; top: 38%; width: 6%; height: 7%; }
+
+/* Floating panels */
+.c-iso-hero__panel {
+  --z: 2.4cqw;
+  --lift: 0cqw;
+  position: absolute;
+  border-radius: 2cqw;
+  background: linear-gradient(170deg, var(--iso-panel) 0%, var(--iso-panel-2) 100%);
+  border: 1px solid rgba(160, 175, 255, 0.22);
+  box-shadow: -1.1cqw 1.1cqw 0 rgba(120, 22, 28, 0.55);
+  transform: translate3d(0, 0, calc(var(--z) + var(--lift)));
+  transition: box-shadow 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+}
+.c-iso-hero__panel.is-focus {
+  --lift: 2.2cqw;
+  box-shadow:
+    -1.6cqw 1.6cqw 0 rgba(120, 22, 28, 0.45),
+    0 0 2.2cqw rgba(252, 160, 60, 0.55);
+}
+.c-iso-hero__panel--a { left: 5%; top: 9%; width: 23%; height: 45%; --z: 2.6cqw; }
+.c-iso-hero__panel--b { left: 33%; top: 4%; width: 62%; height: 38%; --z: 3.2cqw; }
+.c-iso-hero__panel--c { left: 5%; top: 60%; width: 42%; height: 37%; --z: 2.8cqw; }
+.c-iso-hero__panel--d { left: 52%; top: 52%; width: 43%; height: 33%; --z: 3.6cqw; }
+
+.c-iso-hero__panel svg {
+  position: absolute;
+  overflow: visible;
+}
+.c-iso-hero__icon-stroke {
+  fill: none;
+  stroke: url(#iso-hero-grad);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Text lines inside panels */
+.c-iso-hero__lines {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+}
+.c-iso-hero__lines i {
+  display: block;
+  height: 0.75cqw;
+  min-height: 2px;
+  border-radius: 1cqw;
+  background: var(--iso-line);
+}
+.c-iso-hero__lines i:nth-child(2) { width: 88%; }
+.c-iso-hero__lines i:nth-child(3) { width: 94%; }
+.c-iso-hero__lines i:nth-child(4) { width: 70%; }
+.c-iso-hero__lines i:nth-child(5) { width: 82%; }
+.c-iso-hero__lines--pink i:first-child { background: var(--iso-line-pink); height: 1.1cqw; }
+
+/* Per-panel placement of icons and text lines */
+.c-iso-hero__icon--a { inset: 12% 12% 14% 12%; width: 76%; height: 74%; }
+.c-iso-hero__icon--b { left: 6%; top: 34%; width: 20%; height: 44%; }
+.c-iso-hero__icon--c { left: 6%; top: 12%; width: 36%; height: 76%; }
+.c-iso-hero__icon--d { left: 7%; top: 24%; width: 14%; height: 46%; }
+.c-iso-hero__lines--b { left: 31%; top: 20%; width: 46%; }
+.c-iso-hero__lines--c { left: 48%; top: 14%; width: 44%; }
+.c-iso-hero__lines--d { left: 27%; top: 16%; width: 64%; }
+
+.c-iso-hero__toggle { /* glowing knob on panel B */
+  position: absolute;
+  right: 6%;
+  top: 14%;
+  width: 11%;
+  aspect-ratio: 0.8;
+  border-radius: 50%;
+  border: 1px solid rgba(170, 180, 255, 0.4);
+  background: radial-gradient(circle at 40% 40%, rgba(40, 54, 96, 0.9), rgba(16, 24, 48, 0.9));
+}
+.c-iso-hero__toggle::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  top: 22%;
+  width: 40%;
+  height: 56%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--iso-orange), var(--iso-yellow));
+  box-shadow: 0 0 1.2cqw rgba(252, 140, 40, 0.8);
+}
+.c-iso-hero__pager { /* three dots on panel B */
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  display: flex;
+  gap: 1.6cqw;
+}
+.c-iso-hero__pager i {
+  width: 1.2cqw;
+  height: 1.2cqw;
+  border-radius: 50%;
+  background: rgba(110, 130, 200, 0.6);
+}
+.c-iso-hero__pager i:first-child { background: var(--iso-yellow); }
+
+/* Pink bars beneath panel A */
+.c-iso-hero__bars {
+  position: absolute;
+  left: 7%;
+  top: 59%;
+  width: 22%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+  transform: translateZ(1.6cqw);
+}
+.c-iso-hero__bars i {
+  height: 1.2cqw;
+  border-radius: 1cqw;
+  background: rgba(255, 120, 130, 0.85);
+}
+.c-iso-hero__bars i + i { width: 80%; background: rgba(255, 140, 140, 0.6); }
+
+/* Viewer figure (not skewed — stands in front of the board) */
+.c-iso-hero__viewer {
+  position: absolute;
+  left: 66cqw;
+  top: 46cqw;
+  width: 26cqw;
+  transform: translateZ(8cqw);
+  filter: drop-shadow(-1.2cqw 2cqw 2cqw rgba(40, 8, 16, 0.55));
+}
+.c-iso-hero__viewer svg { display: block; width: 100%; height: auto; }
+
+/* ---------- Slide dots ---------- */
+.c-iso-hero__dots {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 0.75rem 0 1.5rem;
+}
+.c-iso-hero__dot {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.c-iso-hero__dot::before {
+  content: '';
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(140, 120, 170, 0.55);
+  transition: background 0.3s, transform 0.3s;
+}
+.c-iso-hero__dot[aria-selected='true']::before {
+  background: linear-gradient(135deg, var(--iso-orange), var(--iso-yellow));
+  box-shadow: 0 0 14px rgba(252, 140, 40, 0.6);
+}
+.c-iso-hero__dot:hover::before { transform: scale(1.12); }
+.c-iso-hero__dot:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 50%; }
+
+/* ---------- Entrance (JS adds .is-ready) ---------- */
+.c-iso-hero.is-ready .c-iso-hero__nav ul::after { animation: iso-hero-grow 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.c-iso-hero.is-ready .c-iso-hero__frame { animation: iso-hero-fade 0.9s 0.1s ease both; }
+.c-iso-hero.is-ready .c-iso-hero__panel,
+.c-iso-hero.is-ready .c-iso-hero__bars,
+.c-iso-hero.is-ready .c-iso-hero__ghost {
+  animation: iso-hero-panel-in 0.9s calc(0.35s + var(--i, 0) * 0.12s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-iso-hero.is-ready .c-iso-hero__viewer { animation: iso-hero-viewer-in 1s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.c-iso-hero.is-ready .c-iso-hero__copy > * { animation: iso-hero-rise 0.8s calc(var(--i, 0) * 0.12s) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Idle float once settled (paused while off-screen) */
+.c-iso-hero.is-ready .c-iso-hero__viewer svg { animation: iso-hero-bob 6s 2s ease-in-out infinite; }
+.c-iso-hero.is-offscreen *,
+.c-iso-hero.is-offscreen *::before,
+.c-iso-hero.is-offscreen *::after { animation-play-state: paused !important; }
+
+@keyframes iso-hero-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes iso-hero-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes iso-hero-rise { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+@keyframes iso-hero-panel-in {
+  from { opacity: 0; translate: 0 0 -10cqw; }
+  to   { opacity: 1; translate: 0 0 0; }
+}
+@keyframes iso-hero-viewer-in {
+  from { opacity: 0; translate: 6cqw 4cqw; }
+  to   { opacity: 1; translate: 0 0; }
+}
+@keyframes iso-hero-bob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -0.8cqw, 0); }
+}
+
+/* ---------- Desktop: two columns like the reference ---------- */
+@media (min-width: 1024px) {
+  .c-iso-hero__card {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+    min-height: min(80vh, 820px);
+  }
+  .c-iso-hero__copy {
+    grid-column: 1;
+    grid-row: 1;
+    padding-bottom: 5rem;
+  }
+  .c-iso-hero__nav { display: block; }
+  .c-iso-hero__scene {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    width: 100%;
+    max-width: 700px;
+    margin: 1rem 0 3rem -2%;
+  }
+  .c-iso-hero__dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1rem;
+    padding: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .c-iso-hero__copy { padding-top: 5rem; padding-left: 6.5rem; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .c-iso-hero *,
+  .c-iso-hero *::before,
+  .c-iso-hero *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+  .c-iso-hero__rig { transform: perspective(2200px); }
+  .c-iso-hero__copy { opacity: 1; transform: none; }
+}
