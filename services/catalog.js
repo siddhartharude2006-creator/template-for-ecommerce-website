@@ -7,6 +7,7 @@ import { wishlist } from './wishlist.js';
 import { validators, showToast } from './forms.js';
 import { escapeHtml } from './utils.js';
 import { setCounter } from './motion.js';
+import { buildProductJsonLd, serializeJsonLd } from './productSchema.js';
 import placeholderLaptopUrl from '../assets/images/placeholder-laptop.svg';
 import placeholderAccessoryUrl from '../assets/images/placeholder-accessory.svg';
 
@@ -620,6 +621,25 @@ async function initSearchPage() {
   resultsGrid.innerHTML = results.map(renderProductCard).join('');
 }
 
+function renderProductStructuredData(product, imageSrc, isLaptopDetail) {
+  const baseUrl = config.shop.siteUrl || window.location.origin;
+  const page = isLaptopDetail ? 'laptop-detail.html' : 'accessory-detail.html';
+  const data = buildProductJsonLd(product, {
+    baseUrl,
+    imageUrl: imageSrc,
+    pageUrl: `/${page}?slug=${encodeURIComponent(product.slug)}`,
+  });
+  if (!data) return;
+  let script = document.getElementById('product-jsonld');
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'product-jsonld';
+    document.head.appendChild(script);
+  }
+  script.textContent = serializeJsonLd(data);
+}
+
 async function initDetailPage() {
   const isLaptopDetail = window.location.pathname.endsWith('laptop-detail.html');
   const isAccessoryDetail = window.location.pathname.endsWith('accessory-detail.html');
@@ -651,8 +671,15 @@ async function initDetailPage() {
 
   document.title = `${product.name} — ${config.shop.name}`;
 
-  const mainImg = document.querySelector('#product-gallery img');
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription && product.description) {
+    metaDescription.setAttribute('content', String(product.description));
+  }
+
   const primarySrc = resolveProductImage(product, 'main');
+  renderProductStructuredData(product, primarySrc, isLaptopDetail);
+
+  const mainImg = document.querySelector('#product-gallery img');
   if (mainImg) {
     mainImg.src = primarySrc;
     mainImg.alt = product.name;
