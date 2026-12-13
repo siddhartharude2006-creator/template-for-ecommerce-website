@@ -1,0 +1,37 @@
+{
+  "slug": "macbook-pro-a2159",
+  "name": "MacBook Pro A2141 (16-inch, 2019)",
+  "category": "laptop",
+  "brand": "Apple",
+  "model": "MacBook Pro 16\" (A2141)",
+  "price": 89900,
+  "originalPrice": 199900,
+  "currency": "INR",
+  "condition": "Excellent",
+  "conditionGrade": "Excellent",
+  "warrantyMonths": 6,
+  "stock": 1,
+  "specifications": {
+    "processor": "Intel Core i7-9750H (9th Gen, 6-core)",
+    "ram": "16 GB DDR4",
+    "storage": "512 GB SSD",
+    "display": "16\" Retina (3072×1920) True Tone",
+    "graphics": "AMD Radeon Pro 5300M 4GB",
+    "battery": "100 Wh, ~11 hrs claimed",
+    "os": "macOS Ventura",
+    "ports": ["4× USB-C Thunderbolt 3", "1× 3.5 mm"],
+    "weight": "2.0 kg"
+  },
+  "images": {
+    "main": "../product-images/macbook-pro-a2159/main.webp",
+    "gallery": [
+      "../product-images/macbook-pro-a2159/gallery-1.webp",
+      "../product-images/macbook-pro-a2159/gallery-2.webp"
+    ],
+    "thumbnail": "../product-images/macbook-pro-a2159/thumbnail.webp"
+  },
+  "useCases": ["Coding", "Business", "Creative"],
+  "tags": ["refurbished", "corei7", "512gb-ssd", "16gb-ram", "macos", "retina"],
+  "featured": true,
+  "description": "Premium MacBook Pro for professionals, certified & tested. 55% off original price."
+}

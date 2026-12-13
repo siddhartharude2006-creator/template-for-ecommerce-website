@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout — Apex Laptop Hub</title>
+  <title>Checkout — Computer Town</title>
   <meta name="description" content="Complete your laptop or accessory order with Store Pickup or Local Delivery.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="../assets/css/global.css">
@@ -58,7 +58,7 @@
                 <input type="radio" name="deliveryMethod" value="delivery">
                 <div>
                   <strong class="block text-primary">Local Delivery</strong>
-                  <span class="text-xs text-gray-500">₹99 (Free above ₹20,000) · Select PIN codes</span>
+                  <span class="text-xs text-gray-500">₹99 (Free above ₹20,000) · Pune PIN codes (411001–411057)</span>
                 </div>
               </label>
             </div>
@@ -68,14 +68,14 @@
                 <div>
                   <label for="co-pin" class="form-label">6-Digit Delivery PIN Code <span class="text-error">*</span></label>
                   <div class="flex gap-2">
-                    <input id="co-pin" name="pinCode" type="text" maxlength="6" class="form-input" autocomplete="postal-code" placeholder="e.g., 560001">
+                    <input id="co-pin" name="pinCode" type="text" maxlength="6" class="form-input" autocomplete="postal-code" placeholder="e.g., 411001">
                     <button type="button" id="co-check-pin" class="btn btn-outline btn-sm">Check</button>
                   </div>
                   <p id="co-pin-status" class="text-xs mt-1" hidden></p>
                 </div>
                 <div>
                   <label for="co-city" class="form-label">City / Area <span class="text-error">*</span></label>
-                  <input id="co-city" name="city" type="text" class="form-input" autocomplete="address-level2" placeholder="Bengaluru">
+                  <input id="co-city" name="city" type="text" class="form-input" autocomplete="address-level2" placeholder="Pune">
                 </div>
               </div>
               <div>
@@ -88,13 +88,6 @@
           <section class="card p-6">
             <h2 class="heading-3 mb-4">3. Payment Method</h2>
             <div id="co-payment-methods" class="space-y-3"></div>
-            <div id="co-sandbox-row" class="mt-4 p-3 bg-gray-50 border rounded-lg">
-              <label for="co-sandbox-outcome" class="form-label">Sandbox Payment Simulation (Test Environment)</label>
-              <select id="co-sandbox-outcome" name="sandboxOutcome" class="form-input">
-                <option value="success">Simulate Payment Success</option>
-                <option value="fail">Simulate Payment Failure (Declined)</option>
-              </select>
-            </div>
           </section>
 
           <div id="co-error-box" class="p-4 border rounded-lg text-sm" style="background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;" role="alert" hidden></div>
@@ -150,12 +143,11 @@
     const pinInput = document.getElementById('co-pin');
     const pinStatus = document.getElementById('co-pin-status');
     const paymentMethodsEl = document.getElementById('co-payment-methods');
-    const sandboxRow = document.getElementById('co-sandbox-row');
     const errorBox = document.getElementById('co-error-box');
     const submitBtn = document.getElementById('co-submit-btn');
 
     let deliveryMethod = localStorage.getItem('laptop-shop-delivery-method') || 'pickup';
-    let selectedPayment = 'upi';
+    let selectedPayment = 'contact-owner';
     let isSubmitting = false;
     const idempotencyKey = `IDEM-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -230,7 +222,7 @@
       const methods = await payments.getPaymentMethods(total, pinInput?.value || '', deliveryMethod);
       const validSelection = methods.find((m) => m.id === selectedPayment && m.enabled);
       if (!validSelection) {
-        selectedPayment = methods.find((m) => m.enabled)?.id || 'upi';
+        selectedPayment = methods.find((m) => m.enabled)?.id || 'contact-owner';
       }
 
       paymentMethodsEl.innerHTML = methods
@@ -245,8 +237,6 @@
           </label>`
         )
         .join('');
-
-      sandboxRow.hidden = !['upi', 'card', 'netbanking'].includes(selectedPayment);
     }
 
     async function checkPin() {
@@ -295,7 +285,6 @@
       }
       if (e.target.name === 'paymentMethod') {
         selectedPayment = e.target.value;
-        sandboxRow.hidden = !['upi', 'card', 'netbanking'].includes(selectedPayment);
       }
     });
 
@@ -344,17 +333,12 @@
       submitBtn.textContent = 'Processing Order...';
 
       try {
-        const sandboxOutcome =
-          ['upi', 'card', 'netbanking'].includes(selectedPayment)
-            ? form.elements.sandboxOutcome.value
-            : 'success';
-
         const order = await orders.placeOrder({
           customer: { name, phone, email },
           deliveryMethod,
           address,
           paymentMethod: selectedPayment,
-          paymentSimulation: sandboxOutcome,
+          paymentSimulation: 'success',
           idempotencyKey,
         });
 

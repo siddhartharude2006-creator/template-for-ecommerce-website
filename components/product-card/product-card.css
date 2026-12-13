@@ -9,13 +9,16 @@
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-  transition: box-shadow var(--transition-normal), transform var(--transition-normal);
+  position: relative;
+  transform: perspective(900px) rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg));
+  transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
 }
 
 .c-product-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  border-color: rgba(249, 115, 22, 0.3);
+  box-shadow: 0 20px 48px -12px rgba(11, 29, 58, 0.2), 0 4px 12px rgba(0, 0, 0, 0.06);
+  transform: perspective(900px) rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg)) translateY(-6px) scale(1.02);
 }
 
 .c-product-card--accessory {
@@ -32,11 +35,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition-fast);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.c-product-card__image-link {
+  display: block;
+  height: 100%;
+  overflow: hidden;
 }
 
 .c-product-card:hover .c-product-card__image {
-  transform: scale(1.05);
+  transform: scale(1.08);
 }
 
 /* Badges */
@@ -87,6 +96,17 @@
 .c-badge--warranty {
   background-color: var(--color-primary);
   color: var(--color-secondary);
+}
+
+.c-badge--refurbished {
+  background-color: var(--color-warning);
+  color: var(--color-secondary);
+}
+
+.c-badge--discount {
+  background-color: var(--color-success);
+  color: var(--color-secondary);
+  font-weight: var(--font-weight-bold);
 }
 
 /* Content Section */
@@ -215,6 +235,33 @@
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-full);
   white-space: nowrap;
+}
+
+/* Discount Badge */
+.c-product-card__discount-badge {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+}
+
+/* Updated Price Wrapper */
+.c-product-card__price-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.c-product-card__discount-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.c-product-card__savings {
+  font-size: var(--font-size-xs);
+  color: var(--color-success);
+  font-weight: var(--font-weight-medium);
 }
 
 .c-product-card__actions {

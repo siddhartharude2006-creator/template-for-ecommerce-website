@@ -1,0 +1,37 @@
+{
+  "slug": "lenovo-thinkpad-x390",
+  "name": "Lenovo ThinkPad X390",
+  "category": "laptop",
+  "brand": "Lenovo",
+  "model": "ThinkPad X390",
+  "price": 20900,
+  "originalPrice": 115000,
+  "currency": "INR",
+  "condition": "Good",
+  "conditionGrade": "Good",
+  "warrantyMonths": 6,
+  "stock": 2,
+  "specifications": {
+    "processor": "Intel Core i5-8265U (8th Gen)",
+    "ram": "8 GB DDR4",
+    "storage": "256 GB SSD",
+    "display": "13.3\" FHD (1920×1080) Anti-glare",
+    "graphics": "Intel UHD 620",
+    "battery": "4-cell 48 Wh, ~10 hrs claimed",
+    "os": "Windows 11 Pro",
+    "ports": ["2× USB-C", "2× USB-A", "1× HDMI", "1× 3.5 mm"],
+    "weight": "1.20 kg"
+  },
+  "images": {
+    "main": "../product-images/lenovo-thinkpad-x390/main.webp",
+    "gallery": [
+      "../product-images/lenovo-thinkpad-x390/gallery-1.webp",
+      "../product-images/lenovo-thinkpad-x390/gallery-2.webp"
+    ],
+    "thumbnail": "../product-images/lenovo-thinkpad-x390/thumbnail.webp"
+  },
+  "useCases": ["Student", "Office", "Coding", "Business"],
+  "tags": ["refurbished", "corei5", "256gb-ssd"],
+  "featured": true,
+  "description": "Ultra-portable ThinkPad, certified & tested. 82% off original price."
+}

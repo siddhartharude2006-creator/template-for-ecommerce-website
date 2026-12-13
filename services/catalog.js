@@ -6,6 +6,7 @@ import { cart } from './cart.js';
 import { wishlist } from './wishlist.js';
 import { validators, showToast } from './forms.js';
 import { escapeHtml } from './utils.js';
+import { setCounter } from './motion.js';
 import placeholderLaptopUrl from '../assets/images/placeholder-laptop.svg';
 import placeholderAccessoryUrl from '../assets/images/placeholder-accessory.svg';
 
@@ -237,14 +238,40 @@ function renderServiceCard(service) {
   `;
 }
 
+/** Fill the homepage stats strip from live catalog data (count-up via motion.js). */
+async function renderHomeStats() {
+  const strip = document.querySelector('[data-home-stats]');
+  if (!strip) return;
+  const [laptops, accessories] = await Promise.all([
+    api.getProducts({ category: 'laptop' }),
+    api.getProducts({ category: 'accessory' }),
+  ]);
+  const inStock = laptops.filter((l) => Number(l.stock) > 0).length;
+  const brands = new Set(laptops.map((l) => l.brand).filter(Boolean)).size;
+  const warranty = Math.max(0, ...laptops.map((l) => Number(l.warrantyMonths) || 0));
+  const values = { laptops: inStock, brands, accessories: accessories.length, warranty };
+  strip.querySelectorAll('[data-stat]').forEach((el) => setCounter(el, values[el.dataset.stat] ?? 0));
+}
+
 async function initHomePage() {
   const featuredGrid = document.getElementById('featured-laptops');
   if (featuredGrid) {
-    let laptops = await api.getProducts({ category: 'laptop', featured: true });
+    const allLaptops = await api.getProducts({ category: 'laptop' });
+    let laptops = allLaptops.filter((l) => Boolean(l.featured));
     if (!laptops.length) {
-      laptops = (await api.getProducts({ category: 'laptop' })).slice(0, 4);
+      laptops = allLaptops;
     }
-    featuredGrid.innerHTML = laptops.map(renderProductCard).join('');
+    const shown = laptops.slice(0, 8);
+    featuredGrid.innerHTML = shown.map(renderProductCard).join('');
+
+    const sectionContainer = featuredGrid.parentElement;
+    if (allLaptops.length > shown.length && sectionContainer && !sectionContainer.querySelector('#view-all-laptops-cta')) {
+      const ctaWrap = document.createElement('div');
+      ctaWrap.id = 'view-all-laptops-cta';
+      ctaWrap.className = 'mt-8 text-center';
+      ctaWrap.innerHTML = `<a href="/laptops.html" class="btn btn-outline">View All Laptops (${allLaptops.length})</a>`;
+      sectionContainer.appendChild(ctaWrap);
+    }
   }
 
   const brandLogos = document.getElementById('brand-logos');
@@ -254,12 +281,15 @@ async function initHomePage() {
     brandLogos.innerHTML = brands
       .map(
         (brand) => `
-        <a href="/laptops.html?brand=${encodeURIComponent(brand)}" class="card p-4 text-center brand-logo font-semibold text-primary">
-          ${escapeHtml(brand)}
+        <a href="/laptops.html?brand=${encodeURIComponent(brand)}" class="card p-4 fx-brand-card">
+          <span class="fx-brand-card__name">${escapeHtml(brand)}</span>
+          <span class="fx-brand-card__pill" aria-hidden="true">Shop now →</span>
         </a>`
       )
       .join('');
   }
+
+  await renderHomeStats();
 
   const reviewsGrid = document.getElementById('reviews-grid');
   if (reviewsGrid) {
@@ -272,7 +302,7 @@ async function initHomePage() {
     reviewsGrid.innerHTML = reviews
       .map(
         (r) => `
-        <div class="card p-4">
+        <div class="card p-4" data-tilt>
           <div class="text-warning mb-2">${r.rating}</div>
           <p class="text-sm text-gray-600 mb-2">"${escapeHtml(r.text)}"</p>
           <p class="text-xs font-semibold text-primary m-0">— ${escapeHtml(r.name)}</p>
@@ -670,8 +700,87 @@ async function initDetailPage() {
     : 0;
   const isOutOfStock = product.category !== 'service' && Number(product.stock || 0) <= 0;
 
+  const grade = product.conditionGrade || product.condition || 'Tested';
+  const gradeDescriptions = {
+    excellent: 'Like new, minimal signs of use',
+    good: 'Light cosmetic wear, 100% functional',
+    fair: 'Visible cosmetic wear, 100% functional',
+    new: 'Brand new sealed or unused item',
+  };
+  const condClass = grade.toLowerCase() === 'fair' ? 'badge-fair' : grade.toLowerCase() === 'good' ? 'badge-good' : 'badge-excellent';
+
+  const specsTable = document.getElementById('specs-table');
+  const detailHeader = document.getElementById('detail-header');
   const specsContainer = document.querySelector('#product-gallery .space-y-4');
-  if (specsContainer) {
+
+  if (specsTable) {
+    if (detailHeader) {
+      detailHeader.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          ${renderConditionBadge(product)}
+          <span class="c-badge ${isOutOfStock ? 'badge-out-of-stock' : 'c-badge--stock'}">${isOutOfStock ? 'Out of Stock' : `In Stock (${Number(product.stock || 0)})`}</span>
+          ${product.warrantyMonths ? `<span class="c-badge c-badge--warranty">${escapeHtml(product.warrantyMonths)} Mo Warranty</span>` : ''}
+        </div>
+        <h1 class="heading-3 mb-2">${escapeHtml(product.name)}</h1>
+        <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || config.shop.name)}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
+        <div class="flex flex-wrap items-center gap-3 mt-2">
+          <p class="text-xl font-bold text-primary m-0">${formatInr(product.price)}</p>
+          ${hasDiscount ? `<span class="c-product-card__original-price">${formatInr(product.originalPrice)}</span>` : ''}
+          ${discountPct > 0 ? `<span class="c-product-card__discount">${discountPct}% OFF</span>` : ''}
+        </div>
+        ${product.description ? `<p class="text-sm text-gray-600 mt-2">${escapeHtml(product.description)}</p>` : ''}
+      `;
+    }
+
+    const condBadgeEl = document.getElementById('detail-condition-badge');
+    const condBadgeDescEl = document.getElementById('detail-condition-desc');
+    const discountBadgeEl = document.getElementById('detail-discount-badge');
+    if (condBadgeEl) {
+      condBadgeEl.className = `badge ${condClass} condition-badge`;
+      condBadgeEl.textContent = grade;
+    }
+    if (condBadgeDescEl) {
+      condBadgeDescEl.textContent = gradeDescriptions[grade.toLowerCase()] || 'Tested & verified by technicians';
+    }
+    if (discountBadgeEl) {
+      discountBadgeEl.hidden = discountPct <= 0;
+      if (discountPct > 0) discountBadgeEl.textContent = `${discountPct}% OFF`;
+    }
+
+    const tbody = specsTable.querySelector('tbody');
+    if (tbody) {
+      const rows = [
+        ['Brand', product.brand || config.shop.name],
+        ...(product.model ? [['Model', product.model]] : []),
+        ...Object.entries(product.specifications || {}).map(([k, v]) => [
+          formatSpecLabel(k),
+          Array.isArray(v) ? v.join(', ') : v,
+        ]),
+      ];
+      tbody.innerHTML = rows
+        .map(
+          ([label, val]) => `
+          <tr>
+            <td class="p-2 border-b border-gray-100 text-gray-500">${escapeHtml(label)}</td>
+            <td class="p-2 border-b border-gray-100 font-medium">${escapeHtml(val)}</td>
+          </tr>`
+        )
+        .join('');
+    }
+
+    const useCasesSection = document.getElementById('use-cases-section');
+    const useCasesTags = document.getElementById('use-cases-tags');
+    if (useCasesSection && useCasesTags) {
+      if (Array.isArray(product.useCases) && product.useCases.length) {
+        useCasesSection.hidden = false;
+        useCasesTags.innerHTML = product.useCases
+          .map((u) => `<span class="badge badge-info">${escapeHtml(u)}</span>`)
+          .join('');
+      } else {
+        useCasesSection.hidden = true;
+      }
+    }
+  } else if (specsContainer) {
     const specEntries = Object.entries(product.specifications || {});
     specsContainer.innerHTML = `
       <div>
@@ -702,13 +811,6 @@ async function initDetailPage() {
   }
 
   // Update dynamic condition & warranty block in CTA section
-  const grade = product.conditionGrade || product.condition || 'Tested';
-  const gradeDescriptions = {
-    excellent: 'Like new, minimal signs of use',
-    good: 'Light cosmetic wear, 100% functional',
-    fair: 'Visible cosmetic wear, 100% functional',
-    new: 'Brand new sealed or unused item',
-  };
   const condHeading = document.getElementById('detail-condition-heading');
   const condDesc = document.getElementById('detail-condition-desc');
   const warrantyBadge = document.getElementById('warranty-badge');
@@ -721,7 +823,6 @@ async function initDetailPage() {
       : 'Standard shop support';
   }
   if (trustRow) {
-    const condClass = grade.toLowerCase() === 'fair' ? 'badge-fair' : grade.toLowerCase() === 'good' ? 'badge-good' : 'badge-excellent';
     trustRow.innerHTML = `
       <span class="badge ${condClass}">${escapeHtml(grade)}</span>
       <span class="badge badge-success">Verified</span>
@@ -749,7 +850,7 @@ async function initDetailPage() {
     }
   }
 
-  const buyNowBtn = document.querySelector('[data-buy-now]');
+  const buyNowBtn = document.querySelector('[data-buy-now], [data-contact-owner]');
   if (buyNowBtn) {
     if (isOutOfStock) {
       buyNowBtn.disabled = true;

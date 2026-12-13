@@ -25,6 +25,7 @@ globalThis.CustomEvent = class CustomEvent {
 };
 
 const { escapeHtml } = await import('../../services/utils.js');
+const { isCodAvailable } = await import('../../services/config.js');
 const { filters } = await import('../../services/filters.js');
 const { delivery } = await import('../../services/delivery.js');
 const { payments } = await import('../../services/payments.js');
@@ -51,33 +52,35 @@ test('filters.apply supports specs, minPrice=0, and sorting', () => {
   assert.deepEqual(sortedAsc.map((p) => p.slug), ['b', 'a', 'c']);
 });
 
-test('delivery.checkPinCode requires exact 6-digit PIN match', async () => {
+test('delivery.checkPinCode requires exact 6-digit Pune PIN match', async () => {
   localStorage.clear();
-  const shortPin = await delivery.checkPinCode('110');
+  const shortPin = await delivery.checkPinCode('411');
   assert.equal(shortPin.valid, false);
   assert.equal(shortPin.available, false);
 
-  const longPin = await delivery.checkPinCode('11000199');
+  const longPin = await delivery.checkPinCode('41100199');
   assert.equal(longPin.valid, false);
 
-  const okPin = await delivery.checkPinCode('110001');
+  const okPin = await delivery.checkPinCode('411001');
   assert.equal(okPin.valid, true);
   assert.equal(okPin.available, true);
 
-  const unserviceable = await delivery.checkPinCode('999999');
+  const unserviceable = await delivery.checkPinCode('110001');
   assert.equal(unserviceable.valid, true);
   assert.equal(unserviceable.available, false);
 });
 
-test('payments.checkCODEligibility respects PIN and maxAmount', async () => {
-  const ok = await payments.checkCODEligibility('110001', 25000);
-  assert.equal(ok.available, true);
+test('payments.getPaymentMethods returns Contact Owner options and isCodAvailable does not throw', async () => {
+  assert.equal(isCodAvailable('411001'), false);
 
-  const tooHigh = await payments.checkCODEligibility('110001', 60000);
-  assert.equal(tooHigh.available, false);
+  const pickupMethods = await payments.getPaymentMethods(25000, '411001', 'pickup');
+  assert.equal(pickupMethods.length, 1);
+  assert.equal(pickupMethods[0].id, 'contact-owner');
+  assert.equal(pickupMethods[0].enabled, true);
 
-  const badPin = await payments.checkCODEligibility('999999', 10000);
-  assert.equal(badPin.available, false);
+  const deliveryMethods = await payments.getPaymentMethods(25000, '411001', 'delivery');
+  assert.equal(deliveryMethods.length, 1);
+  assert.match(deliveryMethods[0].name, /On Delivery/i);
 });
 
 test('wishlist toggles and prevents duplicates', () => {

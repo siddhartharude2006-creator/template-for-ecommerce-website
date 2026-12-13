@@ -15,22 +15,22 @@
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "name": "Apex Laptop Hub",
+    "name": "Computer Town",
     "description": "Refurbished laptops, accessories, and repair services",
     "image": "/assets/images/placeholder-laptop.svg",
     "telephone": "+91 98765 43210",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "128, 100 Feet Road, Indiranagar",
-      "addressLocality": "Bengaluru",
+      "streetAddress": "Shop 12, ABC Complex, JM Road, Shivajinagar",
+      "addressLocality": "Pune",
       "addressCountry": "India"
     },
-    "openingHours": "Mo-Fr 09:00-20:00, Sa 10:00-19:00, Su closed",
-    "priceRange": "₹10,000 - ₹80,000",
+    "openingHours": "Mo-Fr 10:00-20:00, Sa 10:00-19:00, Su closed",
+    "priceRange": "₹10,000 - ₹90,000",
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": "12.9716",
-      "longitude": "77.5946"
+      "latitude": "18.5204",
+      "longitude": "73.8567"
     },
     "aggregateRating": {
       "@type": "AggregateRating",
@@ -45,21 +45,9 @@
 
   <!-- Global CSS -->
   <link rel="stylesheet" href="../assets/css/global.css">
-  <style>
-    .hero-bg {
-      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
-      color: var(--color-white);
-    }
-    .brand-logo {
-      opacity: 0.8;
-      filter: grayscale(100%);
-      transition: opacity 0.3s, transform 0.3s;
-    }
-    .brand-logo:hover {
-      opacity: 1;
-      transform: scale(1.05);
-    }
-  </style>
+  <link rel="preload" href="../assets/fonts/montserrat-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../components/iso-hero/iso-hero.css">
+  <link rel="stylesheet" href="../components/stats-strip/stats-strip.css">
 </head>
 <body>
 
@@ -72,16 +60,139 @@
   <!-- Main Content -->
   <main id="main-content">
 
-    <!-- Hero Section -->
-    <section class="hero-bg min-h-[60vh] flex items-center justify-center text-center position-relative">
-      <div class="container mx-auto text-center px-4">
-        <h1 class="heading-3 mb-4">Best Laptops Near You — New, Refurbished & Upgraded</h1>
-        <p class="text-lg mb-8 max-w-2xl mx-auto">Tested, graded & ready to ship. 6-month shop warranty on every laptop.</p>
+    <!-- Hero Section: isometric dashboard (components/iso-hero) -->
+    <section class="c-iso-hero" data-component="iso-hero" aria-roledescription="carousel" aria-label="Highlights">
+      <div class="c-iso-hero__card">
+        <div class="c-iso-hero__bands" aria-hidden="true">
+          <span class="c-iso-hero__band c-iso-hero__band--1"></span>
+          <span class="c-iso-hero__band c-iso-hero__band--2"></span>
+          <span class="c-iso-hero__band c-iso-hero__band--3"></span>
+          <span class="c-iso-hero__band c-iso-hero__band--4"></span>
+          <span class="c-iso-hero__band c-iso-hero__band--5"></span>
+        </div>
 
-        <div class="flex flex-col sm:flex-row gap-3 sm:gap-2 sm:w-full sm:max-w-280 mx-auto">
-          <a href="/laptops.html" class="btn btn-primary btn-lg flex-1">Shop Laptops</a>
-          <a href="/accessories.html" class="btn btn-secondary btn-lg flex-1">Shop Accessories</a>
-          <a href="/services.html" class="btn btn-ghost btn-lg flex-1">Book a Service</a>
+        <div class="c-iso-hero__copy">
+          <nav class="c-iso-hero__nav" aria-label="Quick links" style="--i:0">
+            <ul>
+              <li><a href="/laptops.html" data-iso-nav="laptops">Laptops</a></li>
+              <li><a href="/accessories.html" data-iso-nav="accessories">Accessories</a></li>
+              <li><a href="/services.html" data-iso-nav="services">Services</a></li>
+              <li><a href="/about.html">About</a></li>
+              <li><a href="/contact.html">Contact</a></li>
+            </ul>
+          </nav>
+
+          <div class="c-iso-hero__slides" style="--i:1">
+            <div class="c-iso-hero__slide is-active" id="iso-slide-1" role="tabpanel" aria-roledescription="slide" aria-label="1 of 3" data-iso-slide data-focus="laptops">
+              <h1 class="c-iso-hero__title">Refurbished<span>Laptops That Last</span></h1>
+              <p class="c-iso-hero__text">Certified, tested &amp; graded — up to <strong>82% off</strong> original prices, with a 6-month shop warranty on every laptop. Store pickup or local delivery.</p>
+              <a href="/laptops.html" class="c-iso-hero__cta">Shop Laptops</a>
+            </div>
+            <div class="c-iso-hero__slide" id="iso-slide-2" role="tabpanel" aria-roledescription="slide" aria-label="2 of 3" data-iso-slide data-focus="accessories">
+              <h2 class="c-iso-hero__title">Accessories<span>Upgrade Your Setup</span></h2>
+              <p class="c-iso-hero__text">Chargers, bags, mice, keyboards, RAM, SSDs, cooling pads &amp; hubs — checked for compatibility with your laptop.</p>
+              <a href="/accessories.html" class="c-iso-hero__cta">Shop Accessories</a>
+            </div>
+            <div class="c-iso-hero__slide" id="iso-slide-3" role="tabpanel" aria-roledescription="slide" aria-label="3 of 3" data-iso-slide data-focus="services">
+              <h2 class="c-iso-hero__title">Repairs<span>&amp; Upgrades</span></h2>
+              <p class="c-iso-hero__text">RAM &amp; SSD upgrades, Windows install, deep cleaning and trade-ins. Book in minutes and confirm on WhatsApp.</p>
+              <a href="/services.html" class="c-iso-hero__cta">Book a Service</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="c-iso-hero__scene" aria-hidden="true">
+          <svg width="0" height="0" style="position:absolute" focusable="false">
+            <defs>
+              <linearGradient id="iso-hero-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fcc12b"/><stop offset="1" stop-color="#f0641f"/>
+              </linearGradient>
+              <radialGradient id="iso-hero-head" cx="0.38" cy="0.28" r="0.8">
+                <stop offset="0" stop-color="#6a6fd6"/><stop offset="0.55" stop-color="#2a2b66"/><stop offset="1" stop-color="#121433"/>
+              </radialGradient>
+              <linearGradient id="iso-hero-body" x1="0.3" y1="0" x2="0.5" y2="1">
+                <stop offset="0" stop-color="#a5384a"/><stop offset="0.5" stop-color="#4a2240"/><stop offset="1" stop-color="#15142c"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="c-iso-hero__rig">
+            <div class="c-iso-hero__board">
+              <div class="c-iso-hero__frame c-iso-hero__frame--outer"></div>
+              <div class="c-iso-hero__frame c-iso-hero__frame--plate"></div>
+              <span class="c-iso-hero__ghost c-iso-hero__ghost--a" style="--i:5"></span>
+              <span class="c-iso-hero__ghost c-iso-hero__ghost--b" style="--i:6"></span>
+              <span class="c-iso-hero__ghost c-iso-hero__ghost--c" style="--i:2"></span>
+
+              <div class="c-iso-hero__panel c-iso-hero__panel--a" data-iso-panel="laptops" style="--i:0">
+                <svg class="c-iso-hero__icon--a" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <rect class="c-iso-hero__icon-stroke" x="4" y="4" width="92" height="92" rx="12"/>
+                  <rect class="c-iso-hero__icon-stroke" x="24" y="28" width="52" height="34" rx="3"/>
+                  <path class="c-iso-hero__icon-stroke" d="M16 72h68l-6 8H22z"/>
+                </svg>
+              </div>
+              <div class="c-iso-hero__bars" style="--i:1"><i></i><i></i></div>
+
+              <div class="c-iso-hero__panel c-iso-hero__panel--b" data-iso-panel="services" style="--i:1">
+                <svg class="c-iso-hero__icon--b" viewBox="0 0 100 80" preserveAspectRatio="none">
+                  <path class="c-iso-hero__icon-stroke" d="M6 6h88v50H50l-14 18-4-18H6z"/>
+                  <path class="c-iso-hero__icon-stroke" d="M20 22h58M20 32h58M20 42h40" stroke-opacity=".6"/>
+                </svg>
+                <div class="c-iso-hero__lines c-iso-hero__lines--b c-iso-hero__lines--pink"><i></i><i></i><i></i><i></i><i></i></div>
+                <span class="c-iso-hero__toggle"></span>
+                <span class="c-iso-hero__pager"><i></i><i></i><i></i></span>
+              </div>
+
+              <div class="c-iso-hero__panel c-iso-hero__panel--c" data-iso-panel="performance" style="--i:2">
+                <svg class="c-iso-hero__icon--c" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <rect x="2" y="2" width="96" height="96" rx="8" fill="none" stroke="rgba(120,160,255,.45)" stroke-width="2"/>
+                  <path d="M22 14v72M38 14v72M54 14v72M70 14v72" stroke="rgba(120,140,220,.35)" stroke-width="2"/>
+                  <path class="c-iso-hero__icon-stroke" d="M10 84C22 60 28 30 40 30s18 34 30 30 14-12 20-14"/>
+                  <path class="c-iso-hero__icon-stroke" d="M12 90h8M30 86h8M48 82h8M66 78h8"/>
+                  <rect x="36" y="16" width="8" height="8" fill="#fcc12b"/>
+                </svg>
+                <div class="c-iso-hero__lines c-iso-hero__lines--c"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+
+              <div class="c-iso-hero__panel c-iso-hero__panel--d" data-iso-panel="accessories" style="--i:3">
+                <svg class="c-iso-hero__icon--d" viewBox="0 0 40 60" preserveAspectRatio="xMidYMid meet">
+                  <text x="20" y="48" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="52" fill="url(#iso-hero-grad)">₹</text>
+                </svg>
+                <div class="c-iso-hero__lines c-iso-hero__lines--d"><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+            </div>
+
+            <div class="c-iso-hero__viewer">
+              <svg viewBox="0 0 200 220">
+                <path d="M8 206c2-52 44-86 102-88 56-2 88 30 88 60 0 22-40 32-96 36-44 3-82 2-94-8z" fill="url(#iso-hero-body)"/>
+                <ellipse cx="110" cy="122" rx="34" ry="11" fill="#1a1531"/>
+                <circle cx="114" cy="68" r="62" fill="url(#iso-hero-head)"/>
+                <path d="M60 84c-6 22 2 42 22 50-8-14-8-32-2-44z" fill="#f4f1fb"/>
+                <ellipse cx="84" cy="98" rx="8" ry="12" fill="#f4f1fb" stroke="#1d1d45" stroke-width="3"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="c-iso-hero__dots" role="tablist" aria-label="Choose a highlight">
+          <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="true" aria-controls="iso-slide-1" aria-label="Refurbished laptops" data-iso-dot></button>
+          <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="false" aria-controls="iso-slide-2" aria-label="Accessories" tabindex="-1" data-iso-dot></button>
+          <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="false" aria-controls="iso-slide-3" aria-label="Repairs and upgrades" tabindex="-1" data-iso-dot></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats + trust ticker -->
+    <section class="c-stats" aria-label="Shop at a glance" data-home-stats>
+      <div class="c-stats__grid" data-reveal-stagger>
+        <div class="c-stats__item"><span class="c-stats__num" data-stat="laptops" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Laptops in stock</span></div>
+        <div class="c-stats__item"><span class="c-stats__num" data-stat="brands" data-count="0">0</span><span class="c-stats__label">Top brands</span></div>
+        <div class="c-stats__item"><span class="c-stats__num" data-stat="warranty" data-count="0" data-count-suffix=" mo">0</span><span class="c-stats__label">Shop warranty</span></div>
+        <div class="c-stats__item"><span class="c-stats__num" data-stat="accessories" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Accessories</span></div>
+      </div>
+      <div class="c-ticker">
+        <div class="c-ticker__track">
+          <ul class="c-ticker__list"><li>6-Month Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
+          <ul class="c-ticker__list" aria-hidden="true"><li>6-Month Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
         </div>
       </div>
     </section>
@@ -89,8 +200,11 @@
     <!-- Featured Laptops -->
     <section class="py-12" id="featured">
       <div class="container">
-        <h2 class="heading-2 text-center mb-8">Featured Refurbished Laptops</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="featured-laptops">
+        <div class="fx-section-head mb-8" data-reveal>
+          <span class="fx-eyebrow">Featured products</span>
+          <h2 class="heading-2 text-center m-0">Premium <span class="fx-gradient-text">Refurbished</span> Laptops</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="featured-laptops" data-reveal-stagger>
           <!-- Laptops injected by JS -->
         </div>
       </div>
@@ -99,8 +213,11 @@
     <!-- Shop By Brand -->
     <section class="py-12 bg-gray-50" id="brands">
       <div class="container">
-        <h2 class="heading-2 text-center mb-8">Shop By Brand</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 justify-center" id="brand-logos">
+        <div class="fx-section-head mb-8" data-reveal>
+          <span class="fx-eyebrow">Brands</span>
+          <h2 class="heading-2 text-center m-0">Choose Your <span class="fx-gradient-text">Brand</span></h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 justify-center" id="brand-logos" data-reveal-stagger>
           <!-- Brand logos injected by JS -->
         </div>
       </div>
@@ -109,7 +226,7 @@
     <!-- Why Choose Us -->
     <section class="py-12" id="why">
       <div class="container">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 max-w-5xl mx-auto" data-reveal-stagger>
           <div class="p-4 text-center">
             <div class="w-12 h-12 rounded-md mx-auto mb-3 bg-primary/10 flex items-center justify-center">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2" aria-hidden="true">
@@ -162,8 +279,11 @@
     <!-- Customer Reviews -->
     <section class="py-12" id="reviews">
       <div class="container">
-        <h2 class="heading-2 text-center mb-8">Customer Reviews</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="reviews-grid">
+        <div class="fx-section-head mb-8" data-reveal>
+          <span class="fx-eyebrow">Reviews</span>
+          <h2 class="heading-2 text-center m-0">What Our <span class="fx-gradient-text">Customers</span> Say</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="reviews-grid" data-reveal-stagger>
           <!-- Reviews injected by JS -->
         </div>
       </div>
@@ -172,7 +292,7 @@
     <!-- Google Maps -->
     <section class="py-12" id="map">
       <div class="container">
-        <div class="rounded-xl overflow-hidden shadow-lg" id="map-container">
+        <div class="rounded-xl overflow-hidden shadow-lg" id="map-container" data-reveal>
           <!-- Map injected by JS -->
         </div>
         <div class="mt-4 text-center">
@@ -191,5 +311,6 @@
   <whatsapp-fab-component></whatsapp-fab-component>
 
   <script type="module" src="../main.js"></script>
+  <script type="module" src="../components/iso-hero/iso-hero.js"></script>
 </body>
 </html>
