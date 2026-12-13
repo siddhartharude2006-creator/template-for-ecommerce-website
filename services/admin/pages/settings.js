@@ -124,6 +124,19 @@ if (initAdminShell('settings')) {
     });
   }
 
+  if (liveMode && pwForm) {
+    const panel = pwForm.closest('.c-admin-panel');
+    if (panel) {
+      panel.querySelector('.c-admin-panel__title').textContent = 'Admin Password';
+      pwForm.hidden = true;
+      const note = document.createElement('p');
+      note.className = 'c-admin-page-desc';
+      note.textContent =
+        'Your live server checks the admin password. To change it, update the ADMIN_PASSWORD setting where the server is hosted and restart it.';
+      pwForm.after(note);
+    }
+  }
+
   const pwFeedback = document.getElementById('pw-feedback');
   const togglePwBtn = document.getElementById('toggle-pw-visibility');
 

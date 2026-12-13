@@ -166,7 +166,7 @@ export function renderProductCard(product) {
 
       <div class="c-product-card__content">
         <div class="c-product-card__meta">
-          <span class="c-product-card__brand">${escapeHtml(product.brand || 'Laptop Shop')}</span>
+          <span class="c-product-card__brand">${escapeHtml(product.brand || config.shop.name)}</span>
           <span class="c-product-card__category">${escapeHtml(product.category)}</span>
         </div>
 
@@ -790,7 +790,7 @@ async function initDetailPage() {
           ${product.warrantyMonths ? `<span class="c-badge c-badge--warranty">${escapeHtml(product.warrantyMonths)} Mo Warranty</span>` : ''}
         </div>
         <h1 class="heading-3 mb-2">${escapeHtml(product.name)}</h1>
-        <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || 'Laptop Shop')}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
+        <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || config.shop.name)}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
         <div class="flex flex-wrap items-center gap-3 mt-2">
           <p class="text-xl font-bold text-primary m-0">${formatInr(product.price)}</p>
           ${hasDiscount ? `<span class="c-product-card__original-price">${formatInr(product.originalPrice)}</span>` : ''}

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us — Laptop Shop</title>
+  <title>About Us — {{shop.name}}</title>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Learn about Laptop Shop — refurbished laptops, local support, warranty & community service.">
+  <meta name="description" content="Learn about {{shop.name}} — refurbished laptops, local support, warranty & community service.">
   <meta name="keywords" content="about us, laptop shop, refurbished laptops, local business">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
@@ -50,7 +50,7 @@
     <section class="py-12" id="about">
       <div class="container">
         <div class="max-w-2xl mx-auto text-center mb-8">
-          <h2 class="heading-2 mb-4">About Laptop Shop</h2>
+          <h2 class="heading-2 mb-4">About <span data-shop="name">{{shop.name}}</span></h2>
           <p class="text-lg text-gray-600 mb-6">We're your trusted local source for refurbished laptops, accessories, and repair services.</p>
         </div>
 

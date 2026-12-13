@@ -23,12 +23,35 @@ export function isBackendConfigured() {
   return Boolean(baseUrl());
 }
 
+const TOKEN_KEY = 'admin_api_token';
+const TOKEN_EXPIRES_KEY = 'admin_api_token_expires';
+
+/** Admin API token (backend mode). Null when missing or expired. */
+export function getAuthToken() {
+  const token = localStorage.getItem(TOKEN_KEY);
+  const expires = Number(localStorage.getItem(TOKEN_EXPIRES_KEY) || 0);
+  return token && expires > Date.now() ? token : null;
+}
+
+export function getAuthTokenExpiry() {
+  return Number(localStorage.getItem(TOKEN_EXPIRES_KEY) || 0);
+}
+
+export function clearAuthToken() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(TOKEN_EXPIRES_KEY);
+}
+
 async function request(path, options = {}) {
   const url = `${baseUrl()}${path}`;
-  const res = await fetch(url, {
-    headers: options.body ? { 'Content-Type': 'application/json' } : undefined,
-    ...options,
-  });
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = { ...(options.body ? { 'Content-Type': 'application/json' } : {}) };
+
+  // Reads are public; every write carries the admin token.
+  const token = method === 'GET' ? null : getAuthToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const res = await fetch(url, { ...options, method, headers });
 
   if (res.status === 204) return null;
 
@@ -43,7 +66,14 @@ async function request(path, options = {}) {
   }
 
   if (!res.ok) {
-    const message = data?.error || `Request to ${path} failed (HTTP ${res.status}).`;
+    // An expired/missing admin token: drop it so the admin panel asks for a new login.
+    // (Not for the login call itself — a wrong password is also a 401.)
+    const isLogin = path === '/api/auth/login';
+    if (res.status === 401 && !isLogin) clearAuthToken();
+    const message =
+      res.status === 401 && !isLogin
+        ? 'Your admin session expired. Please sign in again.'
+        : data?.error || `Request to ${path} failed (HTTP ${res.status}).`;
     const err = new Error(message);
     err.status = res.status;
     err.errors = data?.errors;
@@ -91,6 +121,24 @@ export const apiClient = {
   },
   deleteProduct(slug) {
     return request(`/api/products/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+  },
+  /** Sign in; stores the token used by every later write. */
+  async login(password) {
+    const { token, expiresAt } = await request('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+    localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(TOKEN_EXPIRES_KEY, String(expiresAt));
+    return { token, expiresAt };
+  },
+  /**
+   * Upload a product photo (data URL from the admin's WebP compressor).
+   * Returns the full, public URL to store on the product.
+   */
+  async uploadPhoto(dataUrl) {
+    const { url } = await request('/api/uploads', { method: 'POST', body: JSON.stringify({ dataUrl }) });
+    return `${baseUrl()}${url}`;
   },
   getSettings() {
     return request('/api/settings');

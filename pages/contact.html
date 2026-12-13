@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us — Laptop Shop</title>
+  <title>Contact Us — {{shop.name}}</title>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Contact Laptop Shop — get in touch via phone, WhatsApp, email or visit our store.">
+  <meta name="description" content="Contact {{shop.name}} — get in touch via phone, WhatsApp, email or visit our store.">
   <meta name="keywords" content="contact us, laptop shop, phone, WhatsApp, email">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    "name": "Contact Us — Laptop Shop",
-    "description": "Contact Laptop Shop — get in touch via phone, WhatsApp, email or visit our store",
+    "name": "Contact Us — {{shop.name}}",
+    "description": "Contact {{shop.name}} — get in touch via phone, WhatsApp, email or visit our store",
     "url": "/contact.html",
     "contactPoint": {
       "@type": "ContactPoint",

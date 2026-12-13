@@ -1,4 +1,5 @@
 import { adminConfig } from '../admin-config.js';
+import { apiClient, isBackendConfigured, getAuthToken, getAuthTokenExpiry, clearAuthToken } from '../apiClient.js';
 
 const SESSION_KEY = 'admin_session';
 const SESSION_EXPIRES_KEY = 'admin_session_expires';
@@ -104,6 +105,16 @@ export function getFailedAttempts() {
  * Attempt admin login with password
  */
 export async function login(password) {
+  // Backend mode: the server checks the password (and rate-limits attempts).
+  // The browser-side hash below is only for the static, no-server setup.
+  if (isBackendConfigured()) {
+    const { expiresAt } = await apiClient.login(password);
+    const token = crypto.randomUUID?.() || String(Date.now());
+    localStorage.setItem(SESSION_KEY, token);
+    localStorage.setItem(SESSION_EXPIRES_KEY, String(Math.min(Date.now() + adminConfig.sessionTTL, expiresAt)));
+    return token;
+  }
+
   if (isLockedOut()) {
     const mins = Math.ceil(getLockoutRemainingMs() / 60000);
     throw new Error(`Too many attempts. Please wait ${mins} minute(s) before trying again.`);
@@ -139,6 +150,7 @@ export async function login(password) {
 export function logout() {
   localStorage.removeItem(SESSION_KEY);
   localStorage.removeItem(SESSION_EXPIRES_KEY);
+  clearAuthToken();
 }
 
 export function checkSession() {
@@ -148,16 +160,26 @@ export function checkSession() {
     logout();
     return false;
   }
+  // Backend mode: the page session is only valid while the API token is.
+  if (isBackendConfigured() && !getAuthToken()) {
+    logout();
+    return false;
+  }
   return true;
 }
 
 export function refreshSession() {
   if (checkSession()) {
-    localStorage.setItem(SESSION_EXPIRES_KEY, String(Date.now() + adminConfig.sessionTTL));
+    const next = Date.now() + adminConfig.sessionTTL;
+    // Backend mode: never outlive the API token.
+    localStorage.setItem(SESSION_EXPIRES_KEY, String(isBackendConfigured() ? Math.min(next, getAuthTokenExpiry()) : next));
   }
 }
 
 export async function changePassword(currentPassword, newPassword) {
+  if (isBackendConfigured()) {
+    throw new Error('With the live server, the admin password is set on the server (ADMIN_PASSWORD in its settings), not here.');
+  }
   if (!newPassword || newPassword.length < 6) {
     throw new Error('New password must be at least 6 characters.');
   }

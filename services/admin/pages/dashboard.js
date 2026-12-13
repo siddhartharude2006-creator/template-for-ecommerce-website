@@ -1,7 +1,8 @@
 import { initAdminShell } from '../../../components/admin/admin-shell/admin-shell.js';
 import { openProductFormModal } from '../../../components/admin/product-form/product-form.js';
-import { loadAll } from '../products.js';
+import { loadAll, syncFromBackend } from '../products.js';
 import { escapeHtml } from '../../utils.js';
+import { showToast } from '../../../components/admin/toast/toast.js';
 
 if (initAdminShell('dashboard')) {
   const renderStats = () => {
@@ -41,4 +42,9 @@ if (initAdminShell('dashboard')) {
   });
 
   renderStats();
+
+  // Backend mode: refresh from the live database, then redraw.
+  syncFromBackend()
+    .then((refreshed) => refreshed && renderStats())
+    .catch((err) => showToast(`Could not load live products: ${err.message}`, 'error'));
 }
