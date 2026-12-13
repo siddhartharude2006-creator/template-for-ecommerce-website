@@ -10,6 +10,7 @@
  */
 import shopSettingsFile from './shopSettingsFile.js';
 import { normalizeSettings } from './shopSettings.js';
+import { defaultWhatsappMessage } from './componentTemplate.js';
 
 const initial = normalizeSettings(shopSettingsFile);
 
@@ -82,7 +83,7 @@ export function applySettings(raw) {
   Object.assign(config.delivery, s.delivery, { pinCodes: [...s.delivery.pinCodes] });
   Object.assign(config.social, s.social);
   config.whatsapp.number = s.shop.whatsapp;
-  config.whatsapp.defaultMessage = `Hi ${s.shop.name}, I'm interested in your laptops.`;
+  config.whatsapp.defaultMessage = defaultWhatsappMessage(s.shop.name);
   config.seo.siteName = `${s.shop.name} — Laptops, Accessories & Services`;
   return config;
 }

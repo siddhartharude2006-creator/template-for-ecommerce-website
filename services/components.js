@@ -11,6 +11,7 @@ import filterSidebarHtml from '../components/filter-sidebar/filter-sidebar.html?
 import whatsappFabHtml from '../components/whatsapp-fab/whatsapp-fab.html?raw';
 
 import { config } from './config.js';
+import { interpolateTemplate } from './componentTemplate.js';
 import { initHeader } from '../components/header/header.js';
 import { initFooter } from '../components/footer/footer.js';
 import { initCartDrawer } from '../components/cart-drawer/cart-drawer.js';
@@ -23,29 +24,6 @@ const COMPONENT_TEMPLATES = {
   'filter-sidebar-component': filterSidebarHtml,
   'whatsapp-fab-component': whatsappFabHtml,
 };
-
-function interpolateTemplate(html) {
-  const replacements = {
-    '{{shopName}}': config.shop.name,
-    '{{shopTagline}}': 'Tested refurbished laptops, accessories & local repair services.',
-    '{{shopPhone}}': config.shop.phone,
-    '{{shopWhatsApp}}': config.shop.whatsapp,
-    '{{whatsappDefaultMessage}}': encodeURIComponent(config.whatsapp?.defaultMessage || ''),
-    '{{shopHours}}': `${config.shop.hours.weekdays} (Mon-Fri), ${config.shop.hours.saturday} (Sat)`,
-    '{{shopAddress}}': config.shop.address,
-    '{{currentYear}}': String(new Date().getFullYear()),
-    '{{facebookUrl}}': config.social?.facebook || '#',
-    '{{instagramUrl}}': config.social?.instagram || '#',
-    '{{twitterUrl}}': config.social?.twitter || '#',
-    '{{youtubeUrl}}': config.social?.youtube || '#',
-  };
-
-  let output = html;
-  for (const [token, value] of Object.entries(replacements)) {
-    output = output.replaceAll(token, value);
-  }
-  return output;
-}
 
 /**
  * Register a custom element
@@ -63,8 +41,13 @@ export async function loadComponents() {
   for (const [name, rawHtml] of Object.entries(COMPONENT_TEMPLATES)) {
     class TemplateComponent extends HTMLElement {
       connectedCallback() {
-        if (this.children.length === 0) {
-          this.innerHTML = interpolateTemplate(rawHtml);
+        // Empty → render. `data-prerendered` (header markup written at build
+        // time by vite-plugins/prerender-header.js so the first paint has no
+        // layout shift) → re-render with the live config, which differs from
+        // the build-time settings only in backend mode.
+        if (this.children.length === 0 || this.hasAttribute('data-prerendered')) {
+          this.removeAttribute('data-prerendered');
+          this.innerHTML = interpolateTemplate(rawHtml, config);
         }
       }
     }
