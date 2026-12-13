@@ -92,6 +92,16 @@ export const config = {
     wishlist: true,
     compare: false,
     recentlyViewed: true
+  },
+
+  // MongoDB-backed product API (server/, see server/README.md).
+  // Unset (empty string) by default: the site keeps using the static
+  // product-data/*.json catalog + the admin panel's local-file/localStorage
+  // workflow, exactly as today. Set VITE_API_BASE_URL (e.g. in a .env file
+  // picked up by Vite) once a real backend is deployed, and the storefront
+  // + admin panel start reading/writing products through that API instead.
+  backend: {
+    apiBaseUrl: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_BASE_URL) || ''
   }
 };
 

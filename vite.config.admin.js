@@ -12,6 +12,9 @@ for (const file of adminPageFiles) {
 
 export default defineConfig({
   root: resolve(__dirname, 'pages/admin'),
+  // Same reasoning as vite.config.js: keep reading .env/.env.local from
+  // the project root, not from pages/admin/.
+  envDir: __dirname,
   base: '/admin/',
   publicDir: resolve(__dirname, 'public'),
   build: {
