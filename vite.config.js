@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve, join } from 'path';
 import { globSync } from 'glob';
 import fs from 'fs';
+import { shopSettingsPlugin } from './vite-plugins/shop-settings.js';
 
 // Get all HTML files in pages/ as entry points
 const pageFiles = globSync('pages/*.html');
@@ -77,7 +78,7 @@ function copyStaticImagesPlugin() {
 }
 
 export default defineConfig({
-  plugins: [adminPasswordDevPlugin(), copyStaticImagesPlugin()],
+  plugins: [shopSettingsPlugin(__dirname), adminPasswordDevPlugin(), copyStaticImagesPlugin()],
   root: 'pages',
   publicDir: '../public',
   // root is 'pages', so Vite's envDir would default there too;

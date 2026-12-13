@@ -14,39 +14,184 @@
     <div class="c-admin-page-head">
       <div>
         <h1 class="c-admin-page-title">Settings &amp; Backup</h1>
-        <p class="c-admin-page-desc">Update your shop contact details, change your admin password, or back up all shop data.</p>
+        <p class="c-admin-page-desc">Change your shop name, address, PIN codes and contact details, change your admin password, or back up all shop data.</p>
       </div>
     </div>
 
     <div class="c-admin-panel">
       <h2 class="c-admin-panel__title">Shop Details</h2>
-      <form id="shop-info-form" class="c-admin-form-grid c-admin-form-grid--2">
-        <div class="c-admin-field">
-          <label class="c-admin-field__label" for="si-name">Shop Name</label>
-          <input id="si-name" name="name" class="c-admin-field__input" required>
-        </div>
-        <div class="c-admin-field">
-          <label class="c-admin-field__label" for="si-phone">Phone Number</label>
-          <input id="si-phone" name="phone" class="c-admin-field__input" required>
-        </div>
-        <div class="c-admin-field">
-          <label class="c-admin-field__label" for="si-whatsapp">WhatsApp Number (with country code)</label>
-          <input id="si-whatsapp" name="whatsapp" class="c-admin-field__input" placeholder="e.g., 919876543210">
-        </div>
-        <div class="c-admin-field">
-          <label class="c-admin-field__label" for="si-city">City / Area</label>
-          <input id="si-city" name="city" class="c-admin-field__input">
-        </div>
-        <div class="c-admin-field">
-          <label class="c-admin-field__label" for="si-address">Shop Address</label>
-          <input id="si-address" name="address" class="c-admin-field__input">
-        </div>
-        <div class="c-admin-field">
-          <label class="c-admin-field__label" for="si-maps">Google Maps Link</label>
-          <input id="si-maps" name="mapsLink" class="c-admin-field__input">
-        </div>
-        <div class="mt-2">
-          <button type="submit" class="c-admin-btn c-admin-btn--primary">Save Shop Details</button>
+      <p class="c-admin-page-desc" id="settings-mode-note" role="status"></p>
+      <form id="shop-info-form" novalidate>
+        <fieldset class="c-admin-fieldset">
+          <legend class="c-admin-fieldset__legend">Shop</legend>
+          <div class="c-admin-form-grid c-admin-form-grid--2">
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-name">Shop Name</label>
+            <input id="si-shop-name" name="shop.name" type="text" class="c-admin-field__input" required autocomplete="organization" aria-describedby="si-shop-name-error">
+            <p class="c-admin-field__error" id="si-shop-name-error" data-error-for="shop.name" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-tagline">Tagline (shown in the footer)</label>
+            <input id="si-shop-tagline" name="shop.tagline" type="text" class="c-admin-field__input" aria-describedby="si-shop-tagline-error">
+            <p class="c-admin-field__error" id="si-shop-tagline-error" data-error-for="shop.tagline" hidden></p>
+          </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="c-admin-fieldset">
+          <legend class="c-admin-fieldset__legend">Address</legend>
+          <div class="c-admin-form-grid c-admin-form-grid--2">
+          <div class="c-admin-field c-admin-field--wide">
+            <label class="c-admin-field__label" for="si-shop-address">Street Address</label>
+            <input id="si-shop-address" name="shop.address" type="text" class="c-admin-field__input" placeholder="Shop no., building, street, area" autocomplete="street-address" aria-describedby="si-shop-address-error">
+            <p class="c-admin-field__error" id="si-shop-address-error" data-error-for="shop.address" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-city">City</label>
+            <input id="si-shop-city" name="shop.city" type="text" class="c-admin-field__input" autocomplete="address-level2" aria-describedby="si-shop-city-error">
+            <p class="c-admin-field__error" id="si-shop-city-error" data-error-for="shop.city" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-state">State</label>
+            <input id="si-shop-state" name="shop.state" type="text" class="c-admin-field__input" autocomplete="address-level1" aria-describedby="si-shop-state-error">
+            <p class="c-admin-field__error" id="si-shop-state-error" data-error-for="shop.state" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-pincode">Shop PIN Code</label>
+            <input id="si-shop-pincode" name="shop.pincode" type="text" class="c-admin-field__input" inputmode="numeric" maxlength="6" autocomplete="postal-code" aria-describedby="si-shop-pincode-error">
+            <p class="c-admin-field__error" id="si-shop-pincode-error" data-error-for="shop.pincode" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-country">Country</label>
+            <input id="si-shop-country" name="shop.country" type="text" class="c-admin-field__input" autocomplete="country-name" aria-describedby="si-shop-country-error">
+            <p class="c-admin-field__error" id="si-shop-country-error" data-error-for="shop.country" hidden></p>
+          </div>
+          <div class="c-admin-field c-admin-field--wide">
+            <label class="c-admin-field__label" for="si-shop-mapsLink">Google Maps Link</label>
+            <input id="si-shop-mapsLink" name="shop.mapsLink" type="url" class="c-admin-field__input" aria-describedby="si-shop-mapsLink-error si-shop-mapsLink-hint">
+            <p class="c-admin-field__hint" id="si-shop-mapsLink-hint">Open your shop in Google Maps → Share → Copy link.</p>
+            <p class="c-admin-field__error" id="si-shop-mapsLink-error" data-error-for="shop.mapsLink" hidden></p>
+          </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="c-admin-fieldset">
+          <legend class="c-admin-fieldset__legend">Contact</legend>
+          <div class="c-admin-form-grid c-admin-form-grid--2">
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-phone">Phone Number</label>
+            <input id="si-shop-phone" name="shop.phone" type="tel" class="c-admin-field__input" placeholder="+91 98765 43210" required autocomplete="tel" aria-describedby="si-shop-phone-error">
+            <p class="c-admin-field__error" id="si-shop-phone-error" data-error-for="shop.phone" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-whatsapp">WhatsApp Number</label>
+            <input id="si-shop-whatsapp" name="shop.whatsapp" type="tel" class="c-admin-field__input" inputmode="numeric" aria-describedby="si-shop-whatsapp-error si-shop-whatsapp-hint">
+            <p class="c-admin-field__hint" id="si-shop-whatsapp-hint">With country code, digits only, e.g. 919876543210.</p>
+            <p class="c-admin-field__error" id="si-shop-whatsapp-error" data-error-for="shop.whatsapp" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-email">Email</label>
+            <input id="si-shop-email" name="shop.email" type="email" class="c-admin-field__input" autocomplete="email" aria-describedby="si-shop-email-error">
+            <p class="c-admin-field__error" id="si-shop-email-error" data-error-for="shop.email" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-siteUrl">Website Address</label>
+            <input id="si-shop-siteUrl" name="shop.siteUrl" type="url" class="c-admin-field__input" aria-describedby="si-shop-siteUrl-error si-shop-siteUrl-hint">
+            <p class="c-admin-field__hint" id="si-shop-siteUrl-hint">Your live site, e.g. https://yourshop.netlify.app — used for search engines.</p>
+            <p class="c-admin-field__error" id="si-shop-siteUrl-error" data-error-for="shop.siteUrl" hidden></p>
+          </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="c-admin-fieldset">
+          <legend class="c-admin-fieldset__legend">Opening Hours</legend>
+          <div class="c-admin-form-grid c-admin-form-grid--3">
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-hours-weekdays">Monday – Friday</label>
+            <input id="si-shop-hours-weekdays" name="shop.hours.weekdays" type="text" class="c-admin-field__input" placeholder="10:00 AM – 8:00 PM" aria-describedby="si-shop-hours-weekdays-error">
+            <p class="c-admin-field__error" id="si-shop-hours-weekdays-error" data-error-for="shop.hours.weekdays" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-hours-saturday">Saturday</label>
+            <input id="si-shop-hours-saturday" name="shop.hours.saturday" type="text" class="c-admin-field__input" placeholder="10:00 AM – 7:00 PM" aria-describedby="si-shop-hours-saturday-error">
+            <p class="c-admin-field__error" id="si-shop-hours-saturday-error" data-error-for="shop.hours.saturday" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-shop-hours-sunday">Sunday</label>
+            <input id="si-shop-hours-sunday" name="shop.hours.sunday" type="text" class="c-admin-field__input" placeholder="Closed" aria-describedby="si-shop-hours-sunday-error">
+            <p class="c-admin-field__error" id="si-shop-hours-sunday-error" data-error-for="shop.hours.sunday" hidden></p>
+          </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="c-admin-fieldset">
+          <legend class="c-admin-fieldset__legend">Local Delivery</legend>
+          <div class="c-admin-form-grid c-admin-form-grid--2">
+            <div class="c-admin-field c-admin-field--wide">
+              <label class="c-admin-check">
+                <input type="checkbox" name="delivery.enabled" id="si-delivery-enabled">
+                <span>Offer local delivery (otherwise only store pickup is shown)</span>
+              </label>
+            </div>
+            <div class="c-admin-field c-admin-field--wide">
+              <label class="c-admin-field__label" for="si-delivery-pinCodes">Delivery PIN Codes</label>
+              <textarea id="si-delivery-pinCodes" name="delivery.pinCodes" class="c-admin-field__textarea" inputmode="numeric" aria-describedby="si-delivery-pinCodes-hint si-delivery-pinCodes-error"></textarea>
+              <p class="c-admin-field__hint" id="si-delivery-pinCodes-hint">6-digit PIN codes separated by commas, spaces or new lines. Customers in these areas see Local Delivery at checkout. <span id="si-pin-count"></span></p>
+              <p class="c-admin-field__error" id="si-delivery-pinCodes-error" data-error-for="delivery.pinCodes" hidden></p>
+            </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-delivery-charge">Delivery Charge (₹)</label>
+            <input id="si-delivery-charge" name="delivery.charge" type="number" class="c-admin-field__input" min="0" step="1" inputmode="numeric" aria-describedby="si-delivery-charge-error">
+            <p class="c-admin-field__error" id="si-delivery-charge-error" data-error-for="delivery.charge" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-delivery-freeDeliveryThreshold">Free Delivery Above (₹)</label>
+            <input id="si-delivery-freeDeliveryThreshold" name="delivery.freeDeliveryThreshold" type="number" class="c-admin-field__input" min="0" step="1" inputmode="numeric" aria-describedby="si-delivery-freeDeliveryThreshold-error">
+            <p class="c-admin-field__error" id="si-delivery-freeDeliveryThreshold-error" data-error-for="delivery.freeDeliveryThreshold" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-delivery-etaHours">Delivery Time (hours)</label>
+            <input id="si-delivery-etaHours" name="delivery.etaHours" type="number" class="c-admin-field__input" min="0" step="1" inputmode="numeric" aria-describedby="si-delivery-etaHours-error">
+            <p class="c-admin-field__error" id="si-delivery-etaHours-error" data-error-for="delivery.etaHours" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-delivery-highValueThreshold">Confirm by Call Above (₹)</label>
+            <input id="si-delivery-highValueThreshold" name="delivery.highValueThreshold" type="number" class="c-admin-field__input" min="0" step="1" inputmode="numeric" aria-describedby="si-delivery-highValueThreshold-error si-delivery-highValueThreshold-hint">
+            <p class="c-admin-field__hint" id="si-delivery-highValueThreshold-hint">Orders above this get a WhatsApp/phone confirmation before delivery.</p>
+            <p class="c-admin-field__error" id="si-delivery-highValueThreshold-error" data-error-for="delivery.highValueThreshold" hidden></p>
+          </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="c-admin-fieldset">
+          <legend class="c-admin-fieldset__legend">Social Links (optional)</legend>
+          <div class="c-admin-form-grid c-admin-form-grid--2">
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-social-instagram">Instagram</label>
+            <input id="si-social-instagram" name="social.instagram" type="url" class="c-admin-field__input" placeholder="https://instagram.com/yourshop" aria-describedby="si-social-instagram-error">
+            <p class="c-admin-field__error" id="si-social-instagram-error" data-error-for="social.instagram" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-social-facebook">Facebook</label>
+            <input id="si-social-facebook" name="social.facebook" type="url" class="c-admin-field__input" placeholder="https://facebook.com/yourshop" aria-describedby="si-social-facebook-error">
+            <p class="c-admin-field__error" id="si-social-facebook-error" data-error-for="social.facebook" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-social-youtube">YouTube</label>
+            <input id="si-social-youtube" name="social.youtube" type="url" class="c-admin-field__input" placeholder="https://youtube.com/@yourshop" aria-describedby="si-social-youtube-error">
+            <p class="c-admin-field__error" id="si-social-youtube-error" data-error-for="social.youtube" hidden></p>
+          </div>
+          <div class="c-admin-field">
+            <label class="c-admin-field__label" for="si-social-twitter">X / Twitter</label>
+            <input id="si-social-twitter" name="social.twitter" type="url" class="c-admin-field__input" placeholder="https://x.com/yourshop" aria-describedby="si-social-twitter-error">
+            <p class="c-admin-field__error" id="si-social-twitter-error" data-error-for="social.twitter" hidden></p>
+          </div>
+          </div>
+        </fieldset>
+
+        <div class="flex flex-wrap gap-3 mt-2">
+          <button type="submit" class="c-admin-btn c-admin-btn--primary" id="settings-save-btn">Save Shop Details</button>
+          <button type="button" class="c-admin-btn c-admin-btn--outline" id="settings-discard-btn" hidden>Discard Unpublished Changes</button>
         </div>
       </form>
     </div>

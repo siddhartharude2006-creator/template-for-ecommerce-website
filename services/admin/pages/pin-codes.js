@@ -3,6 +3,8 @@ import { showToast } from '../../../components/admin/toast/toast.js';
 import { load, save, addPin, removePin, parseBulk } from '../pinCodes.js';
 import { triggerDownload } from '../storage.js';
 import { escapeHtml } from '../../utils.js';
+import { loadSettings, exportSettingsFile, hasUnpublishedDraft } from '../settingsStore.js';
+import { isBackendConfigured } from '../../apiClient.js';
 
 if (initAdminShell('pin-codes')) {
   const listEl = document.getElementById('pin-list');
@@ -10,8 +12,21 @@ if (initAdminShell('pin-codes')) {
   const singleInput = document.getElementById('single-pin-input');
   const bulkInput = document.getElementById('bulk-pin-input');
 
+  const downloadBtn = document.getElementById('pin-download-btn');
+  const liveMode = isBackendConfigured();
+  if (downloadBtn && !liveMode) downloadBtn.textContent = 'Publish to Website File';
+
+  const publishNote = () =>
+    liveMode
+      ? 'Changes are live for customers as soon as you make them.'
+      : hasUnpublishedDraft()
+        ? 'You have unpublished changes. Click "Publish to Website File", then redeploy the site.'
+        : 'Saved. Changes reach customers after you publish and redeploy.';
+
   const render = () => {
     const pins = load();
+    const note = document.getElementById('pin-publish-note');
+    if (note) note.textContent = publishNote();
     if (countEl) countEl.textContent = String(pins.length);
 
     if (!pins.length) {
@@ -50,7 +65,12 @@ if (initAdminShell('pin-codes')) {
       return;
     }
     const merged = Array.from(new Set([...load(), ...valid]));
-    await save(merged, { exportFile: false });
+    try {
+      await save(merged, { exportFile: false });
+    } catch (err) {
+      showToast(err.message, 'error');
+      return;
+    }
     bulkInput.value = '';
     render();
     if (invalid.length) {
@@ -63,16 +83,32 @@ if (initAdminShell('pin-codes')) {
   listEl?.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-remove-pin]');
     if (!btn) return;
-    await removePin(btn.dataset.removePin, { exportFile: false });
+    try {
+      await removePin(btn.dataset.removePin, { exportFile: false });
+    } catch (err) {
+      showToast(err.message, 'error');
+      return;
+    }
     render();
     showToast(`Removed ${btn.dataset.removePin}.`, 'info');
   });
 
-  document.getElementById('pin-download-btn')?.addEventListener('click', async () => {
-    const pins = load();
-    triggerDownload('delivery-pin-codes.json', JSON.stringify({ deliveryPinCodes: pins }, null, 2), 'application/json');
-    showToast('Downloaded delivery PIN codes list.', 'success');
+  downloadBtn?.addEventListener('click', async () => {
+    if (liveMode) {
+      const pins = load();
+      triggerDownload('delivery-pin-codes.json', JSON.stringify({ deliveryPinCodes: pins }, null, 2), 'application/json');
+      showToast('Downloaded delivery PIN codes list.', 'success');
+      return;
+    }
+    const result = await exportSettingsFile();
+    showToast(
+      result.method === 'folder'
+        ? 'Saved to content/shop-settings.json in your shop folder. Redeploy to publish.'
+        : 'Downloaded shop-settings.json — put it in the content/ folder and redeploy.',
+      'success'
+    );
   });
 
+  loadSettings().then(render);
   render();
 }

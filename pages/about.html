@@ -15,12 +15,12 @@
   {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "name": "About Us — Laptop Shop",
-    "description": "Learn about Laptop Shop — refurbished laptops, local support, warranty & community service",
+    "name": "About Us — {{shop.name}}",
+    "description": "Learn about {{shop.name}} — refurbished laptops, local support, warranty & community service",
     "url": "/about.html",
     "author": {
       "@type": "Organization",
-      "name": "Computer Town",
+      "name": "{{shop.name}}",
       "logo": "/favicon.svg"
     }
   }
@@ -92,14 +92,12 @@
               </svg>
             </div>
             <h3 class="font-medium text-primary mb-2">Visit Us</h3>
-            <p class="text-sm text-gray-500 mt-1" id="about-address">
-              Shop 12, ABC Complex, JM Road, Shivajinagar, Pune
-            </p>
+            <p class="text-sm text-gray-500 mt-1" id="about-address" data-shop="addressCity">{{shop.addressCity}}</p>
             <p class="text-xs text-gray-500 mt-2">
-              Open: Weekdays 10AM–8PM, Saturdays 10AM–7PM, Sundays Closed
+              Open: <span data-shop="hoursSummary">{{shop.hoursSummary}}</span>
             </p>
             <p class="text-xs text-gray-500 mt-1" id="about-contact">
-              Phone: +91 98765 43210 | WhatsApp: 919876543210
+              Phone: <span data-shop="phone">{{shop.phone}}</span> | WhatsApp: <span data-shop="whatsappDisplay">{{shop.whatsappDisplay}}</span>
             </p>
           </div>
         </div>

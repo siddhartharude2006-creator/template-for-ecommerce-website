@@ -1,50 +1,126 @@
 import { initAdminShell } from '../../../components/admin/admin-shell/admin-shell.js';
 import { showToast } from '../../../components/admin/toast/toast.js';
-import { adminConfig } from '../../admin-config.js';
 import { changePassword } from '../auth.js';
 import { loadAll, saveToLocalStore } from '../products.js';
-import { load as loadPins, save as savePins } from '../pinCodes.js';
+import { save as savePins } from '../pinCodes.js';
+import { getCachedSettings, loadSettings, saveSettings, hasUnpublishedDraft, discardDraft, SETTINGS_FILE_PATH } from '../settingsStore.js';
+import { parsePinCodes, normalizeSettings } from '../../shopSettings.js';
+import { isBackendConfigured } from '../../apiClient.js';
 import { listFiles as listContentFiles, load as loadContent, save as saveContent } from '../content.js';
 import { createZipBlob, parseZipArrayBuffer, triggerDownload } from '../storage.js';
 
-const SHOP_INFO_KEY = 'admin_shop_info';
+/* ---------- Shop details form <-> settings object ---------- */
+const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+function setPath(obj, path, value) {
+  const keys = path.split('.');
+  let o = obj;
+  keys.slice(0, -1).forEach((k) => {
+    o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {};
+    o = o[k];
+  });
+  o[keys[keys.length - 1]] = value;
+}
 
-function getShopInfo() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(SHOP_INFO_KEY) || 'null');
-    if (stored) return { ...adminConfig.shopInfo, ...stored };
-  } catch {
-    // ignore
+function fillShopForm(form, settings) {
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    const value = getPath(settings, el.name);
+    if (el.type === 'checkbox') el.checked = Boolean(value);
+    else if (el.name === 'delivery.pinCodes') el.value = (value || []).join(', ');
+    else el.value = value ?? '';
   }
-  return { ...adminConfig.shopInfo };
+  updatePinCount(form);
+}
+
+function readShopForm(form) {
+  const out = normalizeSettings(getCachedSettings());
+  for (const el of form.elements) {
+    if (!el.name) continue;
+    let value = el.type === 'checkbox' ? el.checked : el.value.trim();
+    if (el.name === 'delivery.pinCodes') value = el.value.split(/[\s,;]+/).filter(Boolean);
+    setPath(out, el.name, value);
+  }
+  return out;
+}
+
+function updatePinCount(form) {
+  const count = document.getElementById('si-pin-count');
+  const field = form.elements['delivery.pinCodes'];
+  if (count && field) count.textContent = `(${parsePinCodes(field.value).length} valid PIN codes)`;
+}
+
+function showFieldErrors(form, errors = {}) {
+  form.querySelectorAll('[data-error-for]').forEach((p) => {
+    const name = p.getAttribute('data-error-for');
+    const msg = errors[name];
+    p.textContent = msg || '';
+    p.hidden = !msg;
+    const input = form.elements[name];
+    if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  });
+  const first = Object.keys(errors)[0];
+  if (first) form.elements[first]?.focus();
 }
 
 if (initAdminShell('settings')) {
   const shopForm = document.getElementById('shop-info-form');
   const pwForm = document.getElementById('password-change-form');
+  const modeNote = document.getElementById('settings-mode-note');
+  const discardBtn = document.getElementById('settings-discard-btn');
+  const liveMode = isBackendConfigured();
 
-  const info = getShopInfo();
+  const refreshModeNote = () => {
+    if (!modeNote) return;
+    if (liveMode) {
+      modeNote.textContent = 'Changes you save here are live on your website immediately.';
+    } else if (hasUnpublishedDraft()) {
+      modeNote.textContent = `You have unpublished changes. Save to write ${SETTINGS_FILE_PATH}, then redeploy the site to publish them.`;
+    } else {
+      modeNote.textContent = `Saving writes ${SETTINGS_FILE_PATH} (to your connected shop folder, or as a download). Redeploy the site to publish changes.`;
+    }
+    if (discardBtn) discardBtn.hidden = liveMode || !hasUnpublishedDraft();
+  };
+
   if (shopForm) {
-    shopForm.elements.name.value = info.name || '';
-    shopForm.elements.phone.value = info.phone || '';
-    shopForm.elements.whatsapp.value = info.whatsapp || '';
-    shopForm.elements.city.value = info.city || '';
-    shopForm.elements.address.value = info.address || '';
-    shopForm.elements.mapsLink.value = info.mapsLink || '';
+    fillShopForm(shopForm, getCachedSettings());
+    refreshModeNote();
+    loadSettings().then((settings) => {
+      fillShopForm(shopForm, settings);
+      refreshModeNote();
+    });
 
-    shopForm.addEventListener('submit', (e) => {
+    shopForm.elements['delivery.pinCodes']?.addEventListener('input', () => updatePinCount(shopForm));
+
+    shopForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(shopForm);
-      const next = {
-        name: String(fd.get('name') || '').trim(),
-        phone: String(fd.get('phone') || '').trim(),
-        whatsapp: String(fd.get('whatsapp') || '').trim(),
-        city: String(fd.get('city') || '').trim(),
-        address: String(fd.get('address') || '').trim(),
-        mapsLink: String(fd.get('mapsLink') || '').trim(),
-      };
-      localStorage.setItem(SHOP_INFO_KEY, JSON.stringify(next));
-      showToast('Shop details saved!', 'success');
+      const saveBtn = document.getElementById('settings-save-btn');
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        const { mode, saveResult } = await saveSettings(readShopForm(shopForm), { exportFile: true });
+        showFieldErrors(shopForm, {});
+        fillShopForm(shopForm, getCachedSettings());
+        if (mode === 'live') {
+          showToast('Shop details saved — live on your website now.', 'success');
+        } else if (saveResult?.method === 'folder') {
+          showToast(`Saved to ${SETTINGS_FILE_PATH} in your shop folder. Redeploy to publish.`, 'success');
+        } else {
+          showToast('Downloaded shop-settings.json — put it in the content/ folder and redeploy.', 'success');
+        }
+      } catch (err) {
+        if (err.errors) showFieldErrors(shopForm, err.errors);
+        showToast(err.message || 'Could not save shop details.', 'error');
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+        refreshModeNote();
+      }
+    });
+
+    discardBtn?.addEventListener('click', () => {
+      discardDraft();
+      fillShopForm(shopForm, getCachedSettings());
+      showFieldErrors(shopForm, {});
+      refreshModeNote();
+      showToast('Unpublished changes discarded.', 'info');
     });
   }
 
@@ -122,16 +198,8 @@ if (initAdminShell('settings')) {
       });
     }
     files.push({
-      name: 'config/shop-backup.json',
-      content: JSON.stringify(
-        {
-          shopInfo: getShopInfo(),
-          deliveryPinCodes: loadPins(),
-          exportedAt: new Date().toISOString(),
-        },
-        null,
-        2
-      ),
+      name: SETTINGS_FILE_PATH,
+      content: JSON.stringify(getCachedSettings(), null, 2) + '\n',
     });
 
     const zipBlob = createZipBlob(files);
@@ -161,12 +229,22 @@ if (initAdminShell('settings')) {
             const fileName = entry.name.split('/').pop();
             await saveContent(fileName, entry.text, { exportFile: false });
             restored += 1;
+          } else if (entry.name.endsWith('shop-settings.json')) {
+            await saveSettings(JSON.parse(entry.text), { exportFile: false });
+            restored += 1;
           } else if (entry.name.endsWith('shop-backup.json')) {
+            // Older backups: { shopInfo, deliveryPinCodes }
             const meta = JSON.parse(entry.text);
-            if (meta.shopInfo) localStorage.setItem(SHOP_INFO_KEY, JSON.stringify(meta.shopInfo));
-            if (Array.isArray(meta.deliveryPinCodes)) {
-              await savePins(meta.deliveryPinCodes, { exportFile: false });
-            }
+            const current = getCachedSettings();
+            await saveSettings(
+              {
+                ...current,
+                shop: { ...current.shop, ...(meta.shopInfo || {}) },
+                delivery: { ...current.delivery, pinCodes: meta.deliveryPinCodes || current.delivery.pinCodes },
+              },
+              { exportFile: false }
+            );
+            restored += 1;
           }
         }
         showToast(`Restored ${restored} item(s) from backup ZIP!`, 'success');
@@ -178,11 +256,10 @@ if (initAdminShell('settings')) {
         } else if (data.slug && data.name) {
           saveToLocalStore(data);
         }
-        if (Array.isArray(data.deliveryPinCodes)) {
+        if (data.shop && typeof data.shop === 'object') {
+          await saveSettings(data, { exportFile: false });
+        } else if (Array.isArray(data.deliveryPinCodes)) {
           await savePins(data.deliveryPinCodes, { exportFile: false });
-        }
-        if (data.shopInfo) {
-          localStorage.setItem(SHOP_INFO_KEY, JSON.stringify(data.shopInfo));
         }
         showToast('Backup file restored!', 'success');
       }

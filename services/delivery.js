@@ -4,15 +4,9 @@ import { config } from './config.js';
 export const delivery = {
   // Check if a PIN code is serviceable
   async checkPinCode(pinCode) {
-    let pinCodes = config.delivery.pinCodes;
-    try {
-      const customPins = JSON.parse(localStorage.getItem('admin_pin_codes') || 'null');
-      if (Array.isArray(customPins) && customPins.length) {
-        pinCodes = customPins;
-      }
-    } catch {
-      // use default pinCodes
-    }
+    // PIN codes come from the shop settings (Admin → Settings), the same
+    // list for every visitor — not from a per-browser localStorage copy.
+    const pinCodes = config.delivery.pinCodes;
     const normalizedPin = String(pinCode || '').replace(/\s/g, '');
     if (!/^\d{6}$/.test(normalizedPin)) {
       return {

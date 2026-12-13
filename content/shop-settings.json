@@ -1,0 +1,43 @@
+{
+  "shop": {
+    "name": "Computer Town",
+    "tagline": "Tested refurbished laptops, accessories & local repair services.",
+    "address": "Shop 12, ABC Complex, JM Road, Shivajinagar",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "pincode": "411005",
+    "country": "India",
+    "phone": "+91 98765 43210",
+    "whatsapp": "919876543210",
+    "email": "support@computertown.in",
+    "mapsLink": "https://maps.google.com/?q=JM+Road+Shivajinagar+Pune",
+    "siteUrl": "https://test-store-6332.netlify.app",
+    "hours": {
+      "weekdays": "10:00 AM – 8:00 PM",
+      "saturday": "10:00 AM – 7:00 PM",
+      "sunday": "Closed"
+    }
+  },
+  "delivery": {
+    "enabled": true,
+    "pinCodes": [
+      "411001", "411002", "411003", "411004", "411005", "411006", "411007",
+      "411008", "411009", "411010", "411011", "411012", "411013", "411014",
+      "411015", "411016", "411017", "411018", "411019", "411020", "411021",
+      "411022", "411023", "411024", "411025", "411026", "411027", "411028",
+      "411030", "411031", "411032", "411033", "411034", "411035", "411036",
+      "411037", "411038", "411039", "411040", "411041", "411042", "411043",
+      "411044", "411045", "411046", "411047", "411048", "411057"
+    ],
+    "charge": 99,
+    "freeDeliveryThreshold": 20000,
+    "etaHours": 24,
+    "highValueThreshold": 50000
+  },
+  "social": {
+    "instagram": "",
+    "facebook": "",
+    "twitter": "",
+    "youtube": ""
+  }
+}

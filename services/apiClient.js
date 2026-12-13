@@ -92,4 +92,10 @@ export const apiClient = {
   deleteProduct(slug) {
     return request(`/api/products/${encodeURIComponent(slug)}`, { method: 'DELETE' });
   },
+  getSettings() {
+    return request('/api/settings');
+  },
+  updateSettings(settings) {
+    return request('/api/settings', { method: 'PUT', body: JSON.stringify(settings) });
+  },
 };
