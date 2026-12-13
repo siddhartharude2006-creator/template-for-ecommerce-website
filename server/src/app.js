@@ -8,22 +8,49 @@
 import express from 'express';
 import cors from 'cors';
 import { createProductsRouter } from './routes/products.js';
+import { createSettingsRouter } from './routes/settings.js';
+import { createUploadsRouter } from './routes/uploads.js';
 
-export function createApp(repository, { corsOrigins = [] } = {}) {
+/**
+ * @param repository          product repository (see repositories/productRepository.js)
+ * @param options.auth        required — from createAuth(); there is no way to
+ *                            build the app with unprotected write routes
+ * @param options.settingsRepository / options.uploadRepository
+ */
+export function createApp(
+  repository,
+  { corsOrigins = [], auth, settingsRepository, uploadRepository, trustProxy = false } = {}
+) {
+  if (!auth) throw new Error('createApp requires an auth object (see src/auth.js).');
+  if (!settingsRepository || !uploadRepository) {
+    throw new Error('createApp requires settingsRepository and uploadRepository.');
+  }
   const app = express();
+  if (trustProxy) app.set('trust proxy', 1); // so login rate-limiting sees the real client IP
+  app.disable('x-powered-by');
 
-  app.use(
-    cors({
-      origin: corsOrigins.length ? corsOrigins : true,
-    })
-  );
+  app.use(cors({ origin: corsOrigins.length ? corsOrigins : true }));
+
+  // Uploads parse their own (larger) JSON body, so mount before the global 100 KB parser.
+  app.use('/api/uploads', createUploadsRouter(uploadRepository, auth));
+
   app.use(express.json());
 
   app.get('/health', (_req, res) => res.json({ ok: true }));
-  app.use('/api/products', createProductsRouter(repository));
+  app.use('/api/auth', auth.createAuthRouter());
+  app.use('/api/products', createProductsRouter(repository, auth));
+  app.use('/api/settings', createSettingsRouter(settingsRepository, auth));
 
   // 404 for anything else under /api
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
+
+  // Malformed JSON bodies are the client's fault, not a server error.
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, _req, res, next) => {
+    if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON body.' });
+    if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Request body too large.' });
+    next(err);
+  });
 
   // Central error handler
   // eslint-disable-next-line no-unused-vars

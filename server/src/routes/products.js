@@ -40,7 +40,7 @@ function parseListFilters(query) {
   return filters;
 }
 
-export function createProductsRouter(repository) {
+export function createProductsRouter(repository, { requireAdmin }) {
   const router = Router();
 
   // GET /api/products?category=laptop&brand=Dell&minPrice=...&search=...
@@ -64,8 +64,8 @@ export function createProductsRouter(repository) {
     }
   });
 
-  // POST /api/products  — owner adds a new product from the admin panel
-  router.post('/', async (req, res, next) => {
+  // POST /api/products  — (admin only) owner adds a new product from the admin panel
+  router.post('/', requireAdmin, async (req, res, next) => {
     try {
       const incoming = { ...req.body };
       incoming.slug = slugify(incoming.slug || incoming.name);
@@ -86,7 +86,7 @@ export function createProductsRouter(repository) {
   });
 
   // PUT /api/products/:slug — owner edits an existing product
-  router.put('/:slug', async (req, res, next) => {
+  router.put('/:slug', requireAdmin, async (req, res, next) => {
     try {
       const errors = validateProduct(req.body, { isUpdate: true });
       if (Object.keys(errors).length) return res.status(400).json({ error: 'Validation failed', errors });
@@ -100,7 +100,7 @@ export function createProductsRouter(repository) {
   });
 
   // PATCH /api/products/:slug/stock  — quick stock adjustment (admin "Quick Stock" page)
-  router.patch('/:slug/stock', async (req, res, next) => {
+  router.patch('/:slug/stock', requireAdmin, async (req, res, next) => {
     try {
       const qty = Number(req.body?.stock);
       if (Number.isNaN(qty) || qty < 0) {
@@ -115,7 +115,7 @@ export function createProductsRouter(repository) {
   });
 
   // DELETE /api/products/:slug
-  router.delete('/:slug', async (req, res, next) => {
+  router.delete('/:slug', requireAdmin, async (req, res, next) => {
     try {
       const deleted = await repository.remove(req.params.slug);
       if (!deleted) return res.status(404).json({ error: `Product "${req.params.slug}" not found.` });
