@@ -86,3 +86,25 @@ test('product create/update keep only known fields and reject wrong types', asyn
   assert.equal(long.status, 400);
   assert.match(long.body.errors.description, /too long/);
 });
+
+const ORDER = (over = {}) => ({
+  customer: { name: 'Asha', phone: '+91 98765 43210', email: 'asha@example.com' },
+  deliveryMethod: 'pickup',
+  paymentMethod: 'contact-owner',
+  items: [{ slug: 'a-mouse', qty: 1 }],
+  ...over,
+});
+
+test('order fields sent as objects or arrays are treated as missing, not stored as "[object Object]"', async () => {
+  const res = await t.api(
+    'POST',
+    '/api/orders',
+    ORDER({ customer: { name: { a: 1 }, phone: '9876543210', email: 'a@b.co' }, idempotencyKey: { x: 1 } })
+  );
+  assert.equal(res.status, 400);
+  assert.equal(res.body.errors.name, 'Please enter your name.');
+
+  const items = await t.api('POST', '/api/orders', ORDER({ items: [{ slug: ['a-mouse'], qty: 1 }] }));
+  assert.equal(items.status, 400);
+  assert.match(items.body.errors.items, /quantity from 1 to/);
+});

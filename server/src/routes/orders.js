@@ -17,7 +17,8 @@ import { normalizeSettings } from '../shopSettings.js';
 const MAX_LINES = 20;
 const MAX_QTY = 10;
 
-const clean = (v, max) => String(v ?? '').trim().slice(0, max);
+// Only text or numbers are accepted; an object would otherwise be stored as "[object Object]".
+const clean = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').trim().slice(0, max);
 
 function generateOrderId() {
   const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
