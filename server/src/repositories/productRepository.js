@@ -3,7 +3,7 @@
  *
  * This is the only module that talks to Mongoose directly; routes.js
  * depends on the *shape* of this module (list/getBySlug/create/update/
- * remove/updateStock), not on Mongoose itself, so routes can be tested
+ * remove/updateStock/decrementStock/restoreStock), not on Mongoose itself, so routes can be tested
  * against server/tests/fakeProductRepository.js without a real database.
  *
  * Filters mirror services/api.js's getProducts() on the frontend, so the
@@ -32,10 +32,11 @@ function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function buildQuery(filters = {}) {
+export function buildQuery(filters = {}) {
   const query = {};
 
-  if (filters.category) query.category = filters.category;
+  // String() so an object such as { $ne: 'x' } can never become a query operator.
+  if (filters.category) query.category = String(filters.category);
   if (filters.featured !== undefined) query.featured = filters.featured === true || filters.featured === 'true';
   if (filters.brand) query.brand = new RegExp(`^${escapeRegExp(filters.brand)}$`, 'i');
   if (filters.condition) {
@@ -116,6 +117,26 @@ export async function updateStock(slug, quantity) {
   return doc ? toPlain(doc) : null;
 }
 
+/**
+ * Atomically take `qty` units out of stock, only if at least that many are
+ * left. Returns the updated product, or null when there isn't enough stock
+ * (so two simultaneous orders can never both buy the last unit).
+ */
+export async function decrementStock(slug, qty) {
+  const doc = await Product.findOneAndUpdate(
+    { slug: String(slug), stock: { $gte: qty } },
+    { $inc: { stock: -qty } },
+    { new: true }
+  ).lean();
+  return doc ? toPlain(doc) : null;
+}
+
+/** Put `qty` units back (undo a decrementStock when the order can't be saved). */
+export async function restoreStock(slug, qty) {
+  const doc = await Product.findOneAndUpdate({ slug: String(slug) }, { $inc: { stock: qty } }, { new: true }).lean();
+  return doc ? toPlain(doc) : null;
+}
+
 export async function slugExists(slug) {
   const count = await Product.countDocuments({ slug });
   return count > 0;
@@ -147,5 +168,7 @@ export const mongoProductRepository = {
   update,
   remove,
   updateStock,
+  decrementStock,
+  restoreStock,
   slugExists,
 };

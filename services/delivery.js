@@ -18,7 +18,10 @@ export const delivery = {
       };
     }
 
-    const isServiceable = pinCodes.some((pc) => String(pc).replace(/\s/g, '') === normalizedPin);
+    // Admin → Settings can switch delivery off entirely; the server then
+    // refuses delivery orders, so never offer it here either.
+    const isServiceable =
+      config.delivery.enabled !== false && pinCodes.some((pc) => String(pc).replace(/\s/g, '') === normalizedPin);
 
     if (isServiceable) {
       return {

@@ -17,7 +17,8 @@ import { normalizeSettings } from '../shopSettings.js';
 const MAX_LINES = 20;
 const MAX_QTY = 10;
 
-const clean = (v, max) => String(v ?? '').trim().slice(0, max);
+// Only text or numbers are accepted; an object would otherwise be stored as "[object Object]".
+const clean = (v, max) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '').trim().slice(0, max);
 
 function generateOrderId() {
   const date = new Date().toISOString().slice(0, 10).replaceAll('-', '');
@@ -117,25 +118,40 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
           : 0;
       const paidOnline = !['contact-owner', 'cod', 'pickup'].includes(value.paymentMethod);
 
-      const order = await orderRepository.create({
-        id: generateOrderId(),
-        idempotencyKey: value.idempotencyKey || undefined,
-        status: paidOnline ? 'Paid & Confirmed' : 'Confirmed (Pay on Delivery/Pickup)',
-        fulfilment: 'open',
-        highValueConfirmation: subtotal >= delivery.highValueThreshold,
-        customer: value.customer,
-        deliveryMethod: value.deliveryMethod,
-        address: value.address,
-        paymentMethod: value.paymentMethod,
-        items: items.map(({ stock: _stock, ...rest }) => rest),
-        subtotal,
-        deliveryCharge,
-        total: subtotal + deliveryCharge,
-      });
-
-      // Take the sold units out of stock (services have no stock).
+      // Take the sold units out of stock atomically (services have no stock).
+      // The checks above give friendly messages; this guards against two
+      // orders racing for the last unit. On any failure, put stock back.
+      const taken = [];
+      const putBack = () => Promise.all(taken.map((i) => productRepository.restoreStock(i.slug, i.qty)));
       for (const item of items) {
-        if (item.category !== 'service') await productRepository.updateStock(item.slug, item.stock - item.qty);
+        if (item.category === 'service') continue;
+        if (!(await productRepository.decrementStock(item.slug, item.qty))) {
+          await putBack();
+          return res.status(409).json({ error: `"${item.name}" just went out of stock.` });
+        }
+        taken.push(item);
+      }
+
+      let order;
+      try {
+        order = await orderRepository.create({
+          id: generateOrderId(),
+          idempotencyKey: value.idempotencyKey || undefined,
+          status: paidOnline ? 'Paid & Confirmed' : 'Confirmed (Pay on Delivery/Pickup)',
+          fulfilment: 'open',
+          highValueConfirmation: subtotal >= delivery.highValueThreshold,
+          customer: value.customer,
+          deliveryMethod: value.deliveryMethod,
+          address: value.address,
+          paymentMethod: value.paymentMethod,
+          items: items.map(({ stock: _stock, ...rest }) => rest),
+          subtotal,
+          deliveryCharge,
+          total: subtotal + deliveryCharge,
+        });
+      } catch (err) {
+        await putBack();
+        throw err;
       }
 
       res.status(201).json(order);

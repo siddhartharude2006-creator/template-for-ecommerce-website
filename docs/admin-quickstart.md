@@ -2,8 +2,10 @@
 
 ## 1. First Sign In
 1. Open `/admin/` in your browser (for example, `http://localhost:3000/admin/`).
-2. Enter the default password: **`changeme123`**
-3. Go to **Settings & Backup → Change Admin Password** and choose your own password right away.
+2. Enter the admin password:
+   - **Live website (database mode):** the `ADMIN_PASSWORD` set in your Netlify environment variables (see `server/README.md`).
+   - **File mode (no database):** the password whose SHA-256 hash is stored in `services/admin-config.js`. If you don't know it, set a new hash there (the old `changeme123` default no longer works).
+3. In file mode, go to **Settings & Backup → Change Admin Password** and choose your own password right away.
 
 > **Tip:** If you use Chrome or Edge, click **Connect Shop Folder** in the top bar once and pick your shop folder so saves go straight into your project folder automatically.
 

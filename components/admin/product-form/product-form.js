@@ -41,11 +41,11 @@ export function openProductFormModal(existingProduct = null, onSaved) {
         <div class="c-admin-form-grid c-admin-form-grid--3 mb-4">
           <div class="c-admin-field">
             <label class="c-admin-field__label" for="pf-price">Selling Price (₹) *</label>
-            <input id="pf-price" name="price" type="number" min="0" class="c-admin-field__input" required value="${existingProduct?.price ?? ''}">
+            <input id="pf-price" name="price" type="number" min="0" class="c-admin-field__input" required value="${escapeHtml(existingProduct?.price ?? '')}">
           </div>
           <div class="c-admin-field" data-section="non-service">
             <label class="c-admin-field__label" for="pf-stock">Stock Available *</label>
-            <input id="pf-stock" name="stock" type="number" min="0" class="c-admin-field__input" value="${existingProduct?.stock ?? 1}">
+            <input id="pf-stock" name="stock" type="number" min="0" class="c-admin-field__input" value="${escapeHtml(existingProduct?.stock ?? 1)}">
           </div>
           <div class="c-admin-field" data-section="laptop-only">
             <label class="c-admin-field__label" for="pf-condition">Condition</label>
@@ -68,7 +68,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
           </div>
           <div class="c-admin-field">
             <label class="c-admin-field__label" for="pf-warranty">Warranty (Months)</label>
-            <input id="pf-warranty" name="warrantyMonths" type="number" min="0" class="c-admin-field__input" value="${existingProduct?.warrantyMonths ?? 6}">
+            <input id="pf-warranty" name="warrantyMonths" type="number" min="0" class="c-admin-field__input" value="${escapeHtml(existingProduct?.warrantyMonths ?? 6)}">
           </div>
         </div>
 
@@ -95,7 +95,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
               ${USE_CASES.map(
                 (u) => `
                 <label class="c-admin-check">
-                  <input type="checkbox" name="useCases" value="${u}" ${useCases.has(u) ? 'checked' : ''}>
+                  <input type="checkbox" name="useCases" value="${escapeHtml(u)}" ${useCases.has(u) ? 'checked' : ''}>
                   <span>${u}</span>
                 </label>`
               ).join('')}
@@ -132,7 +132,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
             </div>
             <div class="c-admin-field">
               <label class="c-admin-field__label">Warranty (Months)</label>
-              <input name="acc_warranty" type="number" min="0" class="c-admin-field__input" value="${existingProduct?.warrantyMonths ?? 6}">
+              <input name="acc_warranty" type="number" min="0" class="c-admin-field__input" value="${escapeHtml(existingProduct?.warrantyMonths ?? 6)}">
             </div>
           </div>
         </div>
@@ -143,7 +143,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
             <div class="c-admin-field">
               <label class="c-admin-field__label">Service Type</label>
               <select name="serviceType" class="c-admin-field__select">
-                ${SERVICE_TYPES.map((t) => `<option value="${t}" ${specs.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+                ${SERVICE_TYPES.map((t) => `<option value="${escapeHtml(t)}" ${specs.type === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
             </div>
             <div class="c-admin-field">

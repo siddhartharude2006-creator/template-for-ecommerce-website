@@ -12,6 +12,25 @@ import { createSettingsRouter } from './routes/settings.js';
 import { createUploadsRouter } from './routes/uploads.js';
 import { createOrdersRouter } from './routes/orders.js';
 
+const UNSAFE_KEY = /^\$|^(__proto__|constructor|prototype)$/;
+
+/** True when any key at any depth is a Mongo operator ($...) or a prototype key. */
+export function hasUnsafeKeys(value, depth = 0) {
+  if (depth > 20) return true;
+  if (Array.isArray(value)) return value.some((v) => hasUnsafeKeys(v, depth + 1));
+  if (value && typeof value === 'object') {
+    return Object.keys(value).some((k) => UNSAFE_KEY.test(k) || hasUnsafeKeys(value[k], depth + 1));
+  }
+  return false;
+}
+
+// JSON bodies go to MongoDB (products, settings, orders); keys like "$set" or
+// "__proto__" are never legitimate there, so refuse them up front.
+function rejectUnsafeKeys(req, res, next) {
+  if (hasUnsafeKeys(req.body)) return res.status(400).json({ error: 'Request contains field names that are not allowed.' });
+  next();
+}
+
 /**
  * @param repository          product repository (see repositories/productRepository.js)
  * @param options.auth        required — from createAuth(); there is no way to
@@ -30,14 +49,30 @@ export function createApp(
   if (trustProxy) app.set('trust proxy', 1); // so login rate-limiting sees the real client IP
   app.disable('x-powered-by');
 
+  // netlify.toml's [[headers]] rules don't apply to Function responses, so
+  // the API sets its own baseline security headers.
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+    });
+    next();
+  });
+
   app.use(cors({ origin: corsOrigins.length ? corsOrigins : true }));
 
   // Uploads parse their own (larger) JSON body, so mount before the global 100 KB parser.
   app.use('/api/uploads', createUploadsRouter(uploadRepository, auth));
 
   app.use(express.json());
+  app.use(rejectUnsafeKeys);
 
   app.get('/health', (_req, res) => res.json({ ok: true }));
+  app.use('/api/auth', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store'); // login responses carry a token
+    next();
+  });
   app.use('/api/auth', auth.createAuthRouter());
   app.use('/api/products', createProductsRouter(repository, auth));
   app.use('/api/settings', createSettingsRouter(settingsRepository, auth));

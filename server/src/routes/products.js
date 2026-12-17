@@ -12,6 +12,49 @@ import { slugify } from '../utils/slugify.js';
 
 const CATEGORIES = ['laptop', 'accessory', 'service'];
 
+// Fields an admin may set (mirrors models/Product.js). Anything else in the
+// body — createdAt, _id, unknown keys — is dropped, so it can't be mass-assigned.
+const TEXT_FIELDS = ['slug', 'name', 'category', 'brand', 'model', 'currency', 'condition', 'conditionGrade', 'description'];
+const NUMBER_FIELDS = ['price', 'originalPrice', 'warrantyMonths', 'stock'];
+const LIST_FIELDS = ['useCases', 'tags'];
+const OBJECT_FIELDS = ['specifications', 'images'];
+const MAX_TEXT = 5000;
+
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** Returns { value, errors }: only known fields, each of the expected type. */
+function pickProductFields(body) {
+  const value = {};
+  const errors = {};
+  const src = isPlainObject(body) ? body : {};
+  for (const key of TEXT_FIELDS) {
+    if (src[key] === undefined) continue;
+    if (typeof src[key] !== 'string' && typeof src[key] !== 'number') errors[key] = `${key} must be text.`;
+    else if (String(src[key]).length > MAX_TEXT) errors[key] = `${key} is too long (max ${MAX_TEXT} characters).`;
+    else value[key] = String(src[key]);
+  }
+  for (const key of NUMBER_FIELDS) {
+    if (src[key] === undefined) continue;
+    if (src[key] !== null && typeof src[key] !== 'string' && typeof src[key] !== 'number') errors[key] = `${key} must be a number.`;
+    else value[key] = src[key];
+  }
+  for (const key of LIST_FIELDS) {
+    if (src[key] === undefined) continue;
+    if (!Array.isArray(src[key]) || src[key].some((v) => typeof v !== 'string')) errors[key] = `${key} must be a list of text values.`;
+    else value[key] = src[key];
+  }
+  for (const key of OBJECT_FIELDS) {
+    if (src[key] === undefined) continue;
+    if (!isPlainObject(src[key])) errors[key] = `${key} must be an object.`;
+    else value[key] = src[key];
+  }
+  if (src.featured !== undefined) {
+    if (typeof src.featured !== 'boolean') errors.featured = 'featured must be true or false.';
+    else value.featured = src.featured;
+  }
+  return { value, errors };
+}
+
 function validateProduct(product, { isUpdate = false } = {}) {
   const errors = {};
   if (!isUpdate || product.name !== undefined) {
@@ -31,8 +74,18 @@ function validateProduct(product, { isUpdate = false } = {}) {
   return errors;
 }
 
+// Express parses ?category[$ne]=x into an object and ?a=1&a=2 into an array;
+// either could reach MongoDB as a query operator, so only plain strings pass.
 function parseListFilters(query) {
-  const filters = { ...query };
+  const filters = {};
+  for (const [key, value] of Object.entries(query)) {
+    if (typeof value !== 'string') {
+      const err = new Error(`Invalid value for filter "${key}".`);
+      err.status = 400;
+      throw err;
+    }
+    filters[key] = value;
+  }
   if (typeof query.useCases === 'string') {
     filters.useCases = query.useCases.split(',').map((s) => s.trim()).filter(Boolean);
   }
@@ -49,6 +102,7 @@ export function createProductsRouter(repository, { requireAdmin }) {
       const products = await repository.list(parseListFilters(req.query));
       res.json(products);
     } catch (err) {
+      if (err.status === 400) return res.status(400).json({ error: err.message });
       next(err);
     }
   });
@@ -67,10 +121,10 @@ export function createProductsRouter(repository, { requireAdmin }) {
   // POST /api/products  — (admin only) owner adds a new product from the admin panel
   router.post('/', requireAdmin, async (req, res, next) => {
     try {
-      const incoming = { ...req.body };
+      const { value: incoming, errors: typeErrors } = pickProductFields(req.body);
       incoming.slug = slugify(incoming.slug || incoming.name);
 
-      const errors = validateProduct(incoming);
+      const errors = { ...validateProduct(incoming), ...typeErrors };
       if (!incoming.slug) errors.slug = 'Could not generate a URL slug from the name.';
       if (Object.keys(errors).length) return res.status(400).json({ error: 'Validation failed', errors });
 
@@ -88,10 +142,11 @@ export function createProductsRouter(repository, { requireAdmin }) {
   // PUT /api/products/:slug — owner edits an existing product
   router.put('/:slug', requireAdmin, async (req, res, next) => {
     try {
-      const errors = validateProduct(req.body, { isUpdate: true });
+      const { value: changes, errors: typeErrors } = pickProductFields(req.body);
+      const errors = { ...validateProduct(changes, { isUpdate: true }), ...typeErrors };
       if (Object.keys(errors).length) return res.status(400).json({ error: 'Validation failed', errors });
 
-      const product = await repository.update(req.params.slug, req.body);
+      const product = await repository.update(req.params.slug, changes);
       if (!product) return res.status(404).json({ error: `Product "${req.params.slug}" not found.` });
       res.json(product);
     } catch (err) {
