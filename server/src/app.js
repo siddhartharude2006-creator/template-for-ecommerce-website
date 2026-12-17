@@ -12,6 +12,25 @@ import { createSettingsRouter } from './routes/settings.js';
 import { createUploadsRouter } from './routes/uploads.js';
 import { createOrdersRouter } from './routes/orders.js';
 
+const UNSAFE_KEY = /^\$|^(__proto__|constructor|prototype)$/;
+
+/** True when any key at any depth is a Mongo operator ($...) or a prototype key. */
+export function hasUnsafeKeys(value, depth = 0) {
+  if (depth > 20) return true;
+  if (Array.isArray(value)) return value.some((v) => hasUnsafeKeys(v, depth + 1));
+  if (value && typeof value === 'object') {
+    return Object.keys(value).some((k) => UNSAFE_KEY.test(k) || hasUnsafeKeys(value[k], depth + 1));
+  }
+  return false;
+}
+
+// JSON bodies go to MongoDB (products, settings, orders); keys like "$set" or
+// "__proto__" are never legitimate there, so refuse them up front.
+function rejectUnsafeKeys(req, res, next) {
+  if (hasUnsafeKeys(req.body)) return res.status(400).json({ error: 'Request contains field names that are not allowed.' });
+  next();
+}
+
 /**
  * @param repository          product repository (see repositories/productRepository.js)
  * @param options.auth        required — from createAuth(); there is no way to
@@ -36,6 +55,7 @@ export function createApp(
   app.use('/api/uploads', createUploadsRouter(uploadRepository, auth));
 
   app.use(express.json());
+  app.use(rejectUnsafeKeys);
 
   app.get('/health', (_req, res) => res.json({ ok: true }));
   app.use('/api/auth', auth.createAuthRouter());

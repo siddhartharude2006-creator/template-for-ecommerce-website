@@ -38,3 +38,21 @@ test('buildQuery never passes an operator object through to MongoDB', () => {
   const q = buildQuery({ category: { $ne: 'x' } });
   assert.equal(typeof q.category, 'string');
 });
+
+test('JSON bodies with $-operator or prototype keys are rejected on every route', async () => {
+  await t.login();
+  const cases = [
+    ['PUT', '/api/products/a-laptop', { name: 'X', $set: { price: 0 } }],
+    ['POST', '/api/products', { name: 'X', category: 'laptop', price: 1, stock: 1, specifications: { $where: '1' } }],
+    ['PUT', '/api/settings', JSON.parse('{"shop":{"name":"S","phone":"9876543210","__proto__":{"x":1}}}')],
+    ['POST', '/api/orders', { items: [{ slug: { $gt: '' }, qty: 1 }] }],
+    ['PATCH', '/api/orders/x/fulfilment', { fulfilment: 'done', constructor: { prototype: {} } }],
+  ];
+  for (const [method, path, body] of cases) {
+    const res = await t.api(method, path, body);
+    assert.equal(res.status, 400, `${method} ${path}`);
+    assert.match(res.body.error, /not allowed/);
+  }
+  const product = await t.api('GET', '/api/products/a-laptop');
+  assert.equal(product.body.price, 20000);
+});
