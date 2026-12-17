@@ -155,3 +155,14 @@ test('if a later line of a multi-item order is sold out meanwhile, stock taken f
   const orders = await t.login().then(() => t.api('GET', '/api/orders'));
   assert.deepEqual(orders.body, []);
 });
+
+test('API responses carry baseline security headers; login responses are never cached', async () => {
+  const list = await t.api('GET', '/api/products');
+  assert.equal(list.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(list.headers.get('x-frame-options'), 'DENY');
+  assert.equal(list.headers.get('referrer-policy'), 'no-referrer');
+  assert.equal(list.headers.get('x-powered-by'), null);
+  const login = await t.login();
+  assert.equal(login.status, 200);
+  assert.equal(login.headers.get('cache-control'), 'no-store');
+});

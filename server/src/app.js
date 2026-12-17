@@ -49,6 +49,17 @@ export function createApp(
   if (trustProxy) app.set('trust proxy', 1); // so login rate-limiting sees the real client IP
   app.disable('x-powered-by');
 
+  // netlify.toml's [[headers]] rules don't apply to Function responses, so
+  // the API sets its own baseline security headers.
+  app.use((_req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+    });
+    next();
+  });
+
   app.use(cors({ origin: corsOrigins.length ? corsOrigins : true }));
 
   // Uploads parse their own (larger) JSON body, so mount before the global 100 KB parser.
@@ -58,6 +69,10 @@ export function createApp(
   app.use(rejectUnsafeKeys);
 
   app.get('/health', (_req, res) => res.json({ ok: true }));
+  app.use('/api/auth', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store'); // login responses carry a token
+    next();
+  });
   app.use('/api/auth', auth.createAuthRouter());
   app.use('/api/products', createProductsRouter(repository, auth));
   app.use('/api/settings', createSettingsRouter(settingsRepository, auth));
