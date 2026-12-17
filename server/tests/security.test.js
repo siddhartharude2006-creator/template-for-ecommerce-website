@@ -108,3 +108,50 @@ test('order fields sent as objects or arrays are treated as missing, not stored 
   assert.equal(items.status, 400);
   assert.match(items.body.errors.items, /quantity from 1 to/);
 });
+
+test('two simultaneous orders for the last unit: exactly one succeeds and stock never goes negative', async () => {
+  await t.close();
+  // Hold every product read until both requests have read the product, so
+  // both see "1 in stock" before either takes it out (the real race).
+  let release;
+  const bothRead = new Promise((r) => (release = r));
+  let reads = 0;
+  t = await startTestServer({
+    products: PRODUCTS(),
+    wrapProductRepository: (repo) => ({
+      ...repo,
+      getBySlug: async (slug) => {
+        const product = await repo.getBySlug(slug);
+        if (++reads === 2) release();
+        await Promise.race([bothRead, new Promise((r) => setTimeout(r, 1000))]);
+        return product;
+      },
+    }),
+  });
+  const [a, b] = await Promise.all([
+    t.api('POST', '/api/orders', ORDER({ items: [{ slug: 'a-laptop', qty: 1 }], idempotencyKey: 'race-a' })),
+    t.api('POST', '/api/orders', ORDER({ items: [{ slug: 'a-laptop', qty: 1 }], idempotencyKey: 'race-b' })),
+  ]);
+  assert.deepEqual([a.status, b.status].sort(), [201, 409]);
+  const product = await t.api('GET', '/api/products/a-laptop');
+  assert.equal(product.body.stock, 0);
+});
+
+test('if a later line of a multi-item order is sold out meanwhile, stock taken for earlier lines is put back', async () => {
+  await t.close();
+  // Simulate another customer buying the laptop between the check and the take-out.
+  t = await startTestServer({
+    products: PRODUCTS(),
+    wrapProductRepository: (repo) => ({
+      ...repo,
+      decrementStock: async (slug, qty) => (slug === 'a-laptop' ? null : repo.decrementStock(slug, qty)),
+    }),
+  });
+  const res = await t.api('POST', '/api/orders', ORDER({ items: [{ slug: 'a-mouse', qty: 2 }, { slug: 'a-laptop', qty: 1 }] }));
+  assert.equal(res.status, 409);
+  assert.match(res.body.error, /A Laptop" just went out of stock/);
+  const mouse = await t.api('GET', '/api/products/a-mouse');
+  assert.equal(mouse.body.stock, 5);
+  const orders = await t.login().then(() => t.api('GET', '/api/orders'));
+  assert.deepEqual(orders.body, []);
+});

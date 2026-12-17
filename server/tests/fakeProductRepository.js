@@ -3,7 +3,7 @@
  * src/repositories/productRepository.js, so the HTTP routes (app.js/routes/
  * products.js) can be exercised end-to-end without a running MongoDB.
  * It implements the exact same function shape (list/getBySlug/create/
- * update/remove/updateStock/slugExists) as the real Mongoose repository,
+ * update/remove/updateStock/decrementStock/restoreStock/slugExists) as the real Mongoose repository,
  * backed by a plain in-memory array instead of a database.
  * Holds only the synthetic fixture data passed in by the test file — no
  * real product or customer data, no secrets.
@@ -67,6 +67,18 @@ export function createFakeProductRepository(seed = []) {
       const idx = products.findIndex((p) => p.slug === slug);
       if (idx === -1) return null;
       products[idx] = { ...products[idx], stock: Math.max(0, Math.floor(Number(quantity) || 0)) };
+      return { ...products[idx] };
+    },
+    async decrementStock(slug, qty) {
+      const idx = products.findIndex((p) => p.slug === slug);
+      if (idx === -1 || Number(products[idx].stock ?? 0) < qty) return null;
+      products[idx] = { ...products[idx], stock: Number(products[idx].stock ?? 0) - qty };
+      return { ...products[idx] };
+    },
+    async restoreStock(slug, qty) {
+      const idx = products.findIndex((p) => p.slug === slug);
+      if (idx === -1) return null;
+      products[idx] = { ...products[idx], stock: Number(products[idx].stock ?? 0) + qty };
       return { ...products[idx] };
     },
     async slugExists(slug) {
