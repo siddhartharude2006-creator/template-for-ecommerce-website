@@ -19,6 +19,7 @@ import { createAuth } from '../../server/src/auth.js';
 import { mongoProductRepository } from '../../server/src/repositories/productRepository.js';
 import { mongoSettingsRepository } from '../../server/src/repositories/settingsRepository.js';
 import { mongoUploadRepository } from '../../server/src/repositories/uploadRepository.js';
+import { mongoOrderRepository } from '../../server/src/repositories/orderRepository.js';
 import { mongoLoginAttemptStore } from '../../server/src/repositories/loginAttemptRepository.js';
 
 const BASE_PATH = '/.netlify/functions/api';
@@ -48,6 +49,7 @@ function buildHandler() {
     auth,
     settingsRepository: mongoSettingsRepository,
     uploadRepository: mongoUploadRepository,
+    orderRepository: mongoOrderRepository,
     trustProxy: true, // Netlify's edge sets X-Forwarded-For
   });
   return serverless(app, { basePath: BASE_PATH });

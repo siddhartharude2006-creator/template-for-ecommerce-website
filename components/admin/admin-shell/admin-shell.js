@@ -9,6 +9,7 @@ import { showToast } from '../toast/toast.js';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', href: '/admin/dashboard.html' },
+  { id: 'orders', label: 'Orders', href: '/admin/orders.html' },
   { id: 'products', label: 'Products', href: '/admin/products.html' },
   { id: 'quick-stock', label: 'Quick Stock', href: '/admin/quick-stock.html' },
   { id: 'pin-codes', label: 'Delivery PIN Codes', href: '/admin/pin-codes.html' },

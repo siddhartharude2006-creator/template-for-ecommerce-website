@@ -33,3 +33,35 @@ export function createFakeUploadRepository() {
     },
   };
 }
+
+export function createFakeOrderRepository() {
+  const orders = [];
+  return {
+    async create(order) {
+      const saved = { createdAt: new Date().toISOString(), completedAt: null, ...structuredClone(order) };
+      orders.push(saved);
+      return structuredClone(saved);
+    },
+    async findByIdempotencyKey(key) {
+      const found = key && orders.find((o) => o.idempotencyKey === key);
+      return found ? structuredClone(found) : null;
+    },
+    async get(id) {
+      const found = orders.find((o) => o.id === id);
+      return found ? structuredClone(found) : null;
+    },
+    async list({ fulfilment } = {}) {
+      return orders
+        .filter((o) => !fulfilment || o.fulfilment === fulfilment)
+        .map((o) => structuredClone(o))
+        .reverse();
+    },
+    async setFulfilment(id, fulfilment) {
+      const found = orders.find((o) => o.id === id);
+      if (!found) return null;
+      found.fulfilment = fulfilment;
+      found.completedAt = fulfilment === 'done' ? new Date().toISOString() : null;
+      return structuredClone(found);
+    },
+  };
+}

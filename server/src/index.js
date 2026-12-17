@@ -9,6 +9,7 @@ import { connectDb } from './db.js';
 import { mongoProductRepository } from './repositories/productRepository.js';
 import { mongoSettingsRepository } from './repositories/settingsRepository.js';
 import { mongoUploadRepository } from './repositories/uploadRepository.js';
+import { mongoOrderRepository } from './repositories/orderRepository.js';
 import { createAuth } from './auth.js';
 
 const PORT = Number(process.env.PORT) || 4000;
@@ -33,6 +34,7 @@ async function main() {
     auth,
     settingsRepository: mongoSettingsRepository,
     uploadRepository: mongoUploadRepository,
+    orderRepository: mongoOrderRepository,
     trustProxy: process.env.TRUST_PROXY === 'true',
   });
   app.listen(PORT, () => {

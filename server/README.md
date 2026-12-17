@@ -162,3 +162,7 @@ Set these in Netlify (Site configuration → Environment variables), never in th
 | `SESSION_SECRET` | 16+ random characters |
 
 Then set `VITE_API_BASE_URL` to the site's own address (for example `https://your-site.netlify.app`) and redeploy. Login lockout is stored in MongoDB (`loginattempts`, auto-expiring) because serverless instances don't share memory. `npm start` here still works for running the API on any normal Node host.
+
+## Orders
+
+Checkout sends the cart to `POST /api/orders` (public). The server re-prices every line from the product database, checks stock and the delivery PIN, takes the sold units out of stock, and saves the order. `GET /api/orders` (admin) lists them newest first and `PATCH /api/orders/:id/fulfilment` marks one `done` or back to `open`. Admin → Orders is the screen for this. Without `VITE_API_BASE_URL` orders stay only in the customer's browser, so that screen has nothing to show.
