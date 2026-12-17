@@ -31,8 +31,18 @@ function validateProduct(product, { isUpdate = false } = {}) {
   return errors;
 }
 
+// Express parses ?category[$ne]=x into an object and ?a=1&a=2 into an array;
+// either could reach MongoDB as a query operator, so only plain strings pass.
 function parseListFilters(query) {
-  const filters = { ...query };
+  const filters = {};
+  for (const [key, value] of Object.entries(query)) {
+    if (typeof value !== 'string') {
+      const err = new Error(`Invalid value for filter "${key}".`);
+      err.status = 400;
+      throw err;
+    }
+    filters[key] = value;
+  }
   if (typeof query.useCases === 'string') {
     filters.useCases = query.useCases.split(',').map((s) => s.trim()).filter(Boolean);
   }
@@ -49,6 +59,7 @@ export function createProductsRouter(repository, { requireAdmin }) {
       const products = await repository.list(parseListFilters(req.query));
       res.json(products);
     } catch (err) {
+      if (err.status === 400) return res.status(400).json({ error: err.message });
       next(err);
     }
   });

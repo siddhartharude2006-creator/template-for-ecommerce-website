@@ -32,10 +32,11 @@ function escapeRegExp(value) {
   return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function buildQuery(filters = {}) {
+export function buildQuery(filters = {}) {
   const query = {};
 
-  if (filters.category) query.category = filters.category;
+  // String() so an object such as { $ne: 'x' } can never become a query operator.
+  if (filters.category) query.category = String(filters.category);
   if (filters.featured !== undefined) query.featured = filters.featured === true || filters.featured === 'true';
   if (filters.brand) query.brand = new RegExp(`^${escapeRegExp(filters.brand)}$`, 'i');
   if (filters.condition) {
