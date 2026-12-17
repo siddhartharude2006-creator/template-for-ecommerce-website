@@ -150,7 +150,7 @@ export function renderProductCard(product) {
       <div class="c-product-card__image-wrapper">
         <a href="${detailUrl}" class="c-product-card__image-link" aria-label="View ${escapeHtml(product.name)} details">
           <img
-            src="${imgSrc}"
+            src="${escapeHtml(imgSrc)}"
             alt="${escapeHtml(product.name)}"
             class="c-product-card__image"
             loading="lazy"
