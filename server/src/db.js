@@ -7,12 +7,12 @@
  */
 import mongoose from 'mongoose';
 
-export async function connectDb(uri) {
+export async function connectDb(uri, options = {}) {
   if (!uri) {
     throw new Error('MONGODB_URI is not set. Copy server/.env.example to server/.env and fill it in.');
   }
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, options);
   return mongoose.connection;
 }
 

@@ -60,7 +60,7 @@ test('createAuth refuses a missing/short password or secret', () => {
 test('tokens expire, and tampered or garbage tokens are rejected', async () => {
   let clock = 1_000_000;
   const auth = createAuth({ password: 'long-enough-password', secret: 'x'.repeat(20), ttlMs: 1000, now: () => clock });
-  const { token } = auth.login('long-enough-password');
+  const { token } = await auth.login('long-enough-password');
   assert.equal(auth.verifyToken(token), true);
   assert.equal(auth.verifyToken(`${token}x`), false, 'tampered signature');
   assert.equal(auth.verifyToken('not.a.token.at.all'), false);
@@ -187,4 +187,21 @@ test('malformed JSON is a 400, not a 500', async () => {
     body: '{not json',
   });
   assert.equal(res.status, 400);
+});
+
+test('lockout state lives in an injected store, so it survives across serverless instances', async () => {
+  const rows = new Map();
+  const attemptStore = {
+    get: async (ip) => rows.get(ip) || null,
+    set: async (ip, entry) => void rows.set(ip, { ...entry }),
+    delete: async (ip) => void rows.delete(ip),
+  };
+  const opts = { password: 'long-enough-password', secret: 'x'.repeat(20), attemptStore };
+  const first = createAuth(opts);
+  for (let i = 0; i < 5; i += 1) await first.login('wrong-wrong', '9.9.9.9');
+  const second = createAuth(opts); // a "cold start" instance sharing only the store
+  const res = await second.login('long-enough-password', '9.9.9.9');
+  assert.equal(res.ok, false);
+  assert.equal(res.status, 429);
+  assert.equal((await second.login('long-enough-password', '1.1.1.1')).ok, true, 'other IPs unaffected');
 });

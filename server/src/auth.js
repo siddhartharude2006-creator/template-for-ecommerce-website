@@ -23,6 +23,22 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
+/** Default lockout store: process memory (fine for one long-running server). */
+export function createMemoryAttemptStore() {
+  const map = new Map();
+  return {
+    async get(ip) {
+      return map.get(ip) || null;
+    },
+    async set(ip, entry) {
+      map.set(ip, entry);
+    },
+    async delete(ip) {
+      map.delete(ip);
+    },
+  };
+}
+
 export function createAuth({
   password,
   secret,
@@ -30,6 +46,9 @@ export function createAuth({
   maxAttempts = 5,
   lockoutMs = 15 * 60 * 1000,
   now = () => Date.now(),
+  // Serverless hosts (Netlify Functions) don't share memory between requests,
+  // so they pass a database-backed store with the same get/set/delete shape.
+  attemptStore = createMemoryAttemptStore(),
 } = {}) {
   if (!password || String(password).length < 8) {
     throw new Error('ADMIN_PASSWORD must be set to at least 8 characters.');
@@ -37,8 +56,6 @@ export function createAuth({
   if (!secret || String(secret).length < 16) {
     throw new Error('SESSION_SECRET must be set to at least 16 characters.');
   }
-
-  const attempts = new Map(); // ip -> { count, lockedUntil }
 
   const sign = (payload) => crypto.createHmac('sha256', secret).update(payload).digest('base64url');
 
@@ -64,29 +81,29 @@ export function createAuth({
     }
   }
 
-  function lockRemainingMs(ip) {
-    const entry = attempts.get(ip);
+  async function lockRemainingMs(ip) {
+    const entry = await attemptStore.get(ip);
     return entry?.lockedUntil && entry.lockedUntil > now() ? entry.lockedUntil - now() : 0;
   }
 
-  function login(candidate, ip = 'unknown') {
-    const remaining = lockRemainingMs(ip);
+  async function login(candidate, ip = 'unknown') {
+    const remaining = await lockRemainingMs(ip);
     if (remaining) {
       return { ok: false, status: 429, error: `Too many attempts. Try again in ${Math.ceil(remaining / 60000)} minute(s).` };
     }
     if (!safeEqual(candidate ?? '', password)) {
-      const entry = attempts.get(ip) || { count: 0, lockedUntil: 0 };
+      const entry = (await attemptStore.get(ip)) || { count: 0, lockedUntil: 0 };
       entry.count += 1;
       if (entry.count >= maxAttempts) {
         entry.lockedUntil = now() + lockoutMs;
         entry.count = 0;
-        attempts.set(ip, entry);
+        await attemptStore.set(ip, entry);
         return { ok: false, status: 429, error: `Too many attempts. Login locked for ${Math.round(lockoutMs / 60000)} minutes.` };
       }
-      attempts.set(ip, entry);
+      await attemptStore.set(ip, entry);
       return { ok: false, status: 401, error: `Invalid password. ${maxAttempts - entry.count} attempt(s) left.` };
     }
-    attempts.delete(ip);
+    await attemptStore.delete(ip);
     return { ok: true, ...issueToken() };
   }
 
@@ -101,10 +118,14 @@ export function createAuth({
 
   function createAuthRouter() {
     const router = Router();
-    router.post('/login', (req, res) => {
-      const result = login(req.body?.password, req.ip);
-      if (!result.ok) return res.status(result.status).json({ error: result.error });
-      res.json({ token: result.token, expiresAt: result.expiresAt });
+    router.post('/login', async (req, res, next) => {
+      try {
+        const result = await login(req.body?.password, req.ip);
+        if (!result.ok) return res.status(result.status).json({ error: result.error });
+        res.json({ token: result.token, expiresAt: result.expiresAt });
+      } catch (err) {
+        next(err);
+      }
     });
     router.get('/me', requireAdmin, (_req, res) => res.json({ ok: true }));
     return router;
