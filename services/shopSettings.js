@@ -41,6 +41,8 @@ const num = (v, fallback) => {
   return v !== '' && v !== null && v !== undefined && Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 const digits = (v) => str(v).replace(/\D/g, '');
+// Links end up in href attributes; anything but http(s) (e.g. javascript:) is dropped.
+const link = (v) => (/^https?:\/\/\S+$/i.test(str(v)) ? str(v) : '');
 
 /** Parse PIN codes from an array or free text ("411001, 411002 411003"). */
 export function parsePinCodes(input) {
@@ -78,8 +80,8 @@ export function normalizeSettings(raw = {}) {
       phone: str(shop.phone),
       whatsapp: digits(shop.whatsapp),
       email: str(shop.email),
-      mapsLink: str(shop.mapsLink),
-      siteUrl: str(shop.siteUrl).replace(/\/+$/, ''),
+      mapsLink: link(shop.mapsLink),
+      siteUrl: link(shop.siteUrl).replace(/\/+$/, ''),
       hours: {
         weekdays: str(hours.weekdays),
         saturday: str(hours.saturday),
@@ -95,10 +97,10 @@ export function normalizeSettings(raw = {}) {
       highValueThreshold: num(delivery.highValueThreshold, d.delivery.highValueThreshold),
     },
     social: {
-      instagram: str(social.instagram),
-      facebook: str(social.facebook),
-      twitter: str(social.twitter),
-      youtube: str(social.youtube),
+      instagram: link(social.instagram),
+      facebook: link(social.facebook),
+      twitter: link(social.twitter),
+      youtube: link(social.youtube),
     },
   };
 }
