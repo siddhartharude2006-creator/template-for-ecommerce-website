@@ -41,6 +41,25 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# The API runs as one Netlify Function (netlify/functions/api.mjs) on the same
+# origin as the site. Needs MONGODB_URI, ADMIN_PASSWORD and SESSION_SECRET in
+# the Netlify environment variables.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "/.netlify/functions/api/health"
+  status = 200
+  force = true
+
 # Unknown URLs → the site's own 404 page.
 [[redirects]]
   from = "/*"

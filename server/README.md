@@ -148,3 +148,17 @@ Runs the API test suite (products, login and lockout, token tampering/expiry,
 401 on every write route, settings, uploads — 29 tests)
 against the real Express app, with `tests/fakeProductRepository.js`
 standing in for MongoDB. No database or network access required.
+
+## Hosting on Netlify Functions (no separate server)
+
+`netlify/functions/api.mjs` wraps this same Express app as one Netlify Function, and `netlify.toml` rewrites `/api/*` and `/health` to it. The shop and the API then share one address: no sleeping free-tier server and no CORS.
+
+Set these in Netlify (Site configuration → Environment variables), never in the repo:
+
+| Variable | Notes |
+|---|---|
+| `MONGODB_URI` | Atlas connection string including the `/laptop-shop` database name |
+| `ADMIN_PASSWORD` | 8+ characters |
+| `SESSION_SECRET` | 16+ random characters |
+
+Then set `VITE_API_BASE_URL` to the site's own address (for example `https://your-site.netlify.app`) and redeploy. Login lockout is stored in MongoDB (`loginattempts`, auto-expiring) because serverless instances don't share memory. `npm start` here still works for running the API on any normal Node host.
