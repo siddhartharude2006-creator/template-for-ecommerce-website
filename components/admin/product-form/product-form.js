@@ -323,9 +323,11 @@ export function openProductFormModal(existingProduct = null, onSaved) {
         try {
           const { product, saveResult } = await save(payload, { exportFile: true });
           const where =
-            saveResult.method === 'folder'
-              ? 'Saved directly to your shop folder!'
-              : 'Saved! Product file downloaded to your Downloads folder.';
+            saveResult.method === 'live'
+              ? 'Saved — live on your website now!'
+              : saveResult.method === 'folder'
+                ? 'Saved directly to your shop folder!'
+                : 'Saved! Product file downloaded to your Downloads folder.';
           showToast(`${product.name}: ${where}`, 'success');
           close();
           onSaved?.(product);

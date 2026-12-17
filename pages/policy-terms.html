@@ -6,9 +6,9 @@
   <title>Terms & Conditions</title>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Laptop Shop terms and conditions. Sale terms, liability, and dispute resolution.">
+  <meta name="description" content="{{shop.name}} terms and conditions. Sale terms, liability, and dispute resolution.">
   <meta name="keywords" content="terms and conditions, sale terms, legal terms">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
@@ -16,7 +16,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Terms & Conditions",
-    "description": "Laptop Shop terms and conditions",
+    "description": "{{shop.name}} terms and conditions",
     "url": "/policy-terms.html"
   }
   </script>
@@ -44,7 +44,7 @@
     <!-- Policy Section -->
     <section class="py-12" id="policy">
       <div class="container">
-        <h2 class="heading-2 text-center mb-8">Terms & Conditions</h2>
+        <h1 class="heading-2 text-center mb-8">Terms & Conditions</h1>
 
         <div class="mb-6">
           <h3 class="font-medium text-primary mb-4">Order Placement</h3>
@@ -92,7 +92,7 @@
             <li>All disputes are first addressed via WhatsApp or email</li>
             <li>If unresolved, parties may seek mediation</li>
             <li>Governing law: applicable Indian laws</li>
-            <li>Jurisdiction: Courts in Pune, India</li>
+            <li>Jurisdiction: Courts in <span data-shop="city">{{shop.city}}</span>, India</li>
           </ul>
         </div>
 

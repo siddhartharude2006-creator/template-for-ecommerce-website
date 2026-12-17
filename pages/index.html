@@ -8,35 +8,29 @@
   <!-- SEO Meta Tags -->
   <meta name="description" content="Buy tested refurbished laptops, accessories, and book repair services. Store pickup & local delivery available.">
   <meta name="keywords" content="refurbished laptops, used laptops, laptop repair, laptop accessories">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "Computer Town",
+    "@type": "ComputerStore",
+    "name": "{{shop.name}}",
     "description": "Refurbished laptops, accessories, and repair services",
+    "url": "{{shop.siteUrl}}",
     "image": "/assets/images/placeholder-laptop.svg",
-    "telephone": "+91 98765 43210",
+    "telephone": "{{shop.phoneTel}}",
+    "email": "{{shop.email}}",
+    "hasMap": "{{shop.mapsLink}}",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Shop 12, ABC Complex, JM Road, Shivajinagar",
-      "addressLocality": "Pune",
-      "addressCountry": "India"
+      "streetAddress": "{{shop.address}}",
+      "addressLocality": "{{shop.city}}",
+      "addressRegion": "{{shop.state}}",
+      "postalCode": "{{shop.pincode}}",
+      "addressCountry": "IN"
     },
-    "openingHours": "Mo-Fr 10:00-20:00, Sa 10:00-19:00, Su closed",
-    "priceRange": "₹10,000 - ₹90,000",
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": "18.5204",
-      "longitude": "73.8567"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.5",
-      "reviewCount": "120"
-    }
+    "priceRange": "₹₹"
   }
   </script>
 
@@ -45,6 +39,7 @@
 
   <!-- Global CSS -->
   <link rel="stylesheet" href="../assets/css/global.css">
+  <link rel="preload" href="../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/montserrat-latin-800.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../components/iso-hero/iso-hero.css">
   <link rel="stylesheet" href="../components/stats-strip/stats-strip.css">

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FAQ — Laptop Shop</title>
+  <title>FAQ — {{shop.name}}</title>
 
   <!-- SEO Meta Tags -->
   <meta name="description" content="Frequently asked questions about refurbished laptops, delivery, warranty, payments, and services.">
   <meta name="keywords" content="FAQ, frequently asked questions, laptop shop">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
@@ -46,7 +46,7 @@
     <!-- FAQ Section -->
     <section class="py-12" id="faq">
       <div class="container">
-        <h2 class="heading-2 text-center mb-8">Frequently Asked Questions</h2>
+        <h1 class="heading-2 text-center mb-8">Frequently Asked Questions</h1>
         <div class="accordion faq-accordion" id="faq-accordion">
 
           <!-- Laptop Questions -->
@@ -88,7 +88,7 @@
           <div class="faq-item">
             <button type="button" class="faq-question" aria-expanded="false">How can I contact customer support?</button>
             <div class="faq-answer">
-              <p>You can reach us via WhatsApp at +91 98765 43210, email at support@computertown.in, or visit our shop during operating hours: Weekdays 10AM–8PM, Saturdays 10AM–7PM.</p>
+              <p>You can reach us via WhatsApp at <a href="{{shop.whatsappHref}}" data-shop-href="whatsappHref" data-shop="whatsappDisplay">{{shop.whatsappDisplay}}</a>, email at <a href="{{shop.emailHref}}" data-shop-href="emailHref" data-shop="email">{{shop.email}}</a>, or visit our shop during opening hours: <span data-shop="hoursSummary">{{shop.hoursSummary}}</span>.</p>
             </div>
           </div>
 

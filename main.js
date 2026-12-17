@@ -25,6 +25,9 @@ import { filters } from './services/filters.js';
 import { delivery } from './services/delivery.js';
 import { showToast } from './services/forms.js';
 import { initMotion } from './services/motion.js';
+import { applySettings } from './services/config.js';
+import { applyShopBindings } from './services/shopBinding.js';
+import { apiClient, isBackendConfigured } from './services/apiClient.js';
 
 // Make utilities globally available
 window.formatCurrency = formatCurrency;
@@ -35,10 +38,28 @@ window.filters = filters;
 window.delivery = delivery;
 
 /**
+ * Backend mode only: pull the latest shop settings (name, address, PIN
+ * codes, ...) the admin saved, so every visitor sees them without a
+ * rebuild. Falls back silently to the settings baked into this build.
+ */
+async function loadLiveSettings() {
+  if (!isBackendConfigured()) return;
+  try {
+    const live = await apiClient.getSettings();
+    if (live) applySettings(live);
+  } catch (err) {
+    console.warn('Using built-in shop settings; could not load live settings:', err.message);
+  }
+}
+
+/**
  * Initialize the application
  */
 async function initApp() {
   try {
+    await loadLiveSettings();
+    applyShopBindings();
+
     // Visual effects (tilt, reveal, ripple) — presentation only
     initMotion();
 

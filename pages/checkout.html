@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout — Computer Town</title>
+  <title>Checkout — {{shop.name}}</title>
   <meta name="description" content="Complete your laptop or accessory order with Store Pickup or Local Delivery.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="../assets/css/global.css">
@@ -58,7 +58,7 @@
                 <input type="radio" name="deliveryMethod" value="delivery">
                 <div>
                   <strong class="block text-primary">Local Delivery</strong>
-                  <span class="text-xs text-gray-500">₹99 (Free above ₹20,000) · Pune PIN codes (411001–411057)</span>
+                  <span class="text-xs text-gray-500"><span data-shop="deliveryCharge">{{shop.deliveryCharge}}</span> (Free above <span data-shop="freeDeliveryThreshold">{{shop.freeDeliveryThreshold}}</span>) · selected <span data-shop="city">{{shop.city}}</span> PIN codes</span>
                 </div>
               </label>
             </div>
@@ -75,7 +75,7 @@
                 </div>
                 <div>
                   <label for="co-city" class="form-label">City / Area <span class="text-error">*</span></label>
-                  <input id="co-city" name="city" type="text" class="form-input" autocomplete="address-level2" placeholder="Pune">
+                  <input id="co-city" name="city" type="text" class="form-input" autocomplete="address-level2" placeholder="{{shop.city}}">
                 </div>
               </div>
               <div>

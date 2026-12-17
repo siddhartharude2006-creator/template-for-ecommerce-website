@@ -6,6 +6,23 @@
 /* ========================================
    CSS Custom Properties (Design Tokens)
    ======================================== */
+/* Self-hosted variable fonts (SIL OFL) — masters + licences in brand-kit/fonts/.
+   One file per family covers every weight; swap keeps text visible while loading. */
+@font-face {
+  font-family: 'Inter';
+  src: url('../fonts/inter-latin-var.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../fonts/space-grotesk-latin-var.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Colors - Dark Blue Palette with Green Accent */
   --color-primary: #0B1D3A;

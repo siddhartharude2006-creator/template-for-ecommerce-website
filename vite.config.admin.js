@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import { globSync } from 'glob';
+import { shopSettingsPlugin } from './vite-plugins/shop-settings.js';
 
 const adminPageFiles = globSync('pages/admin/*.html');
 const input = {};
@@ -11,6 +12,7 @@ for (const file of adminPageFiles) {
 }
 
 export default defineConfig({
+  plugins: [shopSettingsPlugin(__dirname)],
   root: resolve(__dirname, 'pages/admin'),
   // Same reasoning as vite.config.js: keep reading .env/.env.local from
   // the project root, not from pages/admin/.

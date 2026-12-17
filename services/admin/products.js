@@ -23,6 +23,25 @@ function readDeleted() {
   }
 }
 
+/**
+ * Backend mode: make this browser's admin lists match the live database.
+ * The admin pages read products synchronously from a local copy, so on
+ * page load we replace that copy with what the API returns (and hide
+ * bundled products that are no longer in the database). No-op without a
+ * backend. Returns true if the local copy was refreshed.
+ */
+export async function syncFromBackend() {
+  if (!isBackendConfigured()) return false;
+  const live = await apiClient.listProducts();
+  const overrides = {};
+  for (const product of live) overrides[product.slug] = product;
+  const liveSlugs = new Set(live.map((p) => p.slug));
+  const deleted = BASE_PRODUCTS.map((p) => p.slug).filter((slug) => !liveSlugs.has(slug));
+  localStorage.setItem(STORAGE_MAP_KEY, JSON.stringify(overrides));
+  localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify(deleted));
+  return true;
+}
+
 export function slugify(text) {
   return String(text || '')
     .toLowerCase()
@@ -100,6 +119,26 @@ export function saveToLocalStore(product) {
   localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify([...deleted]));
 }
 
+/**
+ * Backend mode: photos picked in the admin arrive as compressed `data:` URLs.
+ * Upload each to the API and swap in its public URL, so products store a
+ * short link instead of ~200 KB of inline text.
+ */
+async function uploadInlinePhotos(images = {}) {
+  const cache = new Map();
+  const toUrl = async (value) => {
+    if (typeof value !== 'string' || !value.startsWith('data:')) return value;
+    if (!cache.has(value)) cache.set(value, apiClient.uploadPhoto(value));
+    return cache.get(value);
+  };
+  return {
+    ...images,
+    main: await toUrl(images.main),
+    thumbnail: await toUrl(images.thumbnail),
+    gallery: await Promise.all((images.gallery || []).map(toUrl)),
+  };
+}
+
 export async function save(product, { exportFile = true } = {}) {
   const errors = validateProduct(product);
   if (Object.keys(errors).length > 0) {
@@ -119,6 +158,7 @@ export async function save(product, { exportFile = true } = {}) {
   // so the owner knows the save didn't reach the database, rather than
   // silently only saving the local copy below.
   if (isBackendConfigured()) {
+    if (normalized.images) normalized.images = await uploadInlinePhotos(normalized.images);
     if (originalSlug && originalSlug === normalized.slug) {
       await apiClient.updateProduct(normalized.slug, normalized);
     } else if (originalSlug) {
@@ -134,7 +174,9 @@ export async function save(product, { exportFile = true } = {}) {
   saveToLocalStore(normalized);
 
   let saveResult = { method: 'local', path: `product-data/${normalized.slug}.json` };
-  if (exportFile) {
+  if (isBackendConfigured()) {
+    saveResult = { method: 'live' }; // already in the database — no file to download
+  } else if (exportFile) {
     saveResult = await saveJsonFile(`product-data/${normalized.slug}.json`, normalized);
   }
 

@@ -1,33 +1,20 @@
-import { adminConfig } from '../admin-config.js';
+/**
+ * Delivery PIN codes — part of the shop settings (content/shop-settings.json
+ * or the API in backend mode), shared with Admin → Settings through
+ * services/admin/settingsStore.js. No separate per-browser list any more.
+ */
 import { config } from '../config.js';
-import { saveFile } from './storage.js';
-
-const PIN_CODES_KEY = 'admin_pin_codes';
-const COD_PIN_CODES_KEY = 'admin_cod_pin_codes';
+import { getCachedSettings, saveSettings } from './settingsStore.js';
 
 export function validate(pinCode) {
   return /^\d{6}$/.test(String(pinCode || '').trim());
 }
 
 export function load() {
-  try {
-    const stored = localStorage.getItem(PIN_CODES_KEY);
-    if (stored) {
-      return JSON.parse(stored);
-    }
-  } catch {
-    // ignore corrupt JSON
-  }
-  return [...(adminConfig.deliveryPinCodes || config.delivery.pinCodes || [])];
+  return [...getCachedSettings().delivery.pinCodes];
 }
 
 export function loadCodPins() {
-  try {
-    const stored = localStorage.getItem(COD_PIN_CODES_KEY);
-    if (stored) return JSON.parse(stored);
-  } catch {
-    // ignore
-  }
   return [...(config.payments?.cod?.pinCodes || [])];
 }
 
@@ -67,15 +54,12 @@ export async function save(pinCodes, { exportFile = true } = {}) {
     }
   }
 
-  localStorage.setItem(PIN_CODES_KEY, JSON.stringify(clean));
-
-  let saveResult = { method: 'local' };
-  if (exportFile) {
-    const payload = JSON.stringify({ deliveryPinCodes: clean }, null, 2) + '\n';
-    saveResult = await saveFile('delivery-pin-codes.json', payload, 'application/json');
-  }
-
-  return { pinCodes: clean, saveResult };
+  const current = getCachedSettings();
+  const { mode, saveResult } = await saveSettings(
+    { ...current, delivery: { ...current.delivery, pinCodes: clean } },
+    { exportFile }
+  );
+  return { pinCodes: clean, mode, saveResult: saveResult || { method: mode } };
 }
 
 export async function addPin(pinCode, options) {

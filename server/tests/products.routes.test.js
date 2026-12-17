@@ -5,12 +5,12 @@
  * stock patch, and delete. Uses tests/fakeProductRepository.js instead of
  * a real MongoDB so this runs anywhere with `npm test`, no DB required.
  * No other test file exists for this backend yet — this is the first.
+ * Writes need an admin login (see tests/auth.test.js for the 401 cases).
  * Run with: cd server && npm test (or: node --test tests/*.test.js)
  */
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../src/app.js';
-import { createFakeProductRepository } from './fakeProductRepository.js';
+import { startTestServer } from './helpers.js';
 
 const SEED = [
   {
@@ -35,41 +35,20 @@ const SEED = [
   },
 ];
 
-let server;
-let baseUrl;
+let t;
+let api;
 
-// A fresh repository + app + listening server for every test, so no test
-// can leak state (a create/update/delete) into the next one.
+// A fresh app + server + logged-in admin for every test, so no test can
+// leak state (a create/update/delete) into the next one.
 beforeEach(async () => {
-  const repository = createFakeProductRepository(SEED);
-  const app = createApp(repository);
-  server = app.listen(0);
-  await new Promise((resolve) => server.once('listening', resolve));
-  const { port } = server.address();
-  baseUrl = `http://127.0.0.1:${port}`;
+  t = await startTestServer({ products: SEED });
+  api = t.api;
+  await t.login();
 });
 
 afterEach(async () => {
-  await new Promise((resolve) => server.close(resolve));
+  await t.close();
 });
-
-async function api(method, path, body) {
-  const res = await fetch(`${baseUrl}${path}`, {
-    method,
-    headers: body ? { 'Content-Type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  let json = null;
-  const text = await res.text();
-  if (text) {
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = text;
-    }
-  }
-  return { status: res.status, body: json };
-}
 
 test('GET /health responds ok', async () => {
   const res = await api('GET', '/health');

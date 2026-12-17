@@ -7,6 +7,7 @@ import { wishlist } from './wishlist.js';
 import { validators, showToast } from './forms.js';
 import { escapeHtml } from './utils.js';
 import { setCounter } from './motion.js';
+import { buildProductJsonLd, serializeJsonLd } from './productSchema.js';
 import placeholderLaptopUrl from '../assets/images/placeholder-laptop.svg';
 import placeholderAccessoryUrl from '../assets/images/placeholder-accessory.svg';
 
@@ -166,7 +167,7 @@ export function renderProductCard(product) {
 
       <div class="c-product-card__content">
         <div class="c-product-card__meta">
-          <span class="c-product-card__brand">${escapeHtml(product.brand || 'Laptop Shop')}</span>
+          <span class="c-product-card__brand">${escapeHtml(product.brand || config.shop.name)}</span>
           <span class="c-product-card__category">${escapeHtml(product.category)}</span>
         </div>
 
@@ -620,6 +621,25 @@ async function initSearchPage() {
   resultsGrid.innerHTML = results.map(renderProductCard).join('');
 }
 
+function renderProductStructuredData(product, imageSrc, isLaptopDetail) {
+  const baseUrl = config.shop.siteUrl || window.location.origin;
+  const page = isLaptopDetail ? 'laptop-detail.html' : 'accessory-detail.html';
+  const data = buildProductJsonLd(product, {
+    baseUrl,
+    imageUrl: imageSrc,
+    pageUrl: `/${page}?slug=${encodeURIComponent(product.slug)}`,
+  });
+  if (!data) return;
+  let script = document.getElementById('product-jsonld');
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = 'product-jsonld';
+    document.head.appendChild(script);
+  }
+  script.textContent = serializeJsonLd(data);
+}
+
 async function initDetailPage() {
   const isLaptopDetail = window.location.pathname.endsWith('laptop-detail.html');
   const isAccessoryDetail = window.location.pathname.endsWith('accessory-detail.html');
@@ -651,8 +671,15 @@ async function initDetailPage() {
 
   document.title = `${product.name} — ${config.shop.name}`;
 
-  const mainImg = document.querySelector('#product-gallery img');
+  const metaDescription = document.querySelector('meta[name="description"]');
+  if (metaDescription && product.description) {
+    metaDescription.setAttribute('content', String(product.description));
+  }
+
   const primarySrc = resolveProductImage(product, 'main');
+  renderProductStructuredData(product, primarySrc, isLaptopDetail);
+
+  const mainImg = document.querySelector('#product-gallery img');
   if (mainImg) {
     mainImg.src = primarySrc;
     mainImg.alt = product.name;
@@ -790,7 +817,7 @@ async function initDetailPage() {
           ${product.warrantyMonths ? `<span class="c-badge c-badge--warranty">${escapeHtml(product.warrantyMonths)} Mo Warranty</span>` : ''}
         </div>
         <h1 class="heading-3 mb-2">${escapeHtml(product.name)}</h1>
-        <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || 'Laptop Shop')}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
+        <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || config.shop.name)}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
         <div class="flex flex-wrap items-center gap-3 mt-2">
           <p class="text-xl font-bold text-primary m-0">${formatInr(product.price)}</p>
           ${hasDiscount ? `<span class="c-product-card__original-price">${formatInr(product.originalPrice)}</span>` : ''}

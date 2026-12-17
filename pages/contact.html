@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact Us — Laptop Shop</title>
+  <title>Contact Us — {{shop.name}}</title>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Contact Laptop Shop — get in touch via phone, WhatsApp, email or visit our store.">
+  <meta name="description" content="Contact {{shop.name}} — get in touch via phone, WhatsApp, email or visit our store.">
   <meta name="keywords" content="contact us, laptop shop, phone, WhatsApp, email">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "ContactPage",
-    "name": "Contact Us — Laptop Shop",
-    "description": "Contact Laptop Shop — get in touch via phone, WhatsApp, email or visit our store",
+    "name": "Contact Us — {{shop.name}}",
+    "description": "Contact {{shop.name}} — get in touch via phone, WhatsApp, email or visit our store",
     "url": "/contact.html",
     "contactPoint": {
       "@type": "ContactPoint",
@@ -49,6 +49,8 @@
 
   <!-- Main Content -->
   <main id="main-content">
+
+    <h1 class="visually-hidden">Contact {{shop.name}}</h1>
 
     <!-- Contact Section -->
     <section class="py-12" id="contact">
@@ -92,27 +94,27 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2">
                   <circle cx="12" cy="12" r="10"/><path d="M8 14s1.5-2 4-2 4 2 4 2"/>
                 </svg>
-                <span>Phone: <a href="tel:+919876543210" class="hover:text-primary transition-colors">+91 98765 43210</a></span>
+                <span>Phone: <a href="{{shop.phoneHref}}" data-shop-href="phoneHref" data-shop="phone" class="hover:text-primary transition-colors">{{shop.phone}}</a></span>
               </div>
               <div class="flex items-start gap-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2">
                   <polygon points="12 2 15 22 3 22 7 15 12 2 15 22 3 22 7 15"/>
                   <line x1="12" y1="22" x2="12" y2="2"/>
                 </svg>
-                <span>WhatsApp: <a href="https://wa.me/919876543210" class="hover:text-primary transition-colors">91 98765 43210</a></span>
+                <span>WhatsApp: <a href="{{shop.whatsappHref}}" data-shop-href="whatsappHref" data-shop="whatsappDisplay" class="hover:text-primary transition-colors">{{shop.whatsappDisplay}}</a></span>
               </div>
               <div class="flex items-start gap-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
                   <line x1="9" y1="21" x2="9.01" y2="21"/>
                 </svg>
-                <span>Email: <a href="mailto:support@computertown.in" class="hover:text-primary transition-colors">support@computertown.in</a></span>
+                <span>Email: <a href="{{shop.emailHref}}" data-shop-href="emailHref" data-shop="email" class="hover:text-primary transition-colors">{{shop.email}}</a></span>
               </div>
               <div class="flex items-start gap-3">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
                 </svg>
-                <span>Hours: Weekdays 10AM–8PM, Saturdays 10AM–7PM, Sundays Closed</span>
+                <span>Hours: <span data-shop="hoursSummary">{{shop.hoursSummary}}</span></span>
               </div>
             </div>
           </div>
@@ -121,14 +123,12 @@
           <div>
             <h3 class="font-medium text-primary mb-4">Store Location</h3>
             <div class="rounded-xl border border-gray-200 bg-gray-50 p-6 shadow-sm" id="map">
-              <p class="font-semibold text-primary mb-2" data-shop-name>Computer Town</p>
-              <p class="text-sm text-gray-600 mb-3" data-shop-address>Shop 12, ABC Complex, JM Road, Shivajinagar, Pune</p>
-              <p class="text-xs text-gray-500 mb-4">Mon–Fri: 10:00 AM – 8:00 PM · Sat: 10:00 AM – 7:00 PM</p>
-              <a href="https://maps.google.com/?q=JM+Road+Shivajinagar+Pune" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-shop-maps>Open in Google Maps</a>
+              <p class="font-semibold text-primary mb-2" data-shop-name data-shop="name">{{shop.name}}</p>
+              <p class="text-sm text-gray-600 mb-3" data-shop-address data-shop="addressCity">{{shop.addressCity}}</p>
+              <p class="text-xs text-gray-500 mb-4" data-shop="hoursSummary">{{shop.hoursSummary}}</p>
+              <a href="{{shop.mapsLink}}" data-shop-href="mapsLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" data-shop-maps>Open in Google Maps</a>
             </div>
-            <address class="mt-4 text-sm text-gray-500 not-italic" data-shop-address>
-              Shop 12, ABC Complex, JM Road, Shivajinagar, Pune
-            </address>
+            <address class="mt-4 text-sm text-gray-500 not-italic" data-shop-address data-shop="fullAddress">{{shop.fullAddress}}</address>
           </div>
 
         </div>

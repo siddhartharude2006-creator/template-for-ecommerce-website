@@ -2,7 +2,7 @@ import { initAdminShell } from '../../../components/admin/admin-shell/admin-shel
 import { openConfirmDialog } from '../../../components/admin/modal/modal.js';
 import { openProductFormModal } from '../../../components/admin/product-form/product-form.js';
 import { showToast } from '../../../components/admin/toast/toast.js';
-import { loadAll, getBySlug, deleteProduct } from '../products.js';
+import { loadAll, getBySlug, deleteProduct, syncFromBackend } from '../products.js';
 import { escapeHtml } from '../../utils.js';
 
 if (initAdminShell('products')) {
@@ -97,4 +97,9 @@ if (initAdminShell('products')) {
   typeSelect?.addEventListener('change', renderTable);
 
   renderTable();
+
+  // Backend mode: refresh from the live database, then redraw.
+  syncFromBackend()
+    .then((refreshed) => refreshed && renderTable())
+    .catch((err) => showToast(`Could not load live products: ${err.message}`, 'error'));
 }

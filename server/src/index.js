@@ -7,6 +7,9 @@ import 'dotenv/config';
 import { createApp } from './app.js';
 import { connectDb } from './db.js';
 import { mongoProductRepository } from './repositories/productRepository.js';
+import { mongoSettingsRepository } from './repositories/settingsRepository.js';
+import { mongoUploadRepository } from './repositories/uploadRepository.js';
+import { createAuth } from './auth.js';
 
 const PORT = Number(process.env.PORT) || 4000;
 const CORS_ORIGIN = (process.env.CORS_ORIGIN || '')
@@ -15,10 +18,23 @@ const CORS_ORIGIN = (process.env.CORS_ORIGIN || '')
   .filter(Boolean);
 
 async function main() {
+  // Throws (and the server refuses to start) if ADMIN_PASSWORD / SESSION_SECRET
+  // are missing or too short — write routes are never left unprotected.
+  const auth = createAuth({
+    password: process.env.ADMIN_PASSWORD,
+    secret: process.env.SESSION_SECRET,
+  });
+
   await connectDb(process.env.MONGODB_URI);
   console.log('Connected to MongoDB.');
 
-  const app = createApp(mongoProductRepository, { corsOrigins: CORS_ORIGIN });
+  const app = createApp(mongoProductRepository, {
+    corsOrigins: CORS_ORIGIN,
+    auth,
+    settingsRepository: mongoSettingsRepository,
+    uploadRepository: mongoUploadRepository,
+    trustProxy: process.env.TRUST_PROXY === 'true',
+  });
   app.listen(PORT, () => {
     console.log(`Laptop Shop API listening on http://localhost:${PORT}`);
   });

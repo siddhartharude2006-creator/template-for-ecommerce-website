@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>About Us — Laptop Shop</title>
+  <title>About Us — {{shop.name}}</title>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Learn about Laptop Shop — refurbished laptops, local support, warranty & community service.">
+  <meta name="description" content="Learn about {{shop.name}} — refurbished laptops, local support, warranty & community service.">
   <meta name="keywords" content="about us, laptop shop, refurbished laptops, local business">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "AboutPage",
-    "name": "About Us — Laptop Shop",
-    "description": "Learn about Laptop Shop — refurbished laptops, local support, warranty & community service",
+    "name": "About Us — {{shop.name}}",
+    "description": "Learn about {{shop.name}} — refurbished laptops, local support, warranty & community service",
     "url": "/about.html",
     "author": {
       "@type": "Organization",
-      "name": "Computer Town",
+      "name": "{{shop.name}}",
       "logo": "/favicon.svg"
     }
   }
@@ -50,7 +50,7 @@
     <section class="py-12" id="about">
       <div class="container">
         <div class="max-w-2xl mx-auto text-center mb-8">
-          <h2 class="heading-2 mb-4">About Laptop Shop</h2>
+          <h1 class="heading-2 mb-4">About <span data-shop="name">{{shop.name}}</span></h1>
           <p class="text-lg text-gray-600 mb-6">We're your trusted local source for refurbished laptops, accessories, and repair services.</p>
         </div>
 
@@ -92,14 +92,12 @@
               </svg>
             </div>
             <h3 class="font-medium text-primary mb-2">Visit Us</h3>
-            <p class="text-sm text-gray-500 mt-1" id="about-address">
-              Shop 12, ABC Complex, JM Road, Shivajinagar, Pune
-            </p>
+            <p class="text-sm text-gray-500 mt-1" id="about-address" data-shop="addressCity">{{shop.addressCity}}</p>
             <p class="text-xs text-gray-500 mt-2">
-              Open: Weekdays 10AM–8PM, Saturdays 10AM–7PM, Sundays Closed
+              Open: <span data-shop="hoursSummary">{{shop.hoursSummary}}</span>
             </p>
             <p class="text-xs text-gray-500 mt-1" id="about-contact">
-              Phone: +91 98765 43210 | WhatsApp: 919876543210
+              Phone: <span data-shop="phone">{{shop.phone}}</span> | WhatsApp: <span data-shop="whatsappDisplay">{{shop.whatsappDisplay}}</span>
             </p>
           </div>
         </div>

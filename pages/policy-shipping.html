@@ -6,9 +6,9 @@
   <title>Shipping & Local Delivery Policy</title>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Laptop Shop shipping and local delivery policy. Areas served, delivery charges, timelines, and store pickup information.">
+  <meta name="description" content="{{shop.name}} shipping and local delivery policy. Areas served, delivery charges, timelines, and store pickup information.">
   <meta name="keywords" content="shipping policy, local delivery, store pickup, delivery charges">
-  <meta name="author" content="Laptop Shop">
+  <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
   <script type="application/ld+json">
@@ -16,7 +16,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Shipping & Local Delivery Policy",
-    "description": "Laptop Shop shipping and local delivery policy",
+    "description": "{{shop.name}} shipping and local delivery policy",
     "url": "/policy-shipping.html"
   }
   </script>
@@ -44,13 +44,13 @@
     <!-- Policy Section -->
     <section class="py-12" id="policy">
       <div class="container">
-        <h2 class="heading-2 text-center mb-8">Shipping & Local Delivery Policy</h2>
+        <h1 class="heading-2 text-center mb-8">Shipping & Local Delivery Policy</h1>
 
         <div class="mb-6">
           <h3 class="font-medium text-primary mb-4">Areas Served</h3>
-          <p class="text-gray-600 text-sm">Local delivery is available for Pune PIN codes:</p>
+          <p class="text-gray-600 text-sm">Local delivery is available for these <span data-shop="city">{{shop.city}}</span> PIN codes:</p>
           <ul class="list-disc pl-5 space-y-2 text-sm">
-            <li>Pune: 411001 – 411048, 411057</li>
+            <li data-shop="deliveryPinSummary">{{shop.deliveryPinSummary}}</li>
             <li>Other PIN codes: Please contact us or choose Store Pickup</li>
           </ul>
         </div>

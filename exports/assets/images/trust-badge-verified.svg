@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
-  <circle cx="100" cy="100" r="90" fill="#10B981"/>
-  <path d="M50 100 L85 130 L150 60" stroke="white" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="100" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="white" font-weight="bold">TESTED &amp; VERIFIED</text>
-</svg>

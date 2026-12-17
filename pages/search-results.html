@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Search Results — Laptop Shop</title>
+  <title>Search Results — {{shop.name}}</title>
 
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -29,10 +29,11 @@
     <section class="py-12" id="search-results">
       <div class="container">
         <div class="mb-6">
-          <h2 class="heading-2 text-primary">Search Results</h2>
+          <h1 class="heading-2 text-primary">Search Results</h1>
           <p class="text-gray-500" id="search-query-display">Showing results for: <span class="text-primary font-medium" id="search-term"></span></p>
         </div>
 
+        <h2 class="visually-hidden">Matching products</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="search-results-grid">
           <!-- Results injected by JS -->
         </div>

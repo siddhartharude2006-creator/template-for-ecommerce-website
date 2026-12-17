@@ -6,3 +6,6 @@ Disallow: /admin/
 Disallow: /*.json$
 Disallow: /components/
 Disallow: /services/
+
+# The build (vite-plugins/sitemap.js) appends a "Sitemap: <siteUrl>/sitemap.xml"
+# line here, using shop.siteUrl from content/shop-settings.json.

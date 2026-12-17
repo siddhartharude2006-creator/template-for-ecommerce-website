@@ -1,6 +1,6 @@
 import { initAdminShell } from '../../../components/admin/admin-shell/admin-shell.js';
 import { showToast } from '../../../components/admin/toast/toast.js';
-import { loadAll, updateStock } from '../products.js';
+import { loadAll, updateStock, syncFromBackend } from '../products.js';
 import { escapeHtml } from '../../utils.js';
 
 if (initAdminShell('quick-stock')) {
@@ -101,4 +101,9 @@ if (initAdminShell('quick-stock')) {
 
   searchInput?.addEventListener('input', renderTable);
   renderTable();
+
+  // Backend mode: refresh from the live database, then redraw.
+  syncFromBackend()
+    .then((refreshed) => refreshed && renderTable())
+    .catch((err) => showToast(`Could not load live products: ${err.message}`, 'error'));
 }

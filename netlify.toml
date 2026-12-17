@@ -1,0 +1,48 @@
+# Netlify build settings — read by Netlify on every deploy; overrides the
+# dashboard values (which pointed at a non-existent "dist" folder).
+#
+# Builds both the storefront (vite.config.js) and the admin panel
+# (vite.config.admin.js) into exports/, then publishes exports/.
+# node_modules is installed fresh on Netlify's Linux machines from
+# package-lock.json — it must not be committed (Windows-built binaries
+# such as esbuild's break the Linux build).
+
+[build]
+  command = "npm run build:all"
+  publish = "exports"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Set VITE_API_BASE_URL in the Netlify dashboard (Site settings →
+  # Environment variables) once the server/ API is deployed. Leave it unset
+  # to keep using the static product-data/*.json catalog.
+
+# Long-lived caching for hashed build assets; HTML stays revalidated.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/admin/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "SAMEORIGIN"
+
+# Keep the admin panel out of search results.
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Unknown URLs → the site's own 404 page.
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
