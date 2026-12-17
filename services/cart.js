@@ -1,7 +1,13 @@
 import { api } from './api.js';
 import { showToast } from './forms.js';
+import { MAX_QTY_PER_ITEM, maxOrderQty } from './orderLimits.js';
 import placeholderLaptopUrl from '../assets/images/placeholder-laptop.svg';
 import placeholderAccessoryUrl from '../assets/images/placeholder-accessory.svg';
+
+const limitMessage = (max, name) =>
+  max >= MAX_QTY_PER_ITEM
+    ? `You can order up to ${MAX_QTY_PER_ITEM} of ${name} at a time. Contact us for bulk orders.`
+    : `Only ${max} unit(s) of ${name} available in stock.`;
 
 // Cart module
 export const cart = {
@@ -23,9 +29,8 @@ export const cart = {
       return false;
     }
 
-    const isService = product.category === 'service';
-    const maxStock = isService ? 99 : Math.max(0, Number(product.stock ?? 0));
-    if (!isService && maxStock <= 0) {
+    const maxStock = maxOrderQty(product);
+    if (maxStock <= 0) {
       showToast(`Sorry, ${product.name} is currently out of stock.`, 'warning');
       return false;
     }
@@ -34,20 +39,18 @@ export const cart = {
     if (existing) {
       const currentQty = Number(existing.quantity || existing.qty || 1);
       const nextQty = currentQty + Math.max(1, Number(quantity) || 1);
-      if (!isService && nextQty > maxStock) {
+      if (nextQty > maxStock) {
         existing.quantity = maxStock;
         existing.qty = maxStock;
         existing.maxStock = maxStock;
-        showToast(`Only ${maxStock} unit(s) of ${product.name} available in stock.`, 'warning');
+        showToast(limitMessage(maxStock, product.name), 'warning');
       } else {
         existing.quantity = nextQty;
         existing.qty = nextQty;
         existing.maxStock = maxStock;
       }
     } else {
-      const clampedQty = isService
-        ? Math.max(1, Number(quantity) || 1)
-        : Math.min(maxStock, Math.max(1, Number(quantity) || 1));
+      const clampedQty = Math.min(maxStock, Math.max(1, Number(quantity) || 1));
       const fallbackImg =
         product.category === 'accessory' ? placeholderAccessoryUrl : placeholderLaptopUrl;
       const customImg =
@@ -88,10 +91,7 @@ export const cart = {
         return;
       }
       const product = await api.getProduct(productId);
-      const maxStock =
-        product && product.category !== 'service'
-          ? Math.max(0, Number(product.stock ?? 0))
-          : Number(item.maxStock || 99);
+      const maxStock = product ? maxOrderQty(product) : Math.min(MAX_QTY_PER_ITEM, Number(item.maxStock || MAX_QTY_PER_ITEM));
       item.maxStock = maxStock;
       if (maxStock === 0) {
         await this.remove(productId);
@@ -100,7 +100,7 @@ export const cart = {
       }
       const clamped = Math.min(maxStock, parsed);
       if (parsed > maxStock) {
-        showToast(`Only ${maxStock} unit(s) available in stock.`, 'warning');
+        showToast(limitMessage(maxStock, item.name), 'warning');
       }
       item.quantity = clamped;
       item.qty = clamped;

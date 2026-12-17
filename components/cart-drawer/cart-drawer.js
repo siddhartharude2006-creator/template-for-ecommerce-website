@@ -7,6 +7,7 @@ import { getDeliveryCharge, requiresHighValueConfirmation } from '../../services
 import { cart } from '../../services/cart.js';
 import { delivery } from '../../services/delivery.js';
 import { escapeHtml } from '../../services/utils.js';
+import { MAX_QTY_PER_ITEM } from '../../services/orderLimits.js';
 
 export function initCartDrawer(root = document) {
   const drawer = root.querySelector('[data-component="cart-drawer"]');
@@ -97,7 +98,7 @@ export function initCartDrawer(root = document) {
       const li = document.createElement('div');
       li.className = 'c-cart-drawer__item';
       li.dataset.slug = slug;
-      const maxAttr = Number(item.maxStock || 99);
+      const maxAttr = Number(item.maxStock || MAX_QTY_PER_ITEM);
       li.innerHTML = `
         <img class="c-cart-drawer__item-image" src="${escapeHtml(item.image || '/assets/images/placeholder-laptop.svg')}" alt="${escapeHtml(item.name || slug)}" loading="lazy" width="64" height="48">
         <div class="c-cart-drawer__item-info">
