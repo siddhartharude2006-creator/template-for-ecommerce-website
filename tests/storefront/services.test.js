@@ -25,7 +25,7 @@ globalThis.CustomEvent = class CustomEvent {
 };
 
 const { escapeHtml } = await import('../../services/utils.js');
-const { isCodAvailable } = await import('../../services/config.js');
+const { isCodAvailable, config } = await import('../../services/config.js');
 const { filters } = await import('../../services/filters.js');
 const { delivery } = await import('../../services/delivery.js');
 const { payments } = await import('../../services/payments.js');
@@ -68,6 +68,18 @@ test('delivery.checkPinCode requires exact 6-digit Pune PIN match', async () => 
   const unserviceable = await delivery.checkPinCode('110001');
   assert.equal(unserviceable.valid, true);
   assert.equal(unserviceable.available, false);
+});
+
+test('delivery.checkPinCode offers no delivery when the shop has switched delivery off', async () => {
+  const before = config.delivery.enabled;
+  config.delivery.enabled = false;
+  try {
+    const res = await delivery.checkPinCode('411001');
+    assert.equal(res.valid, true);
+    assert.equal(res.available, false);
+  } finally {
+    config.delivery.enabled = before;
+  }
 });
 
 test('payments.getPaymentMethods returns Contact Owner options and isCodAvailable does not throw', async () => {
