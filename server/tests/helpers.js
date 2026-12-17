@@ -7,7 +7,7 @@
 import { createApp } from '../src/app.js';
 import { createAuth } from '../src/auth.js';
 import { createFakeProductRepository } from './fakeProductRepository.js';
-import { createFakeSettingsRepository, createFakeUploadRepository } from './fakeRepositories.js';
+import { createFakeSettingsRepository, createFakeUploadRepository, createFakeOrderRepository } from './fakeRepositories.js';
 
 export const TEST_PASSWORD = 'test-admin-password-123';
 export const TEST_SECRET = 'test-secret-0123456789abcdef';
@@ -18,6 +18,7 @@ export async function startTestServer({ products = [], settings = null, authOpti
     auth,
     settingsRepository: createFakeSettingsRepository(settings),
     uploadRepository: createFakeUploadRepository(),
+    orderRepository: createFakeOrderRepository(),
   });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));

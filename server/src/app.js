@@ -10,20 +10,21 @@ import cors from 'cors';
 import { createProductsRouter } from './routes/products.js';
 import { createSettingsRouter } from './routes/settings.js';
 import { createUploadsRouter } from './routes/uploads.js';
+import { createOrdersRouter } from './routes/orders.js';
 
 /**
  * @param repository          product repository (see repositories/productRepository.js)
  * @param options.auth        required — from createAuth(); there is no way to
  *                            build the app with unprotected write routes
- * @param options.settingsRepository / options.uploadRepository
+ * @param options.settingsRepository / options.uploadRepository / options.orderRepository
  */
 export function createApp(
   repository,
-  { corsOrigins = [], auth, settingsRepository, uploadRepository, trustProxy = false } = {}
+  { corsOrigins = [], auth, settingsRepository, uploadRepository, orderRepository, trustProxy = false } = {}
 ) {
   if (!auth) throw new Error('createApp requires an auth object (see src/auth.js).');
-  if (!settingsRepository || !uploadRepository) {
-    throw new Error('createApp requires settingsRepository and uploadRepository.');
+  if (!settingsRepository || !uploadRepository || !orderRepository) {
+    throw new Error('createApp requires settingsRepository, uploadRepository and orderRepository.');
   }
   const app = express();
   if (trustProxy) app.set('trust proxy', 1); // so login rate-limiting sees the real client IP
@@ -40,6 +41,10 @@ export function createApp(
   app.use('/api/auth', auth.createAuthRouter());
   app.use('/api/products', createProductsRouter(repository, auth));
   app.use('/api/settings', createSettingsRouter(settingsRepository, auth));
+  app.use(
+    '/api/orders',
+    createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository }, auth)
+  );
 
   // 404 for anything else under /api
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));

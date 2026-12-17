@@ -47,11 +47,13 @@ async function request(path, options = {}) {
   const method = (options.method || 'GET').toUpperCase();
   const headers = { ...(options.body ? { 'Content-Type': 'application/json' } : {}) };
 
-  // Reads are public; every write carries the admin token.
-  const token = method === 'GET' ? null : getAuthToken();
+  // Reads are public; every write carries the admin token. Private reads
+  // (order history) opt in with `auth: true`.
+  const token = method === 'GET' && !options.auth ? null : getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(url, { ...options, method, headers });
+  const { auth: _auth, ...fetchOptions } = options;
+  const res = await fetch(url, { ...fetchOptions, method, headers });
 
   if (res.status === 204) return null;
 
@@ -139,6 +141,22 @@ export const apiClient = {
   async uploadPhoto(dataUrl) {
     const { url } = await request('/api/uploads', { method: 'POST', body: JSON.stringify({ dataUrl }) });
     return `${baseUrl()}${url}`;
+  },
+  /** Public: the checkout sends the cart; the server re-prices it and returns the saved order. */
+  createOrder(order) {
+    return request('/api/orders', { method: 'POST', body: JSON.stringify(order) });
+  },
+  /** Admin: order history, newest first. fulfilment: 'open' | 'done' | undefined (all). */
+  listOrders(fulfilment) {
+    return request(`/api/orders${toQueryString({ fulfilment })}`, { auth: true });
+  },
+  /** Admin: mark an order 'done' (or back to 'open'). */
+  setOrderFulfilment(id, fulfilment) {
+    return request(`/api/orders/${encodeURIComponent(id)}/fulfilment`, {
+      method: 'PATCH',
+      body: JSON.stringify({ fulfilment }),
+      auth: true,
+    });
   },
   getSettings() {
     return request('/api/settings');

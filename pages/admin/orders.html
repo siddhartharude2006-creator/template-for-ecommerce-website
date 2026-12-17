@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders — Shop Admin</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/components/admin/admin-layout.css">
+</head>
+<body class="c-admin-body">
+  <div id="admin-shell-root"></div>
+
+  <div id="admin-page-content" hidden>
+    <div class="c-admin-page-head">
+      <div>
+        <h1 class="c-admin-page-title">Orders</h1>
+        <p class="c-admin-page-desc">Every order customers place. When an order has been picked up or delivered, click "Mark as Done".</p>
+      </div>
+      <button type="button" class="c-admin-btn c-admin-btn--outline" id="orders-refresh-btn">Refresh</button>
+    </div>
+
+    <div class="c-admin-tabs" role="tablist" aria-label="Order filter">
+      <button type="button" class="c-admin-tab is-active" role="tab" aria-selected="true" data-filter="open">To Do <span id="count-open"></span></button>
+      <button type="button" class="c-admin-tab" role="tab" aria-selected="false" data-filter="done">Done <span id="count-done"></span></button>
+      <button type="button" class="c-admin-tab" role="tab" aria-selected="false" data-filter="all">All <span id="count-all"></span></button>
+    </div>
+
+    <div id="orders-note" class="c-admin-page-desc" role="status"></div>
+    <div id="orders-list"></div>
+  </div>
+
+  <script type="module" src="/services/admin/pages/orders.js"></script>
+</body>
+</html>

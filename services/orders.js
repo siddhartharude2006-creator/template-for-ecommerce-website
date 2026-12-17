@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { getDeliveryCharge, requiresHighValueConfirmation } from './config.js';
 import { cart } from './cart.js';
+import { apiClient, isBackendConfigured } from './apiClient.js';
 
 const ORDERS_KEY = 'laptop-shop-orders';
 const PRODUCTS_OVERRIDES_KEY = 'admin_products_map';
@@ -65,6 +66,26 @@ export const orders = {
     const items = [...(cart.items || [])];
     if (!items.length) {
       throw new Error('Your cart is empty.');
+    }
+
+    // Live mode: the server re-prices the cart, checks stock, takes stock out and
+    // saves the order where the shop owner can see it (Admin → Orders). A copy is
+    // kept in this browser so the confirmation and My Orders pages keep working.
+    if (isBackendConfigured()) {
+      const saved = await apiClient.createOrder({
+        customer,
+        deliveryMethod,
+        address,
+        paymentMethod,
+        idempotencyKey,
+        items: items.map((i) => ({ slug: i.slug || i.productId, qty: Number(i.qty || i.quantity || 1), image: i.image })),
+      });
+      const list = readOrders().filter((o) => o.id !== saved.id);
+      list.push(saved);
+      writeOrders(list);
+      if (idempotencyKey) sessionStorage.setItem(LAST_SUBMIT_KEY, `${idempotencyKey}|${Date.now()}`);
+      await cart.clear();
+      return saved;
     }
 
     // Re-validate stock and fresh prices from catalog before confirming order
