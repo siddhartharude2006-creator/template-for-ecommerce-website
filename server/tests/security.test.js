@@ -56,3 +56,33 @@ test('JSON bodies with $-operator or prototype keys are rejected on every route'
   const product = await t.api('GET', '/api/products/a-laptop');
   assert.equal(product.body.price, 20000);
 });
+
+test('product create/update keep only known fields and reject wrong types', async () => {
+  await t.login();
+  const created = await t.api('POST', '/api/products', {
+    name: 'Bag',
+    category: 'accessory',
+    price: 900,
+    stock: 2,
+    isAdmin: true,
+    createdAt: '1990-01-01T00:00:00.000Z',
+    _id: 'x',
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.isAdmin, undefined);
+  assert.equal(created.body._id, undefined);
+  assert.notEqual(created.body.createdAt, '1990-01-01T00:00:00.000Z');
+
+  const updated = await t.api('PUT', '/api/products/a-mouse', { price: 450, injected: 'yes', _originalSlug: 'a-mouse' });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.price, 450);
+  assert.equal(updated.body.injected, undefined);
+
+  const bad = await t.api('PUT', '/api/products/a-mouse', { name: { first: 'x' }, tags: [{}], featured: 'yes', specifications: [] });
+  assert.equal(bad.status, 400);
+  assert.deepEqual(Object.keys(bad.body.errors).sort(), ['featured', 'name', 'specifications', 'tags']);
+
+  const long = await t.api('PUT', '/api/products/a-mouse', { description: 'x'.repeat(5001) });
+  assert.equal(long.status, 400);
+  assert.match(long.body.errors.description, /too long/);
+});
