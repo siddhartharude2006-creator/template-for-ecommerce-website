@@ -6,6 +6,7 @@ import {
   pickWorkspaceDirectory,
 } from '../../../services/admin/storage.js';
 import { showToast } from '../toast/toast.js';
+import { isBackendConfigured } from '../../../services/apiClient.js';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', href: '/admin/dashboard.html' },
@@ -72,7 +73,8 @@ export function initAdminShell(activeId) {
           </div>
           <div class="c-admin-header__actions">
             ${
-              supportsFileSystemAccess()
+              // Only for the file-based mode; with the live database nothing is written to a folder.
+              supportsFileSystemAccess() && !isBackendConfigured()
                 ? `<button type="button" class="c-admin-header__btn ${hasConnectedFolder() ? 'c-admin-header__btn--connected' : ''}" id="admin-connect-folder">
                     ${hasConnectedFolder() ? 'Folder Connected' : 'Connect Shop Folder'}
                   </button>`
