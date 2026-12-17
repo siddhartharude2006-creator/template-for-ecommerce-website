@@ -22,7 +22,8 @@ the loop.
 cd server
 npm install
 cp .env.example .env
-# edit .env: set MONGODB_URI to your MongoDB connection string
+# edit .env: set MONGODB_URI (your MongoDB connection string), plus ADMIN_PASSWORD and
+#   SESSION_SECRET — the server refuses to start without the last two
 #   (a free MongoDB Atlas cluster, or mongodb://127.0.0.1:27017/laptop-shop
 #   for a local MongoDB)
 ```
@@ -76,7 +77,7 @@ shape as `product-data/<slug>.json` (see `src/models/Product.js`).
 |--------|------------------------------|--------------------------------------------|
 | GET    | `/api/products`              | List products; query filters: `category`, `featured`, `brand`, `condition`, `useCase`, `useCases` (comma-separated), `minPrice`, `maxPrice`, `ram`, `storage`, `search` |
 | GET    | `/api/products/:slug`        | Get one product                           |
-| POST   | `/api/products`              | Create a product (owner "adds a laptop")  |
+| POST   | `/api/products`              | Create a product (owner "adds a laptop") — **admin login required** |
 | PUT    | `/api/products/:slug`        | Update a product (slug itself is not changed by this; see note below) |
 | PATCH  | `/api/products/:slug/stock`  | Update just the stock count               |
 | DELETE | `/api/products/:slug`        | Remove a product                          |
@@ -84,6 +85,34 @@ shape as `product-data/<slug>.json` (see `src/models/Product.js`).
 A slug rename is handled client-side as create-under-new-slug +
 delete-old-slug (see `services/admin/products.js`'s `save()`), since a
 slug is also the product's URL and MongoDB's `_id` isn't the slug.
+
+## Admin login, shop settings and photos
+
+Anyone can **read** (`GET`) products, settings and photos. Every **write** needs
+the admin to be signed in:
+
+| Method | Path | Auth | Purpose |
+|--------|------|------|---------|
+| POST | `/api/auth/login` | public | `{ "password": "..." }` → `{ token, expiresAt }` (8 hours). 5 wrong passwords lock that IP out for 15 minutes. |
+| GET  | `/api/auth/me` | admin | Check a token is still valid. |
+| POST / PUT / PATCH / DELETE | `/api/products...` | **admin** | Create, edit, change stock, delete products. |
+| GET  | `/api/settings` | public | Shop name, address, city, PIN codes, hours, delivery charges, social links (`204` if none saved yet). |
+| PUT  | `/api/settings` | **admin** | Save shop details (validated; same rules as the admin form). |
+| POST | `/api/uploads` | **admin** | `{ "dataUrl": "data:image/webp;base64,..." }` → `{ url }`. WebP/PNG/JPEG only, ≤ 400 KB, file contents checked against the declared type. |
+| GET  | `/api/uploads/:id` | public | The photo, cached for a year. |
+
+Send the token as `Authorization: Bearer <token>`. The admin panel does this
+for you when `VITE_API_BASE_URL` is set.
+
+**Environment variables** (see `.env.example`): `ADMIN_PASSWORD` (8+ chars) and
+`SESSION_SECRET` (16+ chars, random) are required — set them in your host's
+dashboard, never in the repo. Set `TRUST_PROXY=true` behind a proxy/host so the
+login lockout sees each visitor's real IP. Changing the admin password means
+changing `ADMIN_PASSWORD` and restarting.
+
+`src/shopSettings.js` is an exact copy of the storefront's
+`services/shopSettings.js` (the server is deployed on its own); a root test
+fails if they drift apart: `cp services/shopSettings.js server/src/shopSettings.js`.
 
 ## Project layout
 
@@ -115,7 +144,7 @@ an in-memory fake repository instead of a MongoDB connection.
 npm test
 ```
 
-Runs the full product API test suite (list/filter, get, create, validation
-errors, duplicate-slug conflict, update, stock patch, delete — 15 tests)
+Runs the API test suite (products, login and lockout, token tampering/expiry,
+401 on every write route, settings, uploads — 29 tests)
 against the real Express app, with `tests/fakeProductRepository.js`
 standing in for MongoDB. No database or network access required.

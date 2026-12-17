@@ -40,3 +40,12 @@ test('interpolateTemplate HTML-escapes shop values and encodes the WhatsApp mess
     `A &amp; &lt;B&gt;|+91 1|${encodeURIComponent("Hi A & <B>, I'm interested in your laptops.")}|2026`
   );
 });
+
+test('the footer tagline comes from the admin setting, escaped, with a default', () => {
+  const tpl = '<p>{{shopTagline}}</p>';
+  assert.equal(
+    interpolateTemplate(tpl, { shop: { tagline: 'Best laptops <in> town' } }),
+    '<p>Best laptops &lt;in&gt; town</p>'
+  );
+  assert.match(interpolateTemplate(tpl, { shop: {} }), /Tested refurbished laptops, accessories &amp; local repair/);
+});

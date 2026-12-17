@@ -7,6 +7,9 @@
 import { escapeHtml } from './utils.js';
 import { normalizeSettings } from './shopSettings.js';
 
+/** Footer tagline used until the admin sets their own (Admin → Settings → Tagline). */
+export const DEFAULT_TAGLINE = 'Tested refurbished laptops, accessories & local repair services.';
+
 /** Default WhatsApp greeting for the shop (also used by services/config.js). */
 export function defaultWhatsappMessage(shopName) {
   return `Hi ${shopName}, I'm interested in your laptops.`;
@@ -24,7 +27,7 @@ export function interpolateTemplate(html, cfg, now = new Date()) {
   const social = cfg?.social || {};
   const replacements = {
     '{{shopName}}': escapeHtml(shop.name),
-    '{{shopTagline}}': 'Tested refurbished laptops, accessories &amp; local repair services.',
+    '{{shopTagline}}': escapeHtml(shop.tagline || DEFAULT_TAGLINE),
     '{{shopPhone}}': escapeHtml(shop.phone),
     '{{shopWhatsApp}}': escapeHtml(shop.whatsapp),
     '{{whatsappDefaultMessage}}': encodeURIComponent(cfg?.whatsapp?.defaultMessage || ''),
