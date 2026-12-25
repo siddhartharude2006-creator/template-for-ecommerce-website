@@ -59,6 +59,28 @@ function getDetailHref(product) {
   return `/laptop-detail.html?slug=${encodeURIComponent(product.slug)}`;
 }
 
+/** Category → colour scope (see .hue-* in assets/css/global.css). */
+const CATEGORY_HUES = { laptop: 'hue-laptop', accessory: 'hue-accessory', service: 'hue-service' };
+const hueClass = (product) => CATEGORY_HUES[product?.category] || 'hue-laptop';
+
+/** Colour scope for a list where hue is only rhythm (brands, reviews). */
+const HUE_CYCLE = ['hue-laptop', 'hue-service', 'hue-accessory', 'hue-people'];
+
+/** Stroke icons for the service keycaps, matched on the service slug. */
+const SERVICE_ICONS = [
+  [/clean/, '<path d="M12 3v7M8 10h8l2 11H6zM10 21v-4M14 21v-4"/>'],
+  [/ram|memory/, '<path d="M3 7h18v9H3zM7 10v3M12 10v3M17 10v3M6 16v3M10 16v3M14 16v3M18 16v3"/>'],
+  [/ssd|storage/, '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 18h3"/>'],
+  [/trade|exchange/, '<path d="M4 8h14l-4-4M20 16H6l4 4"/>'],
+  [/windows|install|os/, '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7v6M9 11l3 3 3-3M8 21h8"/>'],
+];
+const SERVICE_ICON_DEFAULT = '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.8-.7-.7-2.8z"/>';
+
+function serviceIcon(slug) {
+  const match = SERVICE_ICONS.find(([re]) => re.test(String(slug || '').toLowerCase()));
+  return match ? match[1] : SERVICE_ICON_DEFAULT;
+}
+
 function renderConditionBadge(product) {
   const grade = product.conditionGrade || product.condition;
   if (!grade) return '';
@@ -146,7 +168,7 @@ export function renderProductCard(product) {
     : formatInr(product.price);
 
   return `
-    <article class="c-product-card ${product.category === 'accessory' ? 'c-product-card--accessory' : ''}" data-product-slug="${escapeHtml(product.slug)}">
+    <article class="c-product-card ${hueClass(product)}" data-product-slug="${escapeHtml(product.slug)}">
       <div class="c-product-card__image-wrapper">
         <a href="${detailUrl}" class="c-product-card__image-link" aria-label="View ${escapeHtml(product.name)} details">
           <img
@@ -213,13 +235,15 @@ function renderServiceCard(service) {
   const duration = service.specifications?.duration;
 
   return `
-    <article class="card p-4 flex flex-col justify-between" data-service-slug="${escapeHtml(service.slug)}">
+    <article class="card c-service hue-service p-4 flex flex-col justify-between" data-service-slug="${escapeHtml(service.slug)}">
       <div>
         <div class="flex items-center justify-between mb-3">
-          <span class="badge badge-info">Service</span>
-          ${duration ? `<span class="text-xs text-gray-500">${escapeHtml(duration)}</span>` : ''}
+          <span class="c-keycap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${serviceIcon(service.slug)}</svg>
+          </span>
+          ${duration ? `<span class="badge badge-info">${escapeHtml(duration)}</span>` : ''}
         </div>
-        <h3 class="font-semibold text-primary mb-2">${escapeHtml(service.name)}</h3>
+        <h3 class="c-service__name font-semibold text-primary mt-4 mb-2">${escapeHtml(service.name)}</h3>
         <p class="text-sm text-gray-500 mb-3">${escapeHtml(service.description || service.specifications?.description || '')}</p>
         ${
           includes.length
@@ -281,10 +305,10 @@ async function initHomePage() {
     const brands = [...new Set(laptops.map((l) => l.brand).filter(Boolean))];
     brandLogos.innerHTML = brands
       .map(
-        (brand) => `
-        <a href="/laptops.html?brand=${encodeURIComponent(brand)}" class="card p-4 fx-brand-card">
+        (brand, i) => `
+        <a href="/laptops.html?brand=${encodeURIComponent(brand)}" class="card p-4 fx-brand-card ${HUE_CYCLE[i % HUE_CYCLE.length]}">
           <span class="fx-brand-card__name">${escapeHtml(brand)}</span>
-          <span class="fx-brand-card__pill" aria-hidden="true">Shop now →</span>
+          <span class="fx-brand-card__pill" aria-hidden="true">Shop now</span>
         </a>`
       )
       .join('');
@@ -302,8 +326,8 @@ async function initHomePage() {
     ];
     reviewsGrid.innerHTML = reviews
       .map(
-        (r) => `
-        <div class="card p-4" data-tilt>
+        (r, i) => `
+        <div class="card c-review p-4 ${HUE_CYCLE[(i + 3) % HUE_CYCLE.length]}" data-tilt>
           <div class="text-warning mb-2">${r.rating}</div>
           <p class="text-sm text-gray-600 mb-2">"${escapeHtml(r.text)}"</p>
           <p class="text-xs font-semibold text-primary m-0">— ${escapeHtml(r.name)}</p>
@@ -315,10 +339,10 @@ async function initHomePage() {
   const mapContainer = document.getElementById('map-container');
   if (mapContainer && mapContainer.children.length === 0) {
     mapContainer.innerHTML = `
-      <div class="p-4 bg-gray-50 text-center border border-gray-200 rounded-xl">
-        <h3 class="font-semibold text-primary mb-2">Visit Our Store for Pickup &amp; Demo</h3>
-        <p class="text-sm text-gray-600 mb-2">${escapeHtml(config.shop.address)}, ${escapeHtml(config.shop.city)}</p>
-        <p class="text-xs text-gray-500 m-0">Mon–Fri: ${escapeHtml(config.shop.hours.weekdays)} · Sat: ${escapeHtml(config.shop.hours.saturday)} · Sun: ${escapeHtml(config.shop.hours.sunday)}</p>
+      <div class="c-store">
+        <h3 class="font-semibold mb-2">Visit Our Store for Pickup &amp; Demo</h3>
+        <p class="mb-2">${escapeHtml(config.shop.address)}, ${escapeHtml(config.shop.city)}</p>
+        <p class="text-sm m-0">Mon–Fri: ${escapeHtml(config.shop.hours.weekdays)} · Sat: ${escapeHtml(config.shop.hours.saturday)} · Sun: ${escapeHtml(config.shop.hours.sunday)}</p>
       </div>`;
   }
 }

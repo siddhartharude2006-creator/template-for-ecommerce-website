@@ -53,17 +53,19 @@
   <header-component></header-component>
 
   <!-- Main Content -->
-  <main id="main-content">
+  <main id="main-content" class="c-home">
 
     <!-- Hero Section: isometric dashboard (components/iso-hero) -->
-    <section class="c-iso-hero" data-component="iso-hero" aria-roledescription="carousel" aria-label="Highlights">
+    <section class="c-iso-hero" data-component="iso-hero" data-hue="laptops" aria-roledescription="carousel" aria-label="Highlights">
       <div class="c-iso-hero__card">
-        <div class="c-iso-hero__bands" aria-hidden="true">
+        <!-- One colour wash per slide; iso-hero.js cross-fades them -->
+        <div class="c-iso-hero__washes" aria-hidden="true">
+          <span class="c-iso-hero__wash c-iso-hero__wash--laptops"></span>
+          <span class="c-iso-hero__wash c-iso-hero__wash--accessories"></span>
+          <span class="c-iso-hero__wash c-iso-hero__wash--services"></span>
           <span class="c-iso-hero__band c-iso-hero__band--1"></span>
           <span class="c-iso-hero__band c-iso-hero__band--2"></span>
           <span class="c-iso-hero__band c-iso-hero__band--3"></span>
-          <span class="c-iso-hero__band c-iso-hero__band--4"></span>
-          <span class="c-iso-hero__band c-iso-hero__band--5"></span>
         </div>
 
         <div class="c-iso-hero__copy">
@@ -96,74 +98,73 @@
           </div>
         </div>
 
+        <!-- CSS 3D laptop: lid, deck and side walls are real planes in one space -->
         <div class="c-iso-hero__scene" aria-hidden="true">
-          <svg width="0" height="0" style="position:absolute" focusable="false">
-            <defs>
-              <linearGradient id="iso-hero-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#fcc12b"/><stop offset="1" stop-color="#f0641f"/>
-              </linearGradient>
-              <radialGradient id="iso-hero-head" cx="0.38" cy="0.28" r="0.8">
-                <stop offset="0" stop-color="#6a6fd6"/><stop offset="0.55" stop-color="#2a2b66"/><stop offset="1" stop-color="#121433"/>
-              </radialGradient>
-              <linearGradient id="iso-hero-body" x1="0.3" y1="0" x2="0.5" y2="1">
-                <stop offset="0" stop-color="#a5384a"/><stop offset="0.5" stop-color="#4a2240"/><stop offset="1" stop-color="#15142c"/>
-              </linearGradient>
-            </defs>
-          </svg>
           <div class="c-iso-hero__rig">
-            <div class="c-iso-hero__board">
-              <div class="c-iso-hero__frame c-iso-hero__frame--outer"></div>
-              <div class="c-iso-hero__frame c-iso-hero__frame--plate"></div>
-              <span class="c-iso-hero__ghost c-iso-hero__ghost--a" style="--i:5"></span>
-              <span class="c-iso-hero__ghost c-iso-hero__ghost--b" style="--i:6"></span>
-              <span class="c-iso-hero__ghost c-iso-hero__ghost--c" style="--i:2"></span>
+            <div class="c-iso-hero__laptop">
+              <span class="c-iso-hero__floor"></span>
 
-              <div class="c-iso-hero__panel c-iso-hero__panel--a" data-iso-panel="laptops" style="--i:0">
-                <svg class="c-iso-hero__icon--a" viewBox="0 0 100 100" preserveAspectRatio="none">
-                  <rect class="c-iso-hero__icon-stroke" x="4" y="4" width="92" height="92" rx="12"/>
-                  <rect class="c-iso-hero__icon-stroke" x="24" y="28" width="52" height="34" rx="3"/>
-                  <path class="c-iso-hero__icon-stroke" d="M16 72h68l-6 8H22z"/>
+              <div class="c-iso-hero__deck">
+                <svg class="c-iso-hero__keys" viewBox="0 0 136 88" preserveAspectRatio="none" focusable="false">
+                  <defs>
+                    <pattern id="iso-hero-keys" width="10" height="9" patternUnits="userSpaceOnUse">
+                      <rect x="1" y="1" width="8" height="7" rx="1.6" fill="#22386A"/>
+                      <rect x="1" y="1" width="8" height="5.6" rx="1.6" fill="#3B5796"/>
+                    </pattern>
+                  </defs>
+                  <rect x="8" y="7" width="120" height="45" fill="url(#iso-hero-keys)"/>
+                  <rect x="9" y="8" width="8" height="5.6" rx="1.6" fill="#FF7A59"/>
+                  <rect x="119" y="17" width="8" height="14.6" rx="1.6" fill="#FFC533"/>
+                  <rect x="29" y="35" width="8" height="5.6" rx="1.6" fill="#2CC9DC"/>
+                  <rect x="99" y="44" width="8" height="5.6" rx="1.6" fill="#FF7DAE"/>
+                  <rect x="46" y="58" width="44" height="24" rx="2.5" fill="#101F40" stroke="#4A66A6" stroke-width=".7"/>
                 </svg>
               </div>
-              <div class="c-iso-hero__bars" style="--i:1"><i></i><i></i></div>
+              <span class="c-iso-hero__wall c-iso-hero__wall--front"></span>
+              <span class="c-iso-hero__wall c-iso-hero__wall--side"></span>
 
-              <div class="c-iso-hero__panel c-iso-hero__panel--b" data-iso-panel="services" style="--i:1">
-                <svg class="c-iso-hero__icon--b" viewBox="0 0 100 80" preserveAspectRatio="none">
-                  <path class="c-iso-hero__icon-stroke" d="M6 6h88v50H50l-14 18-4-18H6z"/>
-                  <path class="c-iso-hero__icon-stroke" d="M20 22h58M20 32h58M20 42h40" stroke-opacity=".6"/>
-                </svg>
-                <div class="c-iso-hero__lines c-iso-hero__lines--b c-iso-hero__lines--pink"><i></i><i></i><i></i><i></i><i></i></div>
-                <span class="c-iso-hero__toggle"></span>
-                <span class="c-iso-hero__pager"><i></i><i></i><i></i></span>
+              <div class="c-iso-hero__lid">
+                <span class="c-iso-hero__shell"></span>
+                <div class="c-iso-hero__board">
+                  <div class="c-iso-hero__panel c-iso-hero__panel--a hue-laptop" data-iso-panel="laptops" style="--i:0">
+                    <svg class="c-iso-hero__icon" viewBox="0 0 48 48" focusable="false"><rect x="10" y="11" width="28" height="19" rx="2.5"/><path d="M5 36h38"/></svg>
+                    <span class="c-iso-hero__lines"><i></i><i></i></span>
+                  </div>
+                  <div class="c-iso-hero__panel c-iso-hero__panel--b hue-service" data-iso-panel="services" style="--i:1">
+                    <svg class="c-iso-hero__icon" viewBox="0 0 48 48" focusable="false"><path d="M30 12a9 9 0 0 0-11.500 11.300L7 34.800 13.200 41l11.500-11.500A9 9 0 0 0 36 18l-5.500 5.500-5-1-1-5z"/></svg>
+                    <span class="c-iso-hero__lines"><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="c-iso-hero__panel c-iso-hero__panel--c hue-people" data-iso-panel="performance" style="--i:2">
+                    <span class="c-iso-hero__chart"><i></i><i></i><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="c-iso-hero__panel c-iso-hero__panel--d hue-accessory" data-iso-panel="accessories" style="--i:3">
+                    <svg class="c-iso-hero__icon" viewBox="0 0 48 48" focusable="false"><rect x="14" y="7" width="20" height="34" rx="10"/><path d="M24 7v11"/></svg>
+                    <span class="c-iso-hero__lines"><i></i><i></i></span>
+                  </div>
+                </div>
               </div>
 
-              <div class="c-iso-hero__panel c-iso-hero__panel--c" data-iso-panel="performance" style="--i:2">
-                <svg class="c-iso-hero__icon--c" viewBox="0 0 100 100" preserveAspectRatio="none">
-                  <rect x="2" y="2" width="96" height="96" rx="8" fill="none" stroke="rgba(120,160,255,.45)" stroke-width="2"/>
-                  <path d="M22 14v72M38 14v72M54 14v72M70 14v72" stroke="rgba(120,140,220,.35)" stroke-width="2"/>
-                  <path class="c-iso-hero__icon-stroke" d="M10 84C22 60 28 30 40 30s18 34 30 30 14-12 20-14"/>
-                  <path class="c-iso-hero__icon-stroke" d="M12 90h8M30 86h8M48 82h8M66 78h8"/>
-                  <rect x="36" y="16" width="8" height="8" fill="#fcc12b"/>
-                </svg>
-                <div class="c-iso-hero__lines c-iso-hero__lines--c"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="c-iso-hero__block c-iso-hero__block--tag hue-people" data-iso-panel="laptops" style="--i:4">
+                <div class="c-iso-hero__bob">
+                  <span class="c-iso-hero__face c-iso-hero__face--front"><svg viewBox="0 0 40 40" focusable="false"><path d="M12 9h17M12 16h17M12 9h5a7 7 0 0 1 0 14h-5l12 10"/></svg></span>
+                  <span class="c-iso-hero__face c-iso-hero__face--side"></span>
+                  <span class="c-iso-hero__face c-iso-hero__face--top"></span>
+                </div>
               </div>
-
-              <div class="c-iso-hero__panel c-iso-hero__panel--d" data-iso-panel="accessories" style="--i:3">
-                <svg class="c-iso-hero__icon--d" viewBox="0 0 40 60" preserveAspectRatio="xMidYMid meet">
-                  <text x="20" y="48" text-anchor="middle" font-family="Montserrat, sans-serif" font-weight="800" font-size="52" fill="url(#iso-hero-grad)">₹</text>
-                </svg>
-                <div class="c-iso-hero__lines c-iso-hero__lines--d"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="c-iso-hero__block c-iso-hero__block--ram hue-accessory" data-iso-panel="accessories" style="--i:5">
+                <div class="c-iso-hero__bob">
+                  <span class="c-iso-hero__face c-iso-hero__face--front"><svg viewBox="0 0 90 32" preserveAspectRatio="none" focusable="false"><rect x="8" y="7" width="14" height="12" rx="1.500"/><rect x="28" y="7" width="14" height="12" rx="1.500"/><rect x="48" y="7" width="14" height="12" rx="1.500"/><rect x="68" y="7" width="14" height="12" rx="1.500"/><path d="M6 27h34M46 27h38" stroke-dasharray="2.500 2"/></svg></span>
+                  <span class="c-iso-hero__face c-iso-hero__face--side"></span>
+                  <span class="c-iso-hero__face c-iso-hero__face--top"></span>
+                </div>
               </div>
-            </div>
-
-            <div class="c-iso-hero__viewer">
-              <svg viewBox="0 0 200 220">
-                <path d="M8 206c2-52 44-86 102-88 56-2 88 30 88 60 0 22-40 32-96 36-44 3-82 2-94-8z" fill="url(#iso-hero-body)"/>
-                <ellipse cx="110" cy="122" rx="34" ry="11" fill="#1a1531"/>
-                <circle cx="114" cy="68" r="62" fill="url(#iso-hero-head)"/>
-                <path d="M60 84c-6 22 2 42 22 50-8-14-8-32-2-44z" fill="#f4f1fb"/>
-                <ellipse cx="84" cy="98" rx="8" ry="12" fill="#f4f1fb" stroke="#1d1d45" stroke-width="3"/>
-              </svg>
+              <div class="c-iso-hero__block c-iso-hero__block--ssd hue-service" data-iso-panel="services" style="--i:6">
+                <div class="c-iso-hero__bob">
+                  <span class="c-iso-hero__face c-iso-hero__face--front"><svg viewBox="0 0 48 40" focusable="false"><circle cx="24" cy="20" r="11"/><circle cx="24" cy="20" r="3.500"/><path d="M7 7h.1M41 7h.1M7 33h.1M41 33h.1"/></svg></span>
+                  <span class="c-iso-hero__face c-iso-hero__face--side"></span>
+                  <span class="c-iso-hero__face c-iso-hero__face--top"></span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -179,12 +180,12 @@
     <!-- Stats + trust ticker -->
     <section class="c-stats" aria-label="Shop at a glance" data-home-stats>
       <div class="c-stats__grid" data-reveal-stagger>
-        <div class="c-stats__item"><span class="c-stats__num" data-stat="laptops" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Laptops in stock</span></div>
-        <div class="c-stats__item"><span class="c-stats__num" data-stat="brands" data-count="0">0</span><span class="c-stats__label">Top brands</span></div>
-        <div class="c-stats__item"><span class="c-stats__num" data-stat="warranty" data-count="0" data-count-suffix=" mo">0</span><span class="c-stats__label">Shop warranty</span></div>
-        <div class="c-stats__item"><span class="c-stats__num" data-stat="accessories" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Accessories</span></div>
+        <div class="c-stats__item hue-laptop"><span class="c-stats__num" data-stat="laptops" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Laptops in stock</span></div>
+        <div class="c-stats__item hue-people"><span class="c-stats__num" data-stat="brands" data-count="0">0</span><span class="c-stats__label">Top brands</span></div>
+        <div class="c-stats__item hue-service"><span class="c-stats__num" data-stat="warranty" data-count="0" data-count-suffix=" mo">0</span><span class="c-stats__label">Shop warranty</span></div>
+        <div class="c-stats__item hue-accessory"><span class="c-stats__num" data-stat="accessories" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Accessories</span></div>
       </div>
-      <div class="c-ticker">
+      <div class="c-ticker" data-fx-loop>
         <div class="c-ticker__track">
           <ul class="c-ticker__list"><li>6-Month Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
           <ul class="c-ticker__list" aria-hidden="true"><li>6-Month Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
@@ -193,7 +194,9 @@
     </section>
 
     <!-- Featured Laptops -->
-    <section class="py-12" id="featured">
+    <section class="py-12 c-band c-band--tint c-band--fold hue-laptop" id="featured">
+      <span class="c-loose-key hue-laptop" style="--s:84px;--turn:32deg;left:7%;top:4.5rem" aria-hidden="true" data-fx-loop><i><b></b></i></span>
+      <span class="c-loose-key hue-service" style="--s:58px;--turn:-24deg;right:9%;top:6rem" aria-hidden="true" data-fx-loop><i><b></b></i></span>
       <div class="container">
         <div class="fx-section-head mb-8" data-reveal>
           <span class="fx-eyebrow">Featured products</span>
@@ -206,61 +209,61 @@
     </section>
 
     <!-- Shop By Brand -->
-    <section class="py-12 bg-gray-50" id="brands">
+    <section class="py-12 c-band" id="brands">
       <div class="container">
         <div class="fx-section-head mb-8" data-reveal>
           <span class="fx-eyebrow">Brands</span>
           <h2 class="heading-2 text-center m-0">Choose Your <span class="fx-gradient-text">Brand</span></h2>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 justify-center" id="brand-logos" data-reveal-stagger>
+        <div class="c-keydeck grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 justify-center" id="brand-logos" data-reveal-stagger>
           <!-- Brand logos injected by JS -->
         </div>
       </div>
     </section>
 
     <!-- Why Choose Us -->
-    <section class="py-12" id="why">
+    <section class="py-16 c-band c-band--solid c-band--fold hue-accessory" id="why">
       <div class="container">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 max-w-5xl mx-auto" data-reveal-stagger>
-          <div class="p-4 text-center">
-            <div class="w-12 h-12 rounded-md mx-auto mb-3 bg-primary/10 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2" aria-hidden="true">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4" data-reveal-stagger>
+          <div class="c-benefit hue-laptop">
+            <div class="c-keycap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>
               </svg>
             </div>
             <h3 class="font-medium text-primary mb-2">Tested &amp; Verified</h3>
             <p class="text-sm text-gray-500">Every laptop tested &amp; graded</p>
           </div>
-          <div class="p-4 text-center">
-            <div class="w-12 h-12 rounded-md mx-auto mb-3 bg-success/10 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="2" aria-hidden="true">
+          <div class="c-benefit hue-service">
+            <div class="c-keycap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
               </svg>
             </div>
             <h3 class="font-medium text-primary mb-2">6-Month Warranty</h3>
             <p class="text-sm text-gray-500">On all laptops</p>
           </div>
-          <div class="p-4 text-center">
-            <div class="w-12 h-12 rounded-md mx-auto mb-3 bg-info/10 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-info)" stroke-width="2" aria-hidden="true">
+          <div class="c-benefit hue-accessory">
+            <div class="c-keycap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
               </svg>
             </div>
             <h3 class="font-medium text-primary mb-2">Local Support</h3>
             <p class="text-sm text-gray-500">Nearby pickup &amp; delivery</p>
           </div>
-          <div class="p-4 text-center">
-            <div class="w-12 h-12 rounded-md mx-auto mb-3 bg-warning/10 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-warning)" stroke-width="2" aria-hidden="true">
+          <div class="c-benefit hue-people">
+            <div class="c-keycap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
               </svg>
             </div>
             <h3 class="font-medium text-primary mb-2">Secure Payments</h3>
             <p class="text-sm text-gray-500">UPI, Cards, Net Banking</p>
           </div>
-          <div class="p-4 text-center">
-            <div class="w-12 h-12 rounded-md mx-auto mb-3 bg-primary/10 flex items-center justify-center">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="2" aria-hidden="true">
+          <div class="c-benefit hue-laptop">
+            <div class="c-keycap">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
               </svg>
             </div>
@@ -272,7 +275,9 @@
     </section>
 
     <!-- Customer Reviews -->
-    <section class="py-12" id="reviews">
+    <section class="py-12 c-band c-band--tint hue-people" id="reviews">
+      <span class="c-loose-key hue-people" style="--s:72px;--turn:28deg;right:12%;top:4rem" aria-hidden="true" data-fx-loop><i><b></b></i></span>
+      <span class="c-loose-key hue-accessory" style="--s:52px;--turn:-30deg;left:11%;top:6.5rem" aria-hidden="true" data-fx-loop><i><b></b></i></span>
       <div class="container">
         <div class="fx-section-head mb-8" data-reveal>
           <span class="fx-eyebrow">Reviews</span>
@@ -285,7 +290,7 @@
     </section>
 
     <!-- Google Maps -->
-    <section class="py-12" id="map">
+    <section class="py-12 c-band c-band--solid c-band--fold hue-service" id="map">
       <div class="container">
         <div class="rounded-xl overflow-hidden shadow-lg" id="map-container" data-reveal>
           <!-- Map injected by JS -->
