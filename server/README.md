@@ -107,8 +107,14 @@ for you when `VITE_API_BASE_URL` is set.
 **Environment variables** (see `.env.example`): `ADMIN_PASSWORD` (8+ chars) and
 `SESSION_SECRET` (16+ chars, random) are required — set them in your host's
 dashboard, never in the repo. Set `TRUST_PROXY=true` behind a proxy/host so the
-login lockout sees each visitor's real IP. Changing the admin password means
-changing `ADMIN_PASSWORD` and restarting.
+login and order limits see each visitor's real IP; otherwise all visitors share
+one limit. Changing the admin password means changing `ADMIN_PASSWORD` and
+restarting, which also signs out every open session.
+
+**Two-step sign-in (optional):** `ADMIN_TOTP_SECRET` holds the value
+created in Admin → Settings (the authenticator key plus 4 check characters). Empty means off. A value that is
+mistyped is ignored with a warning in the log and in Admin → Settings. Lost
+phone: remove the variable and redeploy.
 
 `src/shopSettings.js` is an exact copy of the storefront's
 `services/shopSettings.js` (the server is deployed on its own); a root test
@@ -160,9 +166,10 @@ Set these in Netlify (Site configuration → Environment variables), never in th
 | `MONGODB_URI` | Atlas connection string including the `/laptop-shop` database name |
 | `ADMIN_PASSWORD` | 8+ characters |
 | `SESSION_SECRET` | 16+ random characters |
+| `ADMIN_TOTP_SECRET` | optional: turns on two-step sign-in (see above) |
 
-Then set `VITE_API_BASE_URL` to the site's own address (for example `https://your-site.netlify.app`) and redeploy. Login lockout is stored in MongoDB (`loginattempts`, auto-expiring) because serverless instances don't share memory. `npm start` here still works for running the API on any normal Node host.
+Then set `VITE_API_BASE_URL` to the site's own address (for example `https://your-site.netlify.app`) and redeploy. Login and order limits are stored in MongoDB (`ratelimits`, auto-expiring), as is the 30-day sign-in history (`signins`), because serverless instances don't share memory. `npm start` here still works for running the API on any normal Node host.
 
 ## Orders
 
-Checkout sends the cart to `POST /api/orders` (public). The server re-prices every line from the product database, checks stock and the delivery PIN, takes the sold units out of stock, and saves the order. `GET /api/orders` (admin) lists them newest first and `PATCH /api/orders/:id/fulfilment` marks one `done` or back to `open`. Admin → Orders is the screen for this. Without `VITE_API_BASE_URL` orders stay only in the customer's browser, so that screen has nothing to show.
+Checkout sends the cart to `POST /api/orders` (public). The server re-prices every line from the product database, checks stock and the delivery PIN, takes the sold units out of stock, and saves the order. One visitor can place 10 orders an hour and one phone number 5 a day (429 after that), because every order takes stock. Payment is always in person, so no request can mark an order as paid. `GET /api/orders` (admin) lists them newest first and `PATCH /api/orders/:id/fulfilment` marks one `done` or back to `open`. Admin → Orders is the screen for this. Without `VITE_API_BASE_URL` orders stay only in the customer's browser, so that screen has nothing to show.

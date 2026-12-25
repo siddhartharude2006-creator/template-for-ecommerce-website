@@ -6,10 +6,11 @@
  *
  * Needs these Netlify environment variables (never committed):
  *   MONGODB_URI, ADMIN_PASSWORD (>= 8 chars), SESSION_SECRET (>= 16 chars).
- * Optional: CORS_ORIGIN (comma-separated; same-origin calls don't need it).
+ * Optional: CORS_ORIGIN (comma-separated; same-origin calls don't need it),
+ *   ADMIN_TOTP_SECRET (turns on two-step sign-in; see docs/admin-quickstart.md).
  *
  * The MongoDB connection and the Express app are cached at module level so
- * warm invocations reuse them; the login lockout lives in MongoDB because
+ * warm invocations reuse them; the login and order limits live in MongoDB because
  * serverless instances don't share memory.
  */
 import serverless from 'serverless-http';
@@ -21,7 +22,8 @@ import { mongoProductRepository } from '../../server/src/repositories/productRep
 import { mongoSettingsRepository } from '../../server/src/repositories/settingsRepository.js';
 import { mongoUploadRepository } from '../../server/src/repositories/uploadRepository.js';
 import { mongoOrderRepository } from '../../server/src/repositories/orderRepository.js';
-import { mongoLoginAttemptStore } from '../../server/src/repositories/loginAttemptRepository.js';
+import { mongoRateLimiter } from '../../server/src/repositories/rateLimitRepository.js';
+import { mongoSignInStore } from '../../server/src/repositories/signInRepository.js';
 
 const BASE_PATH = '/.netlify/functions/api';
 let handlerPromise;
@@ -43,7 +45,9 @@ function buildHandler() {
   const auth = createAuth({
     password: process.env.ADMIN_PASSWORD,
     secret: process.env.SESSION_SECRET,
-    attemptStore: mongoLoginAttemptStore,
+    totpSecret: process.env.ADMIN_TOTP_SECRET,
+    limiter: mongoRateLimiter,
+    signIns: mongoSignInStore,
   });
   const app = createApp(mongoProductRepository, {
     corsOrigins: (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean),
@@ -51,6 +55,7 @@ function buildHandler() {
     settingsRepository: mongoSettingsRepository,
     uploadRepository: mongoUploadRepository,
     orderRepository: mongoOrderRepository,
+    limiter: mongoRateLimiter,
     trustProxy: true, // Netlify's edge sets X-Forwarded-For
   });
   return serverless(app, {

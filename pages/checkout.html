@@ -149,7 +149,8 @@
     let deliveryMethod = localStorage.getItem('laptop-shop-delivery-method') || 'pickup';
     let selectedPayment = 'contact-owner';
     let isSubmitting = false;
-    const idempotencyKey = `IDEM-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    // Unguessable: the server answers a repeated key with the saved order, contact details included.
+    const idempotencyKey = `IDEM-${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
 
     async function initCheckout() {
       await cart.init();

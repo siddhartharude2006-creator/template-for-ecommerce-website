@@ -47,3 +47,12 @@ test('the Netlify function uses the client IP hook', () => {
   const source = fs.readFileSync(new URL('../../netlify/functions/api.mjs', import.meta.url), 'utf8');
   assert.match(source, /serverless\(app, \{[^}]*request: applyClientIp/);
 });
+
+test('the Netlify function passes the two-step key and the shared, database-backed stores', () => {
+  const source = fs.readFileSync(new URL('../../netlify/functions/api.mjs', import.meta.url), 'utf8');
+  const auth = /createAuth\(\{([\s\S]*?)\}\)/.exec(source)[1];
+  assert.match(auth, /totpSecret: process\.env\.ADMIN_TOTP_SECRET/);
+  assert.match(auth, /limiter: mongoRateLimiter/);
+  assert.match(auth, /signIns: mongoSignInStore/);
+  assert.match(/createApp\(([\s\S]*?)\}\);/.exec(source)[1], /limiter: mongoRateLimiter/);
+});

@@ -12,14 +12,16 @@ import { createFakeSettingsRepository, createFakeUploadRepository, createFakeOrd
 export const TEST_PASSWORD = 'test-admin-password-123';
 export const TEST_SECRET = 'test-secret-0123456789abcdef';
 
-export async function startTestServer({ products = [], settings = null, authOptions = {}, wrapProductRepository = (r) => r } = {}) {
+export async function startTestServer({ products = [], settings = null, authOptions = {}, wrapProductRepository = (r) => r, limiter, prepareApp = () => {} } = {}) {
   const auth = createAuth({ password: TEST_PASSWORD, secret: TEST_SECRET, ...authOptions });
   const app = createApp(wrapProductRepository(createFakeProductRepository(products)), {
     auth,
     settingsRepository: createFakeSettingsRepository(settings),
     uploadRepository: createFakeUploadRepository(),
     orderRepository: createFakeOrderRepository(),
+    limiter,
   });
+  prepareApp(app);
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -56,6 +58,7 @@ export async function startTestServer({ products = [], settings = null, authOpti
   return {
     api,
     login,
+    app,
     auth,
     baseUrl,
     close: () => new Promise((resolve) => server.close(resolve)),

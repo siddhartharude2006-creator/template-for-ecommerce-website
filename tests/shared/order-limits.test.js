@@ -23,3 +23,26 @@ test('maxOrderQty: services capped at the limit, products at min(stock, limit), 
   assert.equal(maxOrderQty({ category: 'laptop' }), 0);
   assert.equal(maxOrderQty({ category: 'laptop', stock: -3 }), 0);
 });
+
+test('no code path can label an order as paid: the shop has no online payments', () => {
+  for (const file of ['services/orders.js', 'server/src/routes/orders.js']) {
+    const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(source, /['"`]Paid/, file);
+  }
+});
+
+test('checkout and server accept the same ways of writing an Indian mobile number', () => {
+  const pattern = (file) => {
+    const line = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').split('\n').find((l) => l.includes('[6-9]\\d{9}$/.test'));
+    return new RegExp(/\/(\^.*?\$)\//.exec(line)[1]);
+  };
+  const client = pattern('services/forms.js');
+  const server = pattern('server/src/routes/orders.js');
+  const good = ['9876543210', '09876543210', '+91 98765 43210', '98765-43210', '+91 (0) 98765 43210', '0091 98765 43210'];
+  const bad = ['1234567890', '987654321', '98765432101', '020 2612 3456'];
+  for (const phone of [...good, ...bad]) {
+    const ok = good.includes(phone);
+    assert.equal(client.test(phone.replace(/[\s()-]/g, '')), ok, `checkout: ${phone}`);
+    assert.equal(server.test(phone.replace(/\D/g, '')), ok, `server: ${phone}`);
+  }
+});
