@@ -9,7 +9,7 @@ merged or deployed until the owner says so.
 |---|---|---|---|
 | 1 | 26 Dec | security-engineer | Two-factor admin login, access rules, abuse limits |
 | 2 | 27 Dec | backend-developer | Error tracking, real health checks, clear API errors |
-| 3 | 28 Dec | ui-ux-designer | Finish and verify the colourful 3D redesign |
+| 3 | 28 Dec | ui-ux-designer | Finish and verify the colourful 3D redesign; Admin → Reviews; honest warranty text (the owner asked for these two, see `BACKLOG.md`) |
 | 4 | 29 Dec | database-engineer | Indexes, connection pooling, duplicate-order race |
 | 5 | 30 Dec | frontend-developer | Toast messages, clear form errors, filters and search |
 | 6 | 31 Dec | performance-engineer | CDN caching, code split by page, images, speed |
