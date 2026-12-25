@@ -6,6 +6,8 @@ if (checkSession()) {
 
 const form = document.getElementById('admin-login-form');
 const passwordInput = document.getElementById('admin-password');
+const codeField = document.getElementById('login-code-field');
+const codeInput = document.getElementById('admin-code');
 const toggleBtn = document.getElementById('toggle-login-password');
 const errorEl = document.getElementById('login-error');
 const noticeEl = document.getElementById('login-notice');
@@ -47,11 +49,21 @@ form?.addEventListener('submit', async (e) => {
     return;
   }
 
+  const code = codeInput?.value.trim() || '';
+  if (codeField && !codeField.hidden && !code) {
+    if (errorEl) {
+      errorEl.textContent = 'Please enter the 6-digit code from your authenticator app.';
+      errorEl.hidden = false;
+    }
+    codeInput?.focus();
+    return;
+  }
+
   submitBtn.disabled = true;
   submitBtn.textContent = 'Signing in...';
 
   try {
-    await login(password);
+    await login(password, code);
     const redirectTo = sessionStorage.getItem('admin_redirect_after_login');
     sessionStorage.removeItem('admin_redirect_after_login');
     window.location.replace(redirectTo || '/admin/dashboard.html');
@@ -60,7 +72,13 @@ form?.addEventListener('submit', async (e) => {
       errorEl.textContent = err.message || 'Sign in failed.';
       errorEl.hidden = false;
     }
-    passwordInput?.focus();
+    if (codeField && ['otp_required', 'otp_invalid'].includes(err.code)) {
+      codeField.hidden = false;
+      codeInput.value = '';
+      codeInput.focus();
+    } else {
+      passwordInput?.focus();
+    }
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'Sign In';

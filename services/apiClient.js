@@ -79,6 +79,7 @@ async function request(path, options = {}) {
     const err = new Error(message);
     err.status = res.status;
     err.errors = data?.errors;
+    err.code = data?.code;
     throw err;
   }
 
@@ -124,15 +125,31 @@ export const apiClient = {
   deleteProduct(slug) {
     return request(`/api/products/${encodeURIComponent(slug)}`, { method: 'DELETE' });
   },
-  /** Sign in; stores the token used by every later write. */
-  async login(password) {
+  /** Sign in; stores the token used by every later write. `code` is only needed with two-step sign-in on. */
+  async login(password, code) {
     const { token, expiresAt } = await request('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password, code }),
     });
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(TOKEN_EXPIRES_KEY, String(expiresAt));
     return { token, expiresAt };
+  },
+  /** Admin: { twoFactor: 'on' | 'off' | 'invalid' }. */
+  getSignInStatus() {
+    return request('/api/auth/me', { auth: true });
+  },
+  /** Admin: recent sign-ins and failed attempts, newest first. */
+  listSignIns() {
+    return request('/api/auth/sign-ins', { auth: true });
+  },
+  /** Admin: a new authenticator-app key. The server doesn't keep it. */
+  newTwoFactorKey() {
+    return request('/api/auth/two-factor/new-key', { method: 'POST' });
+  },
+  /** Admin: does this code match this key? */
+  testTwoFactorCode(secret, code) {
+    return request('/api/auth/two-factor/test', { method: 'POST', body: JSON.stringify({ secret, code }) });
   },
   /**
    * Upload a product photo (data URL from the admin's WebP compressor).

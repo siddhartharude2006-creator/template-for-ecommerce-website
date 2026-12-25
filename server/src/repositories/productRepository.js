@@ -96,7 +96,7 @@ export async function update(slug, data) {
     const payload = { ...data };
     delete payload.slug; // slug changes go through a dedicated rename, not a plain update
     const doc = await Product.findOneAndUpdate({ slug }, payload, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
       context: 'query',
     }).lean();
@@ -113,7 +113,7 @@ export async function remove(slug) {
 
 export async function updateStock(slug, quantity) {
   const stock = Math.max(0, Math.floor(Number(quantity) || 0));
-  const doc = await Product.findOneAndUpdate({ slug }, { stock }, { new: true }).lean();
+  const doc = await Product.findOneAndUpdate({ slug }, { stock }, { returnDocument: 'after' }).lean();
   return doc ? toPlain(doc) : null;
 }
 
@@ -126,14 +126,14 @@ export async function decrementStock(slug, qty) {
   const doc = await Product.findOneAndUpdate(
     { slug: String(slug), stock: { $gte: qty } },
     { $inc: { stock: -qty } },
-    { new: true }
+    { returnDocument: 'after' }
   ).lean();
   return doc ? toPlain(doc) : null;
 }
 
 /** Put `qty` units back (undo a decrementStock when the order can't be saved). */
 export async function restoreStock(slug, qty) {
-  const doc = await Product.findOneAndUpdate({ slug: String(slug) }, { $inc: { stock: qty } }, { new: true }).lean();
+  const doc = await Product.findOneAndUpdate({ slug: String(slug) }, { $inc: { stock: qty } }, { returnDocument: 'after' }).lean();
   return doc ? toPlain(doc) : null;
 }
 

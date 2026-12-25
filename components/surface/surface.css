@@ -1,0 +1,158 @@
+/**
+ * Storefront surfaces — page backdrops, section bands, cards, detail stage
+ * Loaded by main.js only, so the admin panel (which shares global.css) is
+ * not affected. Colours come from the active .hue-* scope.
+ */
+
+/* ---------- Page backdrop ---------- */
+.c-page {
+  background: linear-gradient(180deg, var(--hue-soft) 0, #fff 34rem);
+}
+.c-page > section.bg-gray-50 {
+  background: linear-gradient(180deg, #fff 0%, var(--hue-soft) 100%);
+}
+.c-page > #product-gallery { padding-top: var(--space-6); }
+
+/* Text on tinted surfaces needs a darker grey than on white */
+main .text-gray-500,
+main .form-help { color: var(--color-neutral-600); }
+main .text-error,
+main .form-error { color: #B91C1C; }
+main .form-input::placeholder { color: var(--color-neutral-500); }
+
+/* ---------- Section bands (home) ---------- */
+.c-band {
+  position: relative;
+  isolation: isolate;
+}
+.c-band--tint {
+  background:
+    radial-gradient(38rem 26rem at 8% 0%, var(--hue-soft) 0%, transparent 70%),
+    radial-gradient(34rem 26rem at 96% 100%, var(--hue-soft) 0%, transparent 70%),
+    #fff;
+}
+.c-band--solid { background: var(--hue-soft); }
+/* A folded edge: the band tucks under the one above it */
+.c-band--fold::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(28px, 5vw, 72px);
+  background: linear-gradient(180deg, rgb(11 29 58 / 0.13), rgb(11 29 58 / 0));
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+/* ---------- Cards ---------- */
+main .card {
+  border-color: rgb(11 29 58 / 0.1);
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 2px 0 rgb(11 29 58 / 0.08), 0 14px 28px -18px rgb(11 29 58 / 0.35);
+}
+/* Checkout, account and receipts stay calm: colour is one edge, no lift */
+main:not(.c-page):not(.c-home) .card { border-top: 4px solid var(--color-accent); }
+main:not(.c-home) .card:not(.c-service):hover { transform: none; }
+
+.c-review {
+  background: linear-gradient(180deg, #fff 0%, var(--hue-soft) 100%);
+  height: 100%;
+}
+main .c-review { border-bottom: 5px solid var(--hue); }
+.c-review .text-warning {
+  color: var(--color-marigold-deep);
+  letter-spacing: 0.12em;
+  font-size: var(--font-size-lg);
+}
+.c-review .text-gray-600 { color: var(--color-neutral-700); }
+
+/* ---------- Service cards ---------- */
+main .c-service { border-top: 5px solid var(--hue); }
+.c-service__name { font-size: var(--font-size-xl); }
+.c-service .badge-info { background: var(--hue-soft); color: var(--hue-deep); }
+
+/* Spacing helpers the checkout, account, contact and receipt markup already
+   uses but global.css never defined (their cards had no inner padding) */
+main .p-1 { padding: var(--space-1); }
+main .p-3 { padding: var(--space-3); }
+main .p-6 { padding: var(--space-6); }
+main .space-y-6 > * + * { margin-top: var(--space-6); }
+main .space-y-8 > * + * { margin-top: var(--space-8); }
+
+/* ---------- Panels: filters, forms, store card ---------- */
+#laptop-filter-controls {
+  background: #fff;
+  border-color: rgb(11 29 58 / 0.12);
+  border-top: 4px solid var(--hue);
+  box-shadow: 0 14px 28px -20px rgb(11 29 58 / 0.4);
+}
+.c-panel {
+  padding: var(--space-6);
+  background: #fff;
+  border: 1px solid rgb(11 29 58 / 0.1);
+  border-top: 5px solid var(--hue);
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 2px 0 rgb(11 29 58 / 0.08), 0 24px 40px -28px rgb(11 29 58 / 0.45);
+}
+.c-store {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: #fff;
+  background-color: var(--color-primary);
+  background-image:
+    radial-gradient(24rem 14rem at 12% 0%, rgb(44 201 220 / 0.35), transparent 70%),
+    radial-gradient(24rem 14rem at 90% 100%, rgb(255 122 89 / 0.32), transparent 70%),
+    var(--gradient-navy);
+}
+.c-store h3 { color: #fff; font-size: var(--font-size-2xl); }
+.c-store p { color: #E2E8F0; }
+
+/* ---------- Product detail ---------- */
+.c-stage {
+  align-self: start;
+  padding: clamp(1rem, 3vw, 2.25rem);
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(circle at 30% 15%, rgb(255 255 255 / 0.65), transparent 55%),
+    var(--hue);
+  box-shadow: 0 6px 0 var(--hue-deep), 0 30px 44px -30px rgb(11 29 58 / 0.6);
+}
+.c-stage > img {
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 8px 0 rgb(11 29 58 / 0.85), 0 34px 40px -18px rgb(11 29 58 / 0.55);
+}
+.c-stage { isolation: isolate; }
+.c-stage > img[src*='placeholder'],
+.c-stage > img[src^='data:image/svg'] { background: transparent; mix-blend-mode: luminosity; }
+.c-stage .thumb[aria-pressed='true'] { border: 2px solid var(--color-primary); }
+#specs-table tr:nth-child(odd) { background: var(--hue-soft); }
+#specs-table td { border-color: transparent; }
+#use-cases-tags .badge,
+#detail-trust-badges .badge-info { background: var(--color-aqua-deep); }
+#detail-discount-badge { background: var(--color-pink-deep); }
+#detail-header .text-xl { font-family: var(--font-family-heading); font-size: var(--font-size-3xl); }
+
+/* ---------- Info pages ---------- */
+.c-page .faq-accordion .faq-item,
+.c-page #policy .container > .mb-6,
+.c-page #policy .container > .mb-6 ~ div {
+  max-width: 52rem;
+  margin: 0 auto var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: #fff;
+  border: 1px solid rgb(11 29 58 / 0.1);
+  border-left: 5px solid var(--hue);
+  border-radius: var(--radius-xl);
+}
+.c-page #policy h3 { font-size: var(--font-size-xl); }
+.c-page #about .bg-white { border-bottom: 5px solid var(--hue); border-radius: var(--radius-2xl); }
+.c-page #about h3 { font-size: var(--font-size-xl); }
+.c-page #contact h2,
+.c-page #contact h3 { font-size: var(--font-size-2xl); }
+.c-page #contact #map { background: #fff; border-top: 5px solid var(--hue); }
+
+.c-page .faq-accordion .faq-question { min-height: 44px; }
+
+/* Icons drawn without a stroke colour in contact.html */
+.c-page #contact svg:not([stroke]) { stroke: currentColor; }

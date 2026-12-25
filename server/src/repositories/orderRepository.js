@@ -72,7 +72,7 @@ export const mongoOrderRepository = {
     const doc = await Order.findOneAndUpdate(
       { id },
       { fulfilment, completedAt: fulfilment === 'done' ? new Date() : null },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     return toPlain(doc);
   },

@@ -49,8 +49,23 @@
               Show
             </button>
           </div>
-          <span id="login-error" class="c-admin-field__error" role="alert" hidden></span>
         </div>
+
+        <div class="c-admin-field mb-4" id="login-code-field" hidden>
+          <label class="c-admin-field__label" for="admin-code">6-digit code from your authenticator app</label>
+          <input
+            id="admin-code"
+            name="code"
+            type="text"
+            class="c-admin-field__input"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="7"
+            placeholder="123456"
+          >
+        </div>
+
+        <p id="login-error" class="c-admin-field__error mb-4" role="alert" hidden></p>
 
         <button type="submit" id="login-submit" class="c-admin-btn c-admin-btn--primary w-full">
           Sign In

@@ -10,6 +10,7 @@ import { mongoProductRepository } from './repositories/productRepository.js';
 import { mongoSettingsRepository } from './repositories/settingsRepository.js';
 import { mongoUploadRepository } from './repositories/uploadRepository.js';
 import { mongoOrderRepository } from './repositories/orderRepository.js';
+import { mongoSignInStore } from './repositories/signInRepository.js';
 import { createAuth } from './auth.js';
 
 const PORT = Number(process.env.PORT) || 4000;
@@ -24,6 +25,8 @@ async function main() {
   const auth = createAuth({
     password: process.env.ADMIN_PASSWORD,
     secret: process.env.SESSION_SECRET,
+    totpSecret: process.env.ADMIN_TOTP_SECRET,
+    signIns: mongoSignInStore,
   });
 
   await connectDb(process.env.MONGODB_URI);

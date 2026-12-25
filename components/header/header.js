@@ -17,6 +17,7 @@ export function initHeader(root = document) {
 
   function openMenu() {
     mobileMenu.hidden = false;
+    header.classList.add('is-menu-open'); // lifts the menu above the page overlay
     overlay.hidden = false;
     document.body.style.overflow = 'hidden';
     menuToggle.setAttribute('aria-expanded', 'true');
@@ -26,6 +27,7 @@ export function initHeader(root = document) {
 
   function closeMenu() {
     mobileMenu.hidden = true;
+    header.classList.remove('is-menu-open');
     overlay.hidden = true;
     document.body.style.overflow = '';
     menuToggle.setAttribute('aria-expanded', 'false');
@@ -51,6 +53,11 @@ export function initHeader(root = document) {
       }
     });
   }
+
+  // Mark the current section so its nav key lights up
+  header.querySelectorAll('.c-header__nav-link').forEach((link) => {
+    if (link.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
+  });
 
   const cartToggle = header.querySelector('[data-component="cart-toggle"]');
   if (cartToggle) {

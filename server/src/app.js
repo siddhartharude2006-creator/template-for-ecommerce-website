@@ -11,6 +11,7 @@ import { createProductsRouter } from './routes/products.js';
 import { createSettingsRouter } from './routes/settings.js';
 import { createUploadsRouter } from './routes/uploads.js';
 import { createOrdersRouter } from './routes/orders.js';
+import { createMemoryRateLimiter } from './rateLimit.js';
 
 const UNSAFE_KEY = /^\$|^(__proto__|constructor|prototype)$/;
 
@@ -36,17 +37,27 @@ function rejectUnsafeKeys(req, res, next) {
  * @param options.auth        required — from createAuth(); there is no way to
  *                            build the app with unprotected write routes
  * @param options.settingsRepository / options.uploadRepository / options.orderRepository
+ * @param options.limiter     counts orders per visitor (see src/rateLimit.js);
+ *                            serverless hosts must pass the MongoDB one
  */
 export function createApp(
   repository,
-  { corsOrigins = [], auth, settingsRepository, uploadRepository, orderRepository, trustProxy = false } = {}
+  {
+    corsOrigins = [],
+    auth,
+    settingsRepository,
+    uploadRepository,
+    orderRepository,
+    limiter = createMemoryRateLimiter(),
+    trustProxy = false,
+  } = {}
 ) {
   if (!auth) throw new Error('createApp requires an auth object (see src/auth.js).');
   if (!settingsRepository || !uploadRepository || !orderRepository) {
     throw new Error('createApp requires settingsRepository, uploadRepository and orderRepository.');
   }
   const app = express();
-  if (trustProxy) app.set('trust proxy', 1); // so login rate-limiting sees the real client IP
+  if (trustProxy) app.set('trust proxy', 1); // so login and order limits see the real client IP
   app.disable('x-powered-by');
 
   // netlify.toml's [[headers]] rules don't apply to Function responses, so
@@ -78,7 +89,7 @@ export function createApp(
   app.use('/api/settings', createSettingsRouter(settingsRepository, auth));
   app.use(
     '/api/orders',
-    createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository }, auth)
+    createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository, limiter }, auth)
   );
 
   // 404 for anything else under /api

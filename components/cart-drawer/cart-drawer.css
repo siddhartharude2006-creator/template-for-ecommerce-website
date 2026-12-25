@@ -68,8 +68,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4);
-  border-bottom: 1px solid var(--color-neutral-200);
+  padding: var(--space-3) var(--space-4);
+  background: var(--gradient-navy);
+  border-bottom: 5px solid var(--color-marigold);
   flex-shrink: 0;
 }
 
@@ -77,14 +78,17 @@
   font-family: var(--font-family-heading);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
+  color: #fff;
 }
 
-.c-cart-drawer__close {
-  min-width: 40px;
-  height: 40px;
+.c-cart-drawer .c-cart-drawer__close {
+  min-width: 44px;
+  height: 44px;
   padding: var(--space-2);
+  color: #fff;
 }
+.c-cart-drawer .c-cart-drawer__close:hover { background: rgb(255 255 255 / 0.15); }
+.c-cart-drawer .c-cart-drawer__close:focus-visible { outline-color: var(--color-marigold); }
 
 /* Content */
 .c-cart-drawer__content {
@@ -149,8 +153,8 @@
 }
 
 .c-cart-drawer__qty-btn {
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   border: none;
   background: var(--color-neutral-100);
   color: var(--color-primary);
@@ -164,7 +168,7 @@
 
 .c-cart-drawer__qty-input {
   width: 42px;
-  height: 30px;
+  height: 44px;
   border: none;
   text-align: center;
   font-size: var(--font-size-sm);
@@ -189,10 +193,11 @@
 .c-cart-drawer__item-remove {
   border: none;
   background: transparent;
-  color: var(--color-error);
-  font-size: var(--font-size-xs);
+  color: #B91C1C;
+  font-size: var(--font-size-sm);
   cursor: pointer;
-  padding: 2px 4px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
 }
 
 .c-cart-drawer__item-remove:hover {
@@ -227,6 +232,7 @@
 /* Summary */
 .c-cart-drawer__summary {
   padding: var(--space-4);
+  background: var(--color-marigold-soft);
   border-top: 1px solid var(--color-neutral-200);
   flex-shrink: 0;
 }
@@ -297,6 +303,7 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3);
+  background: #fff;
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-lg);
   cursor: pointer;
@@ -326,7 +333,7 @@
 .c-cart-drawer__delivery-option-desc {
   display: block;
   font-size: var(--font-size-xs);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-600);
   margin-top: var(--space-1);
 }
 
