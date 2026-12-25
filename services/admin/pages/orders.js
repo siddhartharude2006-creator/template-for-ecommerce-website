@@ -8,6 +8,9 @@ import { initAdminShell } from '../../../components/admin/admin-shell/admin-shel
 import { showToast } from '../../../components/admin/toast/toast.js';
 import { apiClient, isBackendConfigured } from '../../apiClient.js';
 import { escapeHtml, formatCurrency } from '../../utils.js';
+import { config } from '../../config.js';
+import { loadSettings } from '../settingsStore.js';
+import { confirmOnWhatsappUrl, openOrdersFromSamePhone } from '../orderContact.js';
 
 const PAYMENT_LABELS = {
   'contact-owner': 'Pay at shop / on delivery',
@@ -20,7 +23,7 @@ const when = (iso) =>
     ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
     : '';
 
-function orderCard(order) {
+function orderCard(order, allOrders) {
   const done = order.fulfilment === 'done';
   const items = (order.items || [])
     .map((i) => `<li>${escapeHtml(i.name)} × ${Number(i.qty)} — ${formatCurrency(Number(i.price) * Number(i.qty))}</li>`)
@@ -31,6 +34,8 @@ function orderCard(order) {
       ? `Delivery to ${escapeHtml(a.street)}, ${escapeHtml(a.city)} ${escapeHtml(a.pinCode)}`
       : 'Store pickup';
   const phone = escapeHtml(order.customer?.phone || '');
+  const samePhone = done ? 0 : openOrdersFromSamePhone(order, allOrders);
+  const whatsappUrl = done ? '' : confirmOnWhatsappUrl(order, config.shop.name);
   return `
     <article class="c-admin-order ${done ? 'c-admin-order--done' : ''}" data-order="${escapeHtml(order.id)}">
       <div class="c-admin-order__head">
@@ -38,11 +43,15 @@ function orderCard(order) {
           <h2 class="c-admin-order__id">${escapeHtml(order.id)}
             <span class="c-admin-badge ${done ? 'c-admin-badge--ok' : 'c-admin-badge--warn'}">${done ? 'Done' : 'To do'}</span>
             ${order.highValueConfirmation ? '<span class="c-admin-badge c-admin-badge--danger">Confirm by phone</span>' : ''}
+            ${samePhone > 1 ? `<span class="c-admin-badge c-admin-badge--warn">${samePhone} open orders from this phone</span>` : ''}
           </h2>
           <p class="c-admin-order__meta">Placed ${escapeHtml(when(order.createdAt))}${done && order.completedAt ? ` · Done ${escapeHtml(when(order.completedAt))}` : ''}</p>
         </div>
+        <div class="flex flex-wrap gap-2">
+        ${whatsappUrl ? `<a class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer">Confirm on WhatsApp</a>` : ''}
         <button type="button" class="c-admin-btn ${done ? 'c-admin-btn--outline' : 'c-admin-btn--primary'} c-admin-btn--sm"
           data-set="${done ? 'open' : 'done'}" data-id="${escapeHtml(order.id)}">${done ? 'Reopen' : 'Mark as Done'}</button>
+        </div>
       </div>
       <div class="c-admin-order__grid">
         <div>
@@ -80,7 +89,7 @@ if (initAdminShell('orders')) {
     for (const key of Object.keys(counts)) document.getElementById(`count-${key}`).textContent = `(${counts[key]})`;
     const shown = orders.filter((o) => filter === 'all' || (filter === 'done') === (o.fulfilment === 'done'));
     listEl.innerHTML = shown.length
-      ? shown.map(orderCard).join('')
+      ? shown.map((o) => orderCard(o, orders)).join('')
       : `<div class="c-admin-panel"><p class="m-0 text-gray-500">${
           filter === 'open' ? 'No orders waiting. New orders appear here.' : 'Nothing here yet.'
         }</p></div>`;
@@ -89,7 +98,9 @@ if (initAdminShell('orders')) {
   const load = async () => {
     noteEl.textContent = 'Loading orders…';
     try {
-      orders = (await apiClient.listOrders()) || [];
+      // The shop name goes into the WhatsApp message; loadSettings keeps the built-in one if it fails.
+      const [list] = await Promise.all([apiClient.listOrders(), loadSettings()]);
+      orders = list || [];
       noteEl.textContent = orders.length >= 500 ? 'Showing the 500 most recent orders.' : '';
       render();
     } catch (err) {
