@@ -15,6 +15,7 @@
 import serverless from 'serverless-http';
 import { createApp } from '../../server/src/app.js';
 import { connectDb } from '../../server/src/db.js';
+import { applyClientIp } from '../../server/src/clientIp.js';
 import { createAuth } from '../../server/src/auth.js';
 import { mongoProductRepository } from '../../server/src/repositories/productRepository.js';
 import { mongoSettingsRepository } from '../../server/src/repositories/settingsRepository.js';
@@ -52,7 +53,10 @@ function buildHandler() {
     orderRepository: mongoOrderRepository,
     trustProxy: true, // Netlify's edge sets X-Forwarded-For
   });
-  return serverless(app, { basePath: BASE_PATH });
+  return serverless(app, {
+    basePath: BASE_PATH,
+    request: applyClientIp,
+  });
 }
 
 export async function handler(event, context) {
