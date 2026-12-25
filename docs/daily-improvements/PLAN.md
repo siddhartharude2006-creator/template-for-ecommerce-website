@@ -47,7 +47,7 @@ each one means for this project:
 
 ## Backlog
 
-_Being prepared; until it appears here, research your own._
+54 checked improvements, grouped by day: see `BACKLOG.md`.
 
 ## Ideas for the owner
 
