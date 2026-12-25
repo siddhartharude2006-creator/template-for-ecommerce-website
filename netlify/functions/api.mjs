@@ -56,6 +56,7 @@ function buildHandler() {
   return serverless(app, {
     basePath: BASE_PATH,
     request: applyClientIp,
+    binary: ['image/*'], // product photos: sent as bytes, not mangled as UTF-8 text
   });
 }
 
