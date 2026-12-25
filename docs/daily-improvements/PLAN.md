@@ -18,6 +18,9 @@ merged or deployed until the owner says so.
 | 9 | 3 Jan | seo-specialist | Local search, product data, content |
 | 10 | 4 Jan | devops-engineer | CI, dependency updates, feature flags, staging, final summary |
 
+The focus is a starting point, not a limit. Every run researches first and must also deliver
+improvements it found itself (see `RUNBOOK.md` and `RESEARCH.md`).
+
 ## Production-readiness checklist
 
 The owner asked for these 16 points (from a "make my app production ready" list). What
@@ -45,6 +48,12 @@ each one means for this project:
 ## Backlog
 
 _Being prepared; until it appears here, research your own._
+
+## Ideas for the owner
+
+Bigger ideas that need a decision, money, an account or real shop facts.
+
+_None yet._
 
 ## Progress log
 
