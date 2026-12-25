@@ -9,6 +9,16 @@
 
 > **Tip:** If you use Chrome or Edge, click **Connect Shop Folder** in the top bar once and pick your shop folder so saves go straight into your project folder automatically.
 
+### Two-step sign-in (recommended, live website only)
+With this on, a stolen password is not enough to get into your shop.
+1. Open **Settings & Backup → Two-Step Sign-In** and click **Create My Setup Key**.
+2. Add the key to an authenticator app on your phone, then type the 6-digit code to test it.
+3. In Netlify, open your site's **Environment variables**, add `ADMIN_TOTP_SECRET` with exactly the value shown in the last step, and redeploy.
+
+Keep a copy of that value somewhere safe. **Lost your phone?** Delete `ADMIN_TOTP_SECRET` in Netlify and redeploy; your password alone works again.
+
+**Recent Sign-Ins** on the same page lists who signed in or tried to. "Right password, wrong code" or "Right password, no code entered", when it wasn't you, means someone knows your password: change `ADMIN_PASSWORD` in Netlify and redeploy. That also signs everyone out.
+
 ---
 
 ## 2. Add or Edit a Product
@@ -24,6 +34,11 @@
 1. Open **Quick Stock** from the menu.
 2. Type the new stock number in any row (or press **Enter** on a row).
 3. Click **Save All Changes** at the top right.
+
+---
+
+## Orders: check before you set a laptop aside
+Click **Confirm on WhatsApp** on an order to open a chat with the customer, with the order details and a request to reply YES already typed. A label such as **3 open orders from this phone** points out possible duplicate or fake orders.
 
 ---
 

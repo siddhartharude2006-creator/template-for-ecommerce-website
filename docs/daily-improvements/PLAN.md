@@ -53,11 +53,32 @@ each one means for this project:
 
 Bigger ideas that need a decision, money, an account or real shop facts.
 
-_None yet._
+- **Turn on two-step sign-in** (free, about 5 minutes; recommended). Steps are in `docs/admin-quickstart.md`.
+- **Say what is checked on every laptop.** Large sellers publish a named list of checks, and buying guides tell customers to ask about the serial number, BIOS password and company lock. If you send the real list, a later run can add it to each laptop page. (day 1)
+- **Verify phone numbers with a text-message code at checkout.** It would stop more fake orders, but costs money per message. Recommendation: use the free WhatsApp confirmation first and see if fake orders are really a problem. (day 1)
 
 ## Progress log
 
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
 
-_No runs yet._
+### Day 1 — 26 December 2026 — security
+
+**From the checklist**
+- Point 9, two-factor login: built, off until the owner sets `ADMIN_TOTP_SECRET`. The key is tested in the admin first, and a mistyped value leaves it off.
+- Point 10, access rules: a test lists all 19 API routes as public or admin-only and fails if a new route isn't classified.
+- Point 11, webhook signatures: no webhooks exist in the code; nothing to add.
+
+**From today's research** (`RESEARCH.md`)
+- "Confirm on WhatsApp" and "N open orders from this phone" in Admin → Orders.
+- Recent Sign-Ins in Admin → Settings, 30 days.
+- Impossible phone numbers refused; checkout accepts more real ways of writing one.
+- Login and order limits count IPv6 visitors by /64 block.
+
+**From the backlog:** all five security items: order limits (10 an hour per visitor, 5 a day per phone), no "paid" orders from the browser, a login lock that holds against simultaneous guesses, a new password signs everyone out, and a Content-Security-Policy.
+
+**Checked:** root and server tests, including the counters on a real MongoDB 8; lint; both builds; the function bundle. In Chromium, the built site with the policy and the bundled function: every storefront and admin page at 375, 768 and 1440 px, ordering, sign-in with two-step off and on, photo upload, and backup and restore. An independent QA pass found seven problems, and three more in the first round of fixes; all were fixed.
+
+**Not checked:** the live site, a real Netlify deployment, Safari and Firefox, and a real authenticator app. Netlify's own toolbar on preview links may be blocked by the policy; visitors never see that toolbar.
+
+**Owner:** you will have to sign in to the admin once more after this is deployed. Turning on two-step sign-in is optional.

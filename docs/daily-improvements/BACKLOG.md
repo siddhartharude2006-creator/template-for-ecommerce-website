@@ -6,21 +6,36 @@ may have moved. Research findings (`RESEARCH.md`) count as much as this list.
 
 ## Security (day 1)
 
-- [ ] **Limit how many orders one visitor can place, because each order removes stock** (high value, size M)
+- [x] **Limit how many orders one visitor can place, because each order removes stock** (high value, size M)
   - Today: router.post('/') in server/src/routes/orders.js:76 has no limit, and no rate limiter is mounted in server/src/app.js:63-82. Each fake order takes real units out of stock (orders.js:124-133), with no undo in the admin. Lines are not merged by product (61-68), so one request can hold 20 lines of the same product at 10 each, bypassing the limit of 10. A short script could mark the whole shop sold out. The visitor IP is already read safely (server/src/clientIp.js).
   - Change: Merge duplicate product lines before checking MAX_QTY. Add an injected rate-limit store in the style of loginAttemptRepository: an atomic $inc upsert with an expiring row, in memory for tests. Allow roughly 10 new orders per hour per IP plus a smaller limit per phone number, since mobile networks share IPs. Do not count repeats of the same order key. Return 429 with the shop's phone or WhatsApp.
-- [ ] **Anyone can create an order labelled 'Paid & Confirmed' without paying** (high value, size S)
+- [x] **Anyone can create an order labelled 'Paid & Confirmed' without paying** (high value, size S)
   - Today: server/src/routes/orders.js:55-56 accepts any lowercase word as the payment method, line 119 treats everything except contact-owner, cod and pickup as paid online, and line 140 stores 'Paid & Confirmed'. The admin Orders page shows that status (services/admin/pages/orders.js:55). The shop has no payment gateway and offers only contact-owner (services/payments.js:8-18), so a direct request with 'upi' tells the owner a laptop is already paid for.
   - Change: Accept only contact-owner, plus cod and pickup for compatibility, and reject anything else with 400. Always store a pay-on-delivery-or-pickup status; a paid status must never come from the browser. Remove the same logic from the static path in services/orders.js:148-157. Test that 'upi' and 'card' are rejected.
-- [ ] **Make the admin login lockout hold against many guesses sent at once** (medium value, size S)
+- [x] **Make the admin login lockout hold against many guesses sent at once** (medium value, size S)
   - Today: server/src/auth.js:89-105 reads the failure count, adds one in memory and writes it back, and server/src/repositories/loginAttemptRepository.js:24-30 stores that absolute number. Wrong passwords sent at the same moment all read the same count, so more than 5 get through. The rest is sound: constant-time comparison (auth.js:20-24), signed expiring tokens and lockout per visitor.
   - Change: Add an atomic recordFailure(ip) using findOneAndUpdate with $inc and upsert that returns the new count. Reserve the attempt before comparing the password and clear it on success. Keep the in-memory store in step. Test that 20 simultaneous wrong logins evaluate at most 5 passwords.
-- [ ] **Changing the admin password should sign out old sessions** (medium value, size S)
+- [x] **Changing the admin password should sign out old sessions** (medium value, size S)
   - Today: Tokens are signed with SESSION_SECRET only and carry just an expiry (server/src/auth.js:60-66), valid for 8 hours (line 45). services/admin/pages/settings.js:134-135 tells the owner to change ADMIN_PASSWORD to change the password. If that is done because a phone was lost or the password leaked, the old token still works for up to 8 hours.
   - Change: Derive the signing key from both existing values, for example HMAC-SHA256(SESSION_SECRET, ADMIN_PASSWORD), so a new password invalidates every token. No new environment variable is needed; the only side effect is one extra sign-in after deploy. Test that a token issued under the old password is rejected.
-- [ ] **Add a Content Security Policy to protect the admin login token** (medium value, size M)
+- [x] **Add a Content Security Policy to protect the admin login token** (medium value, size M)
   - Today: netlify.toml sets three security headers for /* but no Content-Security-Policy. The admin token is kept in localStorage (services/apiClient.js:133), where any injected script could read it, and many files build HTML with innerHTML. The uses I read escape their values, so this is a second layer and not a fix for a known hole. Plain inline scripts exist only in pages/faq.html:145 and five policy pages (such as policy-privacy.html:98), plus one onclick at pages/order-confirmation.html:59. The onclick in booking-form.html is in an unused file, and there are no iframes.
   - Change: Move the FAQ script to a file, delete the policy-page scripts that are empty stubs, and replace the onclick. Then send script-src 'self', object-src 'none', base-uri 'self' and frame-ancestors 'self', with inline styles allowed, images from self, data: and https:, and connect-src including the API address when it is on another host. Start with Report-Only and check every built storefront and admin page before enforcing.
+
+Found on day 1, still open:
+
+- [ ] **A 'Sign out everywhere' button** (medium value, size M)
+  - Today: signing out other devices means changing `ADMIN_PASSWORD` in Netlify and redeploying.
+  - Change: store a "sessions valid after" time in the database and compare it with the time a token was issued.
+- [ ] **Let the owner clear a stuck limit** (low value, size S)
+  - Today: a genuine bulk customer who reaches 5 orders a day has to order by phone or WhatsApp.
+  - Change: a button in Admin → Orders that clears the limit for one phone number.
+- [ ] **Limit traffic at Netlify's edge as well** (low value, size M)
+  - Today: the limits live in the API, so blocked requests still start the function. Netlify documents a per-function `rateLimit` setting, but which plans include it could not be confirmed.
+- [ ] **Plain-language privacy page that matches what the site does** (medium value, size S, suits day 9)
+  - Today: `policies/privacy.md` is generic. India's data-protection rules were notified in November 2025, with most duties due around May 2027. See also "erase a customer's details" under Database.
+- [ ] **'What to check when you collect your laptop' guide** (medium value, size S, suits day 9)
+  - Buying guides tell customers to match the serial number, check for a BIOS password and check for a company management lock. A short checklist would answer that worry, once the owner confirms the shop does these checks.
 
 ## Backend (day 2)
 
