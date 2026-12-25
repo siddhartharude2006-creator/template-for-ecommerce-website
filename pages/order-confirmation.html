@@ -56,7 +56,7 @@
 
         <div class="flex flex-wrap gap-3 pt-4 border-t no-print">
           <button type="button" id="ord-wa-btn" class="btn btn-whatsapp">Confirm Order on WhatsApp</button>
-          <button type="button" onclick="window.print()" class="btn btn-outline">Print Receipt</button>
+          <button type="button" id="ord-print-btn" class="btn btn-outline">Print Receipt</button>
           <a href="/account.html#orders" class="btn btn-secondary">View Order History</a>
           <a href="/laptops.html" class="btn btn-ghost">Continue Shopping</a>
         </div>
@@ -123,6 +123,7 @@
         order.deliveryCharge === 0 ? 'Free' : `₹${order.deliveryCharge.toLocaleString('en-IN')}`;
       document.getElementById('ord-total').textContent = `₹${order.total.toLocaleString('en-IN')}`;
 
+      document.getElementById('ord-print-btn')?.addEventListener('click', () => window.print());
       document.getElementById('ord-wa-btn')?.addEventListener('click', () => {
         const summary = order.items.map((i) => `${i.name} x${i.qty}`).join(', ');
         const msg = `Hi ${config.shop.name}, I've placed order #${order.id} for ${summary} (Total: ₹${order.total.toLocaleString('en-IN')}). Please confirm ${order.deliveryMethod === 'delivery' ? 'delivery' : 'store pickup'}.`;
