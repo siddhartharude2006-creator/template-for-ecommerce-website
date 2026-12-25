@@ -5,14 +5,25 @@
   top: 0;
   z-index: var(--z-sticky);
   background: var(--color-white);
-  border-bottom: 1px solid var(--color-gray-200);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 10px 24px -18px rgb(11 29 58 / 0.55);
+}
+
+/* The menu lives inside the header's stacking context, so without this the
+   dimming overlay covered it and swallowed taps on its links. */
+.c-header.is-menu-open { z-index: var(--z-modal); }
+
+/* Four-hue ribbon: the colour key for the whole shop */
+.c-header::after {
+  content: '';
+  display: block;
+  height: 4px;
+  background: var(--gradient-ribbon);
 }
 
 .c-header__top {
-  background: var(--color-gray-50);
-  border-bottom: 1px solid var(--color-gray-200);
+  background: var(--gradient-navy);
 }
+.c-header__top a:focus-visible { outline-color: var(--color-marigold); }
 
 .c-header__top-content {
   padding: var(--space-2) 0;
@@ -28,13 +39,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-gray-700);
+  color: #fff;
   transition: color var(--transition-fast);
 }
 
 .c-header__phone:hover,
 .c-header__whatsapp:hover {
-  color: var(--color-primary);
+  color: var(--color-marigold);
   text-decoration: none;
 }
 
@@ -42,13 +53,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  color: var(--color-gray-500);
+  color: #CBD5E1;
   min-width: 0;
   flex-shrink: 1;
 }
 
 .c-header__main {
-  padding: var(--space-4) 0;
+  padding: var(--space-3) 0;
 }
 
 .c-header__main-content {
@@ -61,6 +72,7 @@
 }
 
 .c-header__logo {
+  min-height: 48px;
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
@@ -69,11 +81,20 @@
   min-width: 0;
 }
 
+/* Logo sits on a small keycap */
 .c-header__logo-icon {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  padding: 7px;
   color: var(--color-primary);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 65%) var(--color-marigold);
+  border-radius: 0.7rem;
+  box-shadow: 0 4px 0 var(--color-marigold-deep);
 }
 
 .c-header__logo-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -97,7 +118,9 @@
   border-right: none;
 }
 
-.c-header__search-btn {
+.c-header .c-header__search-btn {
+  box-shadow: none; /* sits flush with the field, so no keycap edge */
+  border-radius: 0 0.7rem 0.7rem 0;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
   padding: var(--space-2) var(--space-4);
@@ -152,28 +175,48 @@
 }
 
 .c-header__nav-list {
-  padding: var(--space-3) 0;
+  padding: var(--space-1) 0;
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
 }
 
 .c-header__nav-link {
-  display: block;
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-gray-700);
-  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
   transition: all var(--transition-fast);
 }
 
+/* Each section's own key colour */
+.c-header__nav-link::before,
+.c-header__mobile-nav-link[class*='hue-']::before {
+  content: '';
+  flex-shrink: 0;
+  width: 12px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--hue);
+  box-shadow: 0 3px 0 var(--hue-deep);
+}
+
 .c-header__nav-link:hover {
-  color: var(--color-primary);
-  background: var(--color-gray-50);
+  color: var(--hue-deep);
+  background: var(--hue-soft);
   text-decoration: none;
 }
 
 .c-header__nav-link[aria-current="page"] {
   color: var(--color-primary);
-  background: var(--color-primary-light);
+  background: var(--hue);
+}
+
+.c-header__nav-link[aria-current="page"]::before {
+  background: #fff;
+  box-shadow: 0 3px 0 var(--color-primary);
 }
 
 .c-header__mobile-menu {
@@ -194,6 +237,8 @@
 .c-header__mobile-menu:not([hidden]) {
   transform: translateX(0);
 }
+
+.c-header__mobile-menu { border-top: 6px solid var(--color-coral); }
 
 .c-header__mobile-menu-header {
   display: flex;
@@ -227,10 +272,23 @@
   transition: all var(--transition-fast);
 }
 
-.c-header__mobile-nav-link:hover {
+.c-header__mobile-nav-link[class*='hue-'] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--hue-soft);
   color: var(--color-primary);
-  background: var(--color-gray-50);
+}
+
+.c-header__mobile-nav-link:not(.btn):hover {
+  color: var(--color-primary);
+  background: var(--hue-soft);
   text-decoration: none;
+}
+.c-header__mobile-nav-link.btn {
+  display: flex;
+  justify-content: center;
+  color: #fff;
 }
 
 .c-header__overlay {
@@ -257,7 +315,16 @@
 }
 
 @media (max-width: 767px) {
-  .c-header__nav {
+  .c-header__nav,
+  .c-header__top {
     display: none;
   }
+  /* .hidden-mobile lost to later display rules, so Account, Admin and the
+     hours wrapped the phone header onto extra rows. All are in the menu
+     or the footer pages. */
+  .c-header .hidden-mobile { display: none; }
+  .c-header__main-content { flex-wrap: nowrap; gap: var(--space-2); }
+  .c-header__actions { flex-shrink: 0; gap: var(--space-1); }
+  .c-header__actions .btn { min-width: 44px; padding: var(--space-2); }
+  .c-header__wishlist { font-size: 1.6rem; line-height: 1; color: var(--color-pink-deep); }
 }

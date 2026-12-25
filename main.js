@@ -13,6 +13,8 @@ import './components/condition-badge/condition-badge.css';
 import './components/price-display/price-display.css';
 import './components/trust-badges/trust-badges.css';
 import './components/whatsapp-fab/whatsapp-fab.css';
+import './components/surface/surface.css';
+import './components/keycap/keycap.css';
 import './components/motion/motion.css';
 
 import { initComponents } from './services/components.js';

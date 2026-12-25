@@ -75,13 +75,13 @@
 
 .c-button--whatsapp,
 .c-btn--whatsapp {
-  background-color: #25D366;
+  background-color: #15803D;
   color: var(--color-secondary);
 }
 
 .c-button--whatsapp:hover:not(:disabled),
 .c-btn--whatsapp:hover:not(:disabled) {
-  background-color: #128C7E;
+  background-color: #166534;
 }
 
 .c-button--outline,
@@ -179,4 +179,55 @@
 .c-button-group .c-button:not(:last-child) {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
+}
+
+/* ========================================
+   Pressable 3D edge (storefront)
+   Covers .btn (base in global.css, shared with the admin panel) and .c-btn.
+   Double class selectors so the result does not depend on stylesheet order.
+   ======================================== */
+.btn.btn,
+.c-btn.c-btn {
+  --edge: 0px;
+  min-height: 44px;
+  border-radius: 0.7rem;
+  transition: transform 0.12s ease-out, background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.btn.btn-primary, .btn.btn-accent, .btn.btn-secondary, .btn.btn-whatsapp, .btn.btn-outline,
+.c-btn.c-btn--primary, .c-btn.c-btn--accent, .c-btn.c-btn--secondary, .c-btn.c-btn--whatsapp, .c-btn.c-btn--outline {
+  --edge: 4px;
+  box-shadow: 0 var(--edge) 0 var(--edge-color, var(--color-primary));
+}
+
+.btn.btn-primary, .btn.btn-accent,
+.c-btn.c-btn--primary, .c-btn.c-btn--accent {
+  --edge-color: #03402F;
+  color: #fff;
+  background-color: var(--color-accent);
+}
+.btn.btn-primary:hover:not(:disabled), .btn.btn-accent:hover:not(:disabled),
+.c-btn.c-btn--primary:hover:not(:disabled), .c-btn.c-btn--accent:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+.btn.btn-secondary { --edge-color: #040B1A; }
+.btn.btn-whatsapp, .c-btn.c-btn--whatsapp { --edge-color: #0B3D20; }
+.btn.btn-outline, .c-btn.c-btn--outline, .c-btn.c-btn--secondary { --edge-color: currentColor; }
+.btn.btn-outline:not(:hover), .c-btn.c-btn--outline:not(:hover) { background-color: #fff; }
+
+/* Press: the cap travels down onto its edge */
+.btn.btn:active:not(:disabled),
+.c-btn.c-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 calc(var(--edge) / 4) 0 var(--edge-color, transparent);
+}
+
+.c-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.btn:active:not(:disabled),
+  .c-btn.c-btn:active:not(:disabled) { transform: none; }
 }

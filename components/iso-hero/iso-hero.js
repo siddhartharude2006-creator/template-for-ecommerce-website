@@ -105,6 +105,7 @@ export function initIsoHero(root) {
       if (on && focus) d.focus();
     });
     const focusKey = slides[index]?.dataset.focus;
+    if (focusKey) root.dataset.hue = focusKey; // colour wash follows the category
     panels.forEach((p) => p.classList.toggle('is-focus', p.dataset.isoPanel === focusKey));
     navLinks.forEach((a) => a.classList.toggle('is-current', a.dataset.isoNav === focusKey));
   }

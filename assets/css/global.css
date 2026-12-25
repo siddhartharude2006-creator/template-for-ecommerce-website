@@ -40,6 +40,33 @@
   --color-error: #DC2626;
   --color-info: #1D4ED8;
 
+  /* Category hues (storefront). Each category owns one hue everywhere:
+     laptops = coral, accessories = aqua, services & help = marigold,
+     savings & people (discounts, reviews, wishlist) = pink. Green stays the
+     colour of buying. Contrast rule: navy text on a bright hue, white on a
+     deep hue, deep or navy on a soft tint (all >= 4.5:1). */
+  --color-coral: #FF7A59;
+  --color-coral-deep: #B5330F;
+  --color-coral-soft: #FFEBE4;
+  --color-aqua: #2CC9DC;
+  --color-aqua-deep: #0B6477;
+  --color-aqua-soft: #DFF7FA;
+  --color-marigold: #FFC533;
+  --color-marigold-deep: #855000;
+  --color-marigold-soft: #FFF4D1;
+  --color-pink: #FF7DAE;
+  --color-pink-deep: #AD1457;
+  --color-pink-soft: #FFE7F0;
+
+  /* Four-hue ribbon, hard stops (header, footer) */
+  --gradient-ribbon: linear-gradient(90deg, var(--color-coral) 0 25%, var(--color-marigold) 25% 50%, var(--color-aqua) 50% 75%, var(--color-pink) 75% 100%);
+  --gradient-navy: linear-gradient(160deg, #142D5E 0%, #0B1D3A 60%, #061126 100%);
+
+  /* Active hue: set by the .hue-* classes, read by components */
+  --hue: var(--color-aqua);
+  --hue-deep: var(--color-aqua-deep);
+  --hue-soft: var(--color-aqua-soft);
+
   /* Neutral Scale */
   --color-neutral-50: #F8FAFC;
   --color-neutral-100: #F1F5F9;
@@ -163,6 +190,12 @@
   --z-tooltip: 700;
   --z-toast: 800;
 }
+
+/* Category hue scopes */
+.hue-laptop { --hue: var(--color-coral); --hue-deep: var(--color-coral-deep); --hue-soft: var(--color-coral-soft); }
+.hue-accessory { --hue: var(--color-aqua); --hue-deep: var(--color-aqua-deep); --hue-soft: var(--color-aqua-soft); }
+.hue-service { --hue: var(--color-marigold); --hue-deep: var(--color-marigold-deep); --hue-soft: var(--color-marigold-soft); }
+.hue-people { --hue: var(--color-pink); --hue-deep: var(--color-pink-deep); --hue-soft: var(--color-pink-soft); }
 
 /* ========================================
    Reset & Base Styles
