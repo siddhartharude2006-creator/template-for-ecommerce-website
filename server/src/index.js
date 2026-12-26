@@ -11,13 +11,26 @@ import { mongoSettingsRepository } from './repositories/settingsRepository.js';
 import { mongoUploadRepository } from './repositories/uploadRepository.js';
 import { mongoOrderRepository } from './repositories/orderRepository.js';
 import { mongoSignInStore } from './repositories/signInRepository.js';
+import { mongoProblemStore } from './repositories/problemRepository.js';
 import { createAuth } from './auth.js';
+import { createProblemLog } from './problems.js';
+import { createDatabaseCheck, pingDatabase } from './health.js';
+import { readFile } from 'node:fs/promises';
 
 const PORT = Number(process.env.PORT) || 4000;
 const CORS_ORIGIN = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
+
+/** The settings built into the website; undefined when only server/ is installed here. */
+async function readBuiltInSettings() {
+  try {
+    return JSON.parse(await readFile(new URL('../../content/shop-settings.json', import.meta.url), 'utf8'));
+  } catch {
+    return undefined;
+  }
+}
 
 async function main() {
   // Throws (and the server refuses to start) if ADMIN_PASSWORD / SESSION_SECRET
@@ -38,6 +51,9 @@ async function main() {
     settingsRepository: mongoSettingsRepository,
     uploadRepository: mongoUploadRepository,
     orderRepository: mongoOrderRepository,
+    problems: createProblemLog(mongoProblemStore),
+    databaseWorks: createDatabaseCheck(pingDatabase),
+    defaultSettings: await readBuiltInSettings(),
     trustProxy: process.env.TRUST_PROXY === 'true',
   });
   app.listen(PORT, () => {

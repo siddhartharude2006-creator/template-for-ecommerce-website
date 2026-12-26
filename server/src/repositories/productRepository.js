@@ -20,6 +20,14 @@ export class RepositoryValidationError extends Error {
   }
 }
 
+export class StockChangedError extends Error {
+  constructor(stock) {
+    super(`Stock changed to ${stock} while you were editing.`);
+    this.name = 'StockChangedError';
+    this.stock = stock;
+  }
+}
+
 export class DuplicateSlugError extends Error {
   constructor(slug) {
     super(`A product with slug "${slug}" already exists.`);
@@ -91,15 +99,21 @@ export async function create(data) {
   }
 }
 
-export async function update(slug, data) {
+/**
+ * `expectedStock` (optional, also for updateStock): change the product only
+ * if this many are still in stock; otherwise throws StockChangedError, so an
+ * edit can't undo a sale made in the meantime.
+ */
+export async function update(slug, data, { expectedStock } = {}) {
   try {
     const payload = { ...data };
     delete payload.slug; // slug changes go through a dedicated rename, not a plain update
-    const doc = await Product.findOneAndUpdate({ slug }, payload, {
+    const doc = await Product.findOneAndUpdate(matching(slug, expectedStock), payload, {
       returnDocument: 'after',
       runValidators: true,
       context: 'query',
     }).lean();
+    if (!doc) await refuseIfStockChanged(slug, expectedStock);
     return doc ? toPlain(doc) : null;
   } catch (err) {
     throw translateMongooseError(err, slug);
@@ -111,9 +125,18 @@ export async function remove(slug) {
   return res.deletedCount > 0;
 }
 
-export async function updateStock(slug, quantity) {
+const matching = (slug, expectedStock) => (expectedStock === undefined ? { slug } : { slug, stock: expectedStock });
+
+async function refuseIfStockChanged(slug, expectedStock) {
+  if (expectedStock === undefined) return;
+  const doc = await Product.findOne({ slug }, { stock: 1 }).lean();
+  if (doc) throw new StockChangedError(Number(doc.stock ?? 0));
+}
+
+export async function updateStock(slug, quantity, { expectedStock } = {}) {
   const stock = Math.max(0, Math.floor(Number(quantity) || 0));
-  const doc = await Product.findOneAndUpdate({ slug }, { stock }, { returnDocument: 'after' }).lean();
+  const doc = await Product.findOneAndUpdate(matching(slug, expectedStock), { stock }, { returnDocument: 'after' }).lean();
+  if (!doc) await refuseIfStockChanged(slug, expectedStock);
   return doc ? toPlain(doc) : null;
 }
 

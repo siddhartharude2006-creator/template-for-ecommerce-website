@@ -1,6 +1,6 @@
 /**
- * Behaviour under test: the MongoDB limiter and sign-in history against a real
- * MongoDB, because a fake can't prove that their updates are atomic.
+ * Behaviour under test: the MongoDB limiter, sign-in history, error log, and
+ * the order and stock updates against a real MongoDB, because a fake can't prove that their updates are atomic.
  * Skipped unless MONGODB_TEST_URI is set. It creates its own randomly named
  * database there and drops it afterwards; never point it at the live shop:
  *   MONGODB_TEST_URI=mongodb://127.0.0.1:27017 npm test
@@ -11,6 +11,11 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { mongoRateLimiter as limiter } from '../src/repositories/rateLimitRepository.js';
 import { mongoSignInStore } from '../src/repositories/signInRepository.js';
+import { mongoProblemStore } from '../src/repositories/problemRepository.js';
+import { mongoOrderRepository as orders } from '../src/repositories/orderRepository.js';
+import { mongoProductRepository as products } from '../src/repositories/productRepository.js';
+import { MAX_PER_KIND } from '../src/problems.js';
+import { pingDatabase } from '../src/health.js';
 
 const uri = process.env.MONGODB_TEST_URI;
 const options = { skip: uri ? false : 'MONGODB_TEST_URI is not set' };
@@ -77,11 +82,52 @@ test('finishing a sign-in removes only its own pending line', options, async () 
   assert.deepEqual((await mongoSignInStore.list()).map((r) => [r.network, r.at]), [['6.6.6.*', at], ['1.1.1.*', at - 60000]]);
 });
 
-test('both collections clean themselves up', options, async () => {
-  for (const [name, seconds] of [['RateLimit', 0], ['SignIn', 30 * 24 * 60 * 60]]) {
+test('all three collections clean themselves up', options, async () => {
+  for (const [name, seconds] of [['RateLimit', 0], ['SignIn', 30 * 24 * 60 * 60], ['Problem', 30 * 24 * 60 * 60]]) {
     const model = mongoose.model(name);
     await model.init();
     const indexes = await model.collection.indexes();
     assert.ok(indexes.some((i) => i.expireAfterSeconds === seconds), name);
   }
+});
+
+test('one problem reported 20 times at once is one row counting 20; each kind keeps its newest', options, async () => {
+  const row = (code, at, kind = 'browser') => ({ code, at, kind, message: 'm', where: '/', source: '', device: 'Chrome' });
+  await mongoProblemStore.add(row('REAL', 1, 'server'));
+  await Promise.all(Array.from({ length: 20 }, () => mongoProblemStore.add(row('SAME', 1000))));
+  const same = (await mongoProblemStore.list()).find((r) => r.code === 'SAME');
+  const { at: _at, ...stored } = row('SAME', 1000);
+  assert.deepEqual(same, { ...stored, count: 20, firstAt: 1000, lastAt: 1000 });
+  for (let i = 0; i < MAX_PER_KIND; i += 1) await mongoProblemStore.add(row(`B${i}`, 2000 + i));
+  const codes = (await mongoProblemStore.list()).map((r) => r.code);
+  assert.equal(codes.length, MAX_PER_KIND + 1);
+  assert.ok(codes.includes('REAL') && !codes.includes('SAME'));
+  await mongoProblemStore.clear();
+  assert.deepEqual(await mongoProblemStore.list(), []);
+});
+
+test('only one of ten simultaneous cancellations gets the order, and it stays cancelled', options, async () => {
+  await orders.create({ id: 'O1', status: 's', fulfilment: 'open', deliveryMethod: 'pickup', paymentMethod: 'cod', items: [] });
+  const results = await Promise.all(Array.from({ length: 10 }, () => orders.cancel('O1')));
+  const won = results.filter(Boolean);
+  assert.equal(won.length, 1);
+  assert.equal(won[0].fulfilment, 'cancelled');
+  assert.ok(won[0].cancelledAt);
+  assert.equal(await orders.setFulfilment('O1', 'open'), null);
+  assert.equal((await orders.get('O1')).fulfilment, 'cancelled');
+});
+
+test('stock edits only apply to the number the owner saw', options, async () => {
+  await products.create({ slug: 'p', name: 'P', category: 'laptop', price: 1, stock: 2 });
+  await products.decrementStock('p', 1);
+  const changed = { name: 'StockChangedError', stock: 1 };
+  await assert.rejects(products.updateStock('p', 5, { expectedStock: 2 }), changed);
+  await assert.rejects(products.update('p', { name: 'Q', stock: 5 }, { expectedStock: 2 }), changed);
+  assert.equal((await products.getBySlug('p')).name, 'P');
+  assert.equal((await products.update('p', { name: 'Q', stock: 5 }, { expectedStock: 1 })).stock, 5);
+  assert.equal(await products.updateStock('ghost', 5, { expectedStock: 2 }), null);
+});
+
+test('the health ping answers while connected', options, async () => {
+  await pingDatabase();
 });

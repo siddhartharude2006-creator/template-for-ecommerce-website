@@ -38,7 +38,7 @@ export function createFakeOrderRepository() {
   const orders = [];
   return {
     async create(order) {
-      const saved = { createdAt: new Date().toISOString(), completedAt: null, ...structuredClone(order) };
+      const saved = { createdAt: new Date().toISOString(), completedAt: null, cancelledAt: null, ...structuredClone(order) };
       orders.push(saved);
       return structuredClone(saved);
     },
@@ -57,10 +57,17 @@ export function createFakeOrderRepository() {
         .reverse();
     },
     async setFulfilment(id, fulfilment) {
-      const found = orders.find((o) => o.id === id);
+      const found = orders.find((o) => o.id === id && o.fulfilment !== 'cancelled');
       if (!found) return null;
       found.fulfilment = fulfilment;
       found.completedAt = fulfilment === 'done' ? new Date().toISOString() : null;
+      return structuredClone(found);
+    },
+    async cancel(id) {
+      const found = orders.find((o) => o.id === id && o.fulfilment === 'open');
+      if (!found) return null;
+      found.fulfilment = 'cancelled';
+      found.cancelledAt = new Date().toISOString();
       return structuredClone(found);
     },
   };
