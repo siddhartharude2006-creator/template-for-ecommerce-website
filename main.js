@@ -30,6 +30,9 @@ import { initMotion } from './services/motion.js';
 import { applySettings } from './services/config.js';
 import { applyShopBindings } from './services/shopBinding.js';
 import { apiClient, isBackendConfigured } from './services/apiClient.js';
+import { initProblemReporter, reportProblem } from './services/problemReporter.js';
+
+initProblemReporter();
 
 // Make utilities globally available
 window.formatCurrency = formatCurrency;
@@ -78,6 +81,7 @@ async function initApp() {
     setupGlobalListeners();
   } catch (error) {
     console.error('Failed to initialize app:', error);
+    reportProblem({ error });
   }
 }
 

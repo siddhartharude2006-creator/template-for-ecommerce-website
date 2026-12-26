@@ -16,6 +16,8 @@
     <div class="container">
       <h1 class="heading-2 mb-6">Checkout</h1>
 
+      <div id="co-notice" class="card p-4 mb-6 text-sm" style="background:#FEF3C7;color:#78350F;border-color:#F59E0B;" role="alert" hidden></div>
+
       <div id="checkout-empty" class="card p-6 text-center" hidden>
         <p class="text-lg text-gray-600 mb-4">Your cart is empty. Add a laptop or accessory before checking out.</p>
         <div class="flex flex-wrap gap-3 justify-center">
@@ -135,6 +137,8 @@
     import { customerAuth } from '../services/customerAuth.js';
     import { validators, showToast } from '../services/forms.js';
     import { escapeHtml } from '../services/utils.js';
+    import { orderKeyFor, forgetOrderKey, isAwaitingAnswer, setAwaitingAnswer } from '../services/orderKey.js';
+    import { reportProblem } from '../services/problemReporter.js';
 
     const emptyEl = document.getElementById('checkout-empty');
     const layoutEl = document.getElementById('checkout-layout');
@@ -149,8 +153,18 @@
     let deliveryMethod = localStorage.getItem('laptop-shop-delivery-method') || 'pickup';
     let selectedPayment = 'contact-owner';
     let isSubmitting = false;
-    // Unguessable: the server answers a repeated key with the saved order, contact details included.
-    const idempotencyKey = `IDEM-${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+    // Totals the server gave when they differed from ours, e.g. a new delivery
+    // charge. Shown until the cart or the delivery method changes.
+    let serverTotals = null;
+    let shownTotal = 0;
+
+    /** Say what changed since the customer filled the cart. */
+    function showNotice(messages) {
+      const notice = document.getElementById('co-notice');
+      notice.innerHTML = messages.map((m) => `<p class="m-0">${escapeHtml(m)}</p>`).join('');
+      notice.hidden = !messages.length;
+      if (messages.length) notice.scrollIntoView({ block: 'center' });
+    }
 
     async function initCheckout() {
       await cart.init();
@@ -182,6 +196,11 @@
       addressFields.hidden = deliveryMethod !== 'delivery';
 
       await renderSummaryAndPayments();
+      if (isAwaitingAnswer(cart.items, sessionStorage)) {
+        showNotice(['We could not confirm whether your last order reached the shop. Press Place Order to find out: it will not be ordered twice.']);
+      } else {
+        showNotice(await cart.refresh());
+      }
     }
 
     async function renderSummaryAndPayments() {
@@ -208,9 +227,10 @@
         })
         .join('');
 
-      const subtotal = cart.calculateTotal();
-      const deliveryCharge = deliveryMethod === 'delivery' ? getDeliveryCharge(subtotal) : 0;
+      const subtotal = serverTotals?.subtotal ?? cart.calculateTotal();
+      const deliveryCharge = serverTotals?.deliveryCharge ?? (deliveryMethod === 'delivery' ? getDeliveryCharge(subtotal) : 0);
       const total = subtotal + deliveryCharge;
+      shownTotal = total;
 
       document.getElementById('co-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
       document.getElementById('co-delivery').textContent =
@@ -282,6 +302,7 @@
         deliveryMethod = e.target.value;
         localStorage.setItem('laptop-shop-delivery-method', deliveryMethod);
         addressFields.hidden = deliveryMethod !== 'delivery';
+        serverTotals = null;
         await renderSummaryAndPayments();
       }
       if (e.target.name === 'paymentMethod') {
@@ -332,8 +353,11 @@
       isSubmitting = true;
       submitBtn.disabled = true;
       submitBtn.textContent = 'Processing Order...';
+      showNotice([]);
 
       try {
+        const idempotencyKey = orderKeyFor(cart.items, sessionStorage);
+        setAwaitingAnswer(cart.items, sessionStorage, true);
         const order = await orders.placeOrder({
           customer: { name, phone, email },
           deliveryMethod,
@@ -341,19 +365,38 @@
           paymentMethod: selectedPayment,
           paymentSimulation: 'success',
           idempotencyKey,
+          expectedTotal: shownTotal,
         });
 
+        forgetOrderKey(sessionStorage);
         sessionStorage.removeItem('laptop-shop-checkout-draft');
         window.location.href = `/order-confirmation.html?id=${encodeURIComponent(order.id)}`;
       } catch (err) {
-        showError(err.message || 'Could not place order.');
+        // A refusal (4xx) means nothing was ordered; after anything else we can't be sure.
+        if (err.status >= 400 && err.status < 500 && err.code !== 'in_progress') setAwaitingAnswer(cart.items, sessionStorage, false);
+        const changed = err.code === 'stock_changed' || err.code === 'price_changed' ? await cart.refresh() : [];
+        if (err.code === 'price_changed') {
+          serverTotals = err.data;
+          await renderSummaryAndPayments();
+        }
+        if (changed.length) {
+          showNotice([...changed, cart.items.length ? 'Your order has not been placed yet. Please check it and press Place Order again.' : 'Your order has not been placed.']);
+        } else if (['offline', 'network', 'timeout'].includes(err.code)) {
+          showError(`${err.message} Your details are still here. It is safe to press Place Order again: you will not be charged or ordered twice.`);
+        } else {
+          showError(err.message || 'Could not place order.');
+          reportProblem({ error: err });
+        }
         isSubmitting = false;
         submitBtn.disabled = false;
         submitBtn.textContent = 'Place Order';
       }
     });
 
-    window.addEventListener('cart:updated', renderSummaryAndPayments);
+    window.addEventListener('cart:updated', () => {
+      serverTotals = null;
+      renderSummaryAndPayments();
+    });
     initCheckout();
   </script>
 </body>

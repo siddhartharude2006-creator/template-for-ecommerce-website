@@ -48,6 +48,7 @@ export const orders = {
     paymentMethod,
     paymentSimulation = 'success',
     idempotencyKey = '',
+    expectedTotal,
   }) {
     if (idempotencyKey) {
       const existing = readOrders().find((o) => o.idempotencyKey === idempotencyKey);
@@ -78,6 +79,7 @@ export const orders = {
         address,
         paymentMethod,
         idempotencyKey,
+        expectedTotal, // what the customer saw; the server refuses if it is now different
         items: items.map((i) => ({ slug: i.slug || i.productId, qty: Number(i.qty || i.quantity || 1), image: i.image })),
       });
       const list = readOrders().filter((o) => o.id !== saved.id);

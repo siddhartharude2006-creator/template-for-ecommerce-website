@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { showToast } from './forms.js';
+import { applyLiveProducts } from './cartCheck.js';
 import { MAX_QTY_PER_ITEM, maxOrderQty } from './orderLimits.js';
 import placeholderLaptopUrl from '../assets/images/placeholder-laptop.svg';
 import placeholderAccessoryUrl from '../assets/images/placeholder-accessory.svg';
@@ -93,6 +94,7 @@ export const cart = {
       const product = await api.getProduct(productId);
       const maxStock = product ? maxOrderQty(product) : Math.min(MAX_QTY_PER_ITEM, Number(item.maxStock || MAX_QTY_PER_ITEM));
       item.maxStock = maxStock;
+      if (product) item.price = Number(product.price || 0);
       if (maxStock === 0) {
         await this.remove(productId);
         showToast(`${item.name} is now out of stock and was removed.`, 'warning');
@@ -108,6 +110,33 @@ export const cart = {
     }
     this.total = this.calculateTotal();
     this.notifyListeners();
+  },
+
+  /**
+   * Bring prices, names and quantities up to date with the live products.
+   * Returns sentences describing what changed. Lines that can't be checked
+   * (no connection) stay as they are; the server checks every order again.
+   */
+  async refresh() {
+    const slugs = this.items.map((i) => i.slug || i.productId);
+    const products = new Map();
+    await Promise.all(
+      slugs.map((slug) =>
+        api.getProduct(slug).then(
+          (product) => products.set(slug, product),
+          () => {}
+        )
+      )
+    );
+    // this.items is read again here: the customer may have changed the cart meanwhile.
+    const { items, messages } = applyLiveProducts(this.items, products);
+    if (messages.length) {
+      this.items = items;
+      await this.save();
+      this.total = this.calculateTotal();
+      this.notifyListeners();
+    }
+    return messages;
   },
 
   async clear() {
