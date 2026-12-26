@@ -41,6 +41,11 @@ export const orders = {
     return this.getAll().filter((o) => (o.customer?.email || '').toLowerCase() === target);
   },
 
+  /** Keep a copy in this browser for the confirmation and My Orders pages. */
+  remember(order) {
+    writeOrders([...readOrders().filter((o) => o.id !== order.id), order]);
+  },
+
   async placeOrder({
     customer,
     deliveryMethod,
@@ -82,9 +87,7 @@ export const orders = {
         expectedTotal, // what the customer saw; the server refuses if it is now different
         items: items.map((i) => ({ slug: i.slug || i.productId, qty: Number(i.qty || i.quantity || 1), image: i.image })),
       });
-      const list = readOrders().filter((o) => o.id !== saved.id);
-      list.push(saved);
-      writeOrders(list);
+      this.remember(saved);
       if (idempotencyKey) sessionStorage.setItem(LAST_SUBMIT_KEY, `${idempotencyKey}|${Date.now()}`);
       await cart.clear();
       return saved;

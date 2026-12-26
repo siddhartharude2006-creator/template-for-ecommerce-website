@@ -5,6 +5,11 @@
  *                                      the product database and saved settings;
  *                                      nothing price-related is trusted from the
  *                                      browser.
+ * POST  /api/orders/check            — public: { idempotencyKey } → { order } or
+ *                                      { order: null }. After a lost connection
+ *                                      the checkout asks whether its order
+ *                                      arrived. Only the browser that made the
+ *                                      long random key knows it.
  * GET   /api/orders[?fulfilment=]    — admin only: order history, newest first.
  * PATCH /api/orders/:id/fulfilment   — admin only: { fulfilment: "open"|"done"|
  *                                      "cancelled" }. Cancelling puts the stock
@@ -30,6 +35,7 @@ const SAME_ORDER = { windowMs: 60 * 1000, checks: 10, waitMs: 500 };
 // The shop has no payment gateway: every order is paid in person. A browser
 // must never be able to say that an order is already paid.
 const PAYMENT_METHODS = ['contact-owner', 'cod', 'pickup'];
+const MIN_KEY_LENGTH = 32; // too short to be random: never look an order up by it
 const FULFILMENT = ['open', 'done', 'cancelled'];
 const ORDER_STATUS = 'Confirmed (Pay on Delivery/Pickup)';
 
@@ -237,16 +243,21 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
    * is released before the answer is sent (a serverless host may stop right
    * after it), also for a refusal, so the customer can correct the order.
    */
+  const earlierOrder = (order) =>
+    order.fulfilment === 'cancelled'
+      ? refuse(409, { code: 'order_cancelled', error: `Your earlier order ${order.id} was cancelled. If you still want these items, press Place Order again.` })
+      : { status: 200, body: order };
+
   async function placeOnce(value, ip) {
     const key = value.idempotencyKey;
     if (!key) return placeOrder(value, ip);
     const claim = `order-key:${key}`;
     const saved = await orderRepository.findByIdempotencyKey(key);
-    if (saved) return { status: 200, body: saved };
+    if (saved) return earlierOrder(saved);
     const { count } = await limiter.hit(claim, { windowMs: SAME_ORDER.windowMs });
     if (count > 1) {
       const same = await waitForSameOrder(key);
-      if (same) return { status: 200, body: same };
+      if (same) return earlierOrder(same);
       return refuse(409, {
         code: 'in_progress',
         error: 'Your order is still being saved. Please wait a minute, then press Place Order again. It will not be ordered twice.',
@@ -256,7 +267,7 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
     try {
       // The first request may have finished since the check above.
       const justSaved = await orderRepository.findByIdempotencyKey(key);
-      const result = justSaved ? { status: 200, body: justSaved } : await placeOrder(value, ip);
+      const result = justSaved ? earlierOrder(justSaved) : await placeOrder(value, ip);
       await release();
       return result;
     } catch (err) {
@@ -271,6 +282,16 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
       if (Object.keys(errors).length) return res.status(400).json({ error: Object.values(errors)[0], errors });
       const { status, body, headers = {} } = await placeOnce(value, req.ip);
       res.status(status).set(headers).json(body);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/check', async (req, res, next) => {
+    try {
+      const key = clean(req.body?.idempotencyKey, 80);
+      res.set('Cache-Control', 'no-store');
+      res.json({ order: key.length >= MIN_KEY_LENGTH ? await orderRepository.findByIdempotencyKey(key) : null });
     } catch (err) {
       next(err);
     }

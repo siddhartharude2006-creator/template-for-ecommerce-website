@@ -13,14 +13,19 @@ const limitMessage = (max, name) =>
 // Cart module
 export const cart = {
   async init() {
-    const stored = await api.getCart();
-    this.items = stored;
+    // Read once per page: main.js and the checkout both call this, and a second
+    // read could bring back lines that refresh() has just corrected.
+    this.loaded ||= api.getCart().then((stored) => {
+      this.items = stored;
+    });
+    await this.loaded;
     this.total = this.calculateTotal();
     this.notifyListeners();
   },
 
   items: [],
   total: 0,
+  loaded: null,
   listeners: [],
 
   async add(productId, quantity = 1) {
@@ -130,19 +135,18 @@ export const cart = {
     );
     // this.items is read again here: the customer may have changed the cart meanwhile.
     const { items, messages } = applyLiveProducts(this.items, products);
-    if (messages.length) {
-      this.items = items;
-      await this.save();
-      this.total = this.calculateTotal();
-      this.notifyListeners();
-    }
+    if (messages.length) await this.replace(items);
     return messages;
   },
 
   async clear() {
-    this.items = [];
+    await this.replace([]);
+  },
+
+  async replace(items) {
+    this.items = items;
     await this.save();
-    this.total = 0;
+    this.total = this.calculateTotal();
     this.notifyListeners();
   },
 

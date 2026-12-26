@@ -137,7 +137,8 @@
     import { customerAuth } from '../services/customerAuth.js';
     import { validators, showToast } from '../services/forms.js';
     import { escapeHtml } from '../services/utils.js';
-    import { orderKeyFor, forgetOrderKey, isAwaitingAnswer, setAwaitingAnswer } from '../services/orderKey.js';
+    import { awaitingKey, forgetOrderKey, orderKeyFor, setAwaitingAnswer, withoutOrdered } from '../services/orderKey.js';
+    import { apiClient, isBackendConfigured } from '../services/apiClient.js';
     import { reportProblem } from '../services/problemReporter.js';
 
     const emptyEl = document.getElementById('checkout-empty');
@@ -157,6 +158,42 @@
     // charge. Shown until the cart or the delivery method changes.
     let serverTotals = null;
     let shownTotal = 0;
+
+    const showConfirmation = (order, earlier) => {
+      window.location.href = `/order-confirmation.html?id=${encodeURIComponent(order.id)}${earlier ? '&earlier=1' : ''}`;
+    };
+
+    /**
+     * After a lost answer, ask the shop whether that order arrived before doing
+     * anything else, so nothing is bought twice even if the cart or the details
+     * have changed since. Returns false when the customer should look first.
+     * Throws when the shop can't be asked.
+     */
+    async function settleEarlierOrder() {
+      const key = awaitingKey(sessionStorage);
+      if (!key) return true;
+      const order = await apiClient.findOrder(key);
+      if (!order) {
+        setAwaitingAnswer(sessionStorage, false);
+        return true;
+      }
+      forgetOrderKey(sessionStorage);
+      if (order.fulfilment === 'cancelled') {
+        showNotice([`Your earlier order ${order.id} was cancelled. If you still want these items, press Place Order again.`]);
+        return false;
+      }
+      orders.remember(order);
+      const rest = withoutOrdered(cart.items, order);
+      await cart.replace(rest);
+      if (!rest.length) showConfirmation(order, true);
+      else {
+        showNotice([
+          `Your earlier order ${order.id} did reach the shop, so we took its items out of your cart. You can see it under Account.`,
+          'What is left in your cart has not been ordered yet. Please check it and press Place Order.',
+        ]);
+      }
+      return false;
+    }
 
     /** Say what changed since the customer filled the cart. */
     function showNotice(messages) {
@@ -196,10 +233,12 @@
       addressFields.hidden = deliveryMethod !== 'delivery';
 
       await renderSummaryAndPayments();
-      if (isAwaitingAnswer(cart.items, sessionStorage)) {
-        showNotice(['We could not confirm whether your last order reached the shop. Press Place Order to find out: it will not be ordered twice.']);
-      } else {
+      try {
+        if (!(await settleEarlierOrder())) return;
         showNotice(await cart.refresh());
+      } catch {
+        // Not compared with the shop's stock now: the last unit may look sold out because this customer bought it.
+        showNotice(['We could not confirm whether your last order reached the shop. Press Place Order to find out: it will not be ordered twice.']);
       }
     }
 
@@ -356,8 +395,9 @@
       showNotice([]);
 
       try {
+        if (!(await settleEarlierOrder())) return;
         const idempotencyKey = orderKeyFor(cart.items, sessionStorage);
-        setAwaitingAnswer(cart.items, sessionStorage, true);
+        if (isBackendConfigured()) setAwaitingAnswer(sessionStorage, true);
         const order = await orders.placeOrder({
           customer: { name, phone, email },
           deliveryMethod,
@@ -370,11 +410,16 @@
 
         forgetOrderKey(sessionStorage);
         sessionStorage.removeItem('laptop-shop-checkout-draft');
-        window.location.href = `/order-confirmation.html?id=${encodeURIComponent(order.id)}`;
+        // The shop answers a repeated order with the first one, which may have other details.
+        const asEntered =
+          order.deliveryMethod === deliveryMethod && order.customer.phone === phone && (order.address?.street || '') === (address?.street || '').slice(0, 200).trim() && (order.address?.pinCode || '') === (address?.pinCode || '');
+        showConfirmation(order, !asEntered);
       } catch (err) {
         // A refusal (4xx) means nothing was ordered; after anything else we can't be sure.
-        if (err.status >= 400 && err.status < 500 && err.code !== 'in_progress') setAwaitingAnswer(cart.items, sessionStorage, false);
-        const changed = err.code === 'stock_changed' || err.code === 'price_changed' ? await cart.refresh() : [];
+        if (err.status >= 400 && err.status < 500 && err.code !== 'in_progress') setAwaitingAnswer(sessionStorage, false);
+        if (err.code === 'order_cancelled') forgetOrderKey(sessionStorage);
+        const cartIsOld = !isBackendConfigured() || err.code === 'stock_changed' || err.code === 'price_changed';
+        const changed = cartIsOld ? await cart.refresh() : [];
         if (err.code === 'price_changed') {
           serverTotals = err.data;
           await renderSummaryAndPayments();
@@ -387,6 +432,7 @@
           showError(err.message || 'Could not place order.');
           reportProblem({ error: err });
         }
+      } finally {
         isSubmitting = false;
         submitBtn.disabled = false;
         submitBtn.textContent = 'Place Order';

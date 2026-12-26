@@ -17,6 +17,7 @@ const PUBLIC = [
   'GET /api/settings/',
   'GET /api/uploads/:id',
   'POST /api/orders/',
+  'POST /api/orders/check',
   'POST /api/problems/',
 ];
 const ADMIN = [

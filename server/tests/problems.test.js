@@ -25,6 +25,13 @@ test('scrub removes everything that could identify a customer or open a door, an
   assert.match(clean, /Cast to Number failed for value "…" at 'customer\.name'/);
   assert.equal(scrub("Cannot read properties of undefined (reading 'price')"), "Cannot read properties of undefined (reading 'price')");
   assert.ok(!scrub('value "Asha Private').includes('Asha'), 'a quote cut off in the middle');
+  for (const phone of ['98765.43210', '+91.98765.43210', '98765/43210', '98765\u201343210', '98765\u201143210', '(+91) 98765 - 43210', '९८७६५४३२१०']) {
+    assert.doesNotMatch(scrub(`Path \`phone\` is invalid (${phone}).`), /\p{Nd}/u, phone);
+  }
+  for (const text of ['value "{ first: "Asha D\'Souza" }" (type Object)', 'near "Cafe "Asha" x"', "duplicate 'Asha'", '“Asha Patil”', '‘Asha’', 'asha%40example.com']) {
+    assert.doesNotMatch(scrub(text), /asha|souza/i, text);
+  }
+  assert.match(scrub('MongooseServerSelectionError: connect failed'), /^MongooseServerSelectionError/);
 });
 
 test('the route is recorded without whose order it was', () => {

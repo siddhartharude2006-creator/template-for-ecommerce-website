@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyLiveProducts } from '../../services/cartCheck.js';
-import { forgetOrderKey, isAwaitingAnswer, orderKeyFor, setAwaitingAnswer } from '../../services/orderKey.js';
+import { awaitingKey, forgetOrderKey, orderKeyFor, setAwaitingAnswer, withoutOrdered } from '../../services/orderKey.js';
 import { apiClient, connectionError } from '../../services/apiClient.js';
 
 const line = (slug, over = {}) => ({ slug, name: slug.toUpperCase(), price: 1000, qty: 2, quantity: 2, image: 'i', ...over });
@@ -42,16 +42,20 @@ test('the order key survives a reload, but a different cart or a finished order 
   assert.notEqual(orderKeyFor([line('a')], storage), again);
 
   const key = orderKeyFor([line('a')], storage);
-  assert.equal(isAwaitingAnswer([line('a')], storage), false);
-  setAwaitingAnswer([line('a')], storage, true);
-  assert.equal(isAwaitingAnswer([line('a')], storage), true);
-  assert.equal(isAwaitingAnswer([line('b')], storage), false, 'only for the cart that was sent');
+  assert.equal(awaitingKey(storage), '');
+  setAwaitingAnswer(storage, true);
+  assert.equal(awaitingKey(storage), key, 'to be settled first, whatever is in the cart now');
   assert.equal(orderKeyFor([line('a')], storage), key, 'still the same order');
-  setAwaitingAnswer([line('a')], storage, false);
-  assert.equal(isAwaitingAnswer([line('a')], storage), false);
+  setAwaitingAnswer(storage, false);
+  assert.equal(awaitingKey(storage), '');
 
   storage.setItem('laptop-shop-order-key', 'not json');
   assert.match(orderKeyFor([line('a')], storage), /^IDEM-/);
+});
+
+test('after an order turns out to have arrived, only what was added since stays in the cart', () => {
+  const rest = withoutOrdered([line('a'), line('b', { qty: 3, quantity: 3 }), line('c')], { items: [{ slug: 'a', qty: 2 }, { slug: 'b', qty: 1 }] });
+  assert.deepEqual(rest.map((i) => [i.slug, i.qty, i.quantity]), [['b', 2, 2], ['c', 2, 2]]);
 });
 
 test('a lost connection is explained in words instead of "Failed to fetch"', async (t) => {

@@ -145,3 +145,28 @@ test('before settings are saved, the built-in PIN codes and charge apply; withou
   assert.match((await order(toPune)).body.error, /choose store pickup/);
   assert.equal((await order()).status, 201);
 });
+
+test('the checkout can ask whether its order arrived, only with the long key it made', async () => {
+  await start();
+  const key = `IDEM-${'a1'.repeat(16)}`;
+  const check = async (idempotencyKey) => (await t.api('POST', '/api/orders/check', { idempotencyKey })).body.order;
+  assert.equal(await check(key), null);
+  const { body } = await order({ idempotencyKey: key });
+  assert.equal((await check(key)).id, body.id);
+  for (const wrong of [undefined, '', { $ne: '' }, key.slice(0, -1), `${key}0`]) assert.ok(!(await check(wrong)), JSON.stringify(wrong));
+  await t.close();
+  await start();
+  await order({ idempotencyKey: 'short' });
+  assert.equal(await check('short'), null);
+});
+
+test('repeating an order that the shop has cancelled is not answered as if it were confirmed', async () => {
+  await start();
+  const { body } = await order({ idempotencyKey: 'k' });
+  await t.login();
+  await set(body.id, 'cancelled');
+  const again = await order({ idempotencyKey: 'k' });
+  assert.equal(again.status, 409);
+  assert.equal(again.body.code, 'order_cancelled');
+  assert.equal(await stock('a-laptop'), 1);
+});

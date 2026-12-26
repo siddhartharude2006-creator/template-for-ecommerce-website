@@ -195,6 +195,10 @@ export const apiClient = {
   createOrder(order) {
     return request('/api/orders', { method: 'POST', body: JSON.stringify(order) });
   },
+  /** Public: the order placed with this key, or null when it never arrived. */
+  async findOrder(idempotencyKey) {
+    return (await request('/api/orders/check', { method: 'POST', body: JSON.stringify({ idempotencyKey }) })).order;
+  },
   /** Admin: order history, newest first. fulfilment: 'open' | 'done' | 'cancelled' | undefined (all). */
   listOrders(fulfilment) {
     return request(`/api/orders${toQueryString({ fulfilment })}`, { auth: true });

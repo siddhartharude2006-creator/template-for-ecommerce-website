@@ -68,10 +68,16 @@ if (initAdminShell('quick-stock')) {
     let saved = 0;
     const notes = [];
     for (const slug of slugs) {
-      const { qty, seen } = pendingChanges.get(slug);
+      const change = pendingChanges.get(slug);
+      const { qty, seen } = change;
       try {
         await updateStock(slug, qty, { exportFile: true, seen });
         saved += 1;
+        const newer = pendingChanges.get(slug);
+        if (newer !== change) {
+          newer.seen = qty; // typed while this save was running: still to be saved
+          continue;
+        }
       } catch (err) {
         if (err.code !== 'stock_changed') throw err;
         const name = loadAll().find((p) => p.slug === slug)?.name || slug;

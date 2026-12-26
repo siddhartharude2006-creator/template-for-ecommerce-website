@@ -42,21 +42,28 @@ export function isDatabaseDown(err) {
 }
 
 /**
- * Text that is safe to keep: no addresses, emails, phone numbers, keys or
- * quoted values (database errors quote what the customer typed). Short
- * code names in single quotes stay, because they say where the fault is.
+ * Text with everything recognisable as personal taken out: web addresses,
+ * emails, phone and PIN numbers however they are written, keys, and quoted
+ * values (database errors quote what the customer typed). A field name after
+ * a word like "reading" stays, because it says where the fault is. A name in
+ * the middle of a sentence can't be recognised, so our own code must never
+ * put customer details into an error message.
  */
 export function scrub(text, max = 300) {
   return String(text ?? '')
     .slice(0, 2000)
     .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ') // also stops a message from faking extra log lines
     .replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, '[address]')
-    .replace(/"[^"]*("|$)/g, '"…"')
+    .replace(/"(?:.*"|.*$)/, '"…"') // up to the last quote: a value can contain quotes itself
+    .replace(/“[^”]*(”|$)/g, '“…”')
+    .replace(/‘[^’]*(’|$)/g, '‘…’')
     .replace(/`[^`]*(`|$)/g, '`…`')
-    .replace(/'([^']*)'/g, (all, inner) => (/^[A-Za-z_$][\w$.]{0,40}$/.test(inner) ? all : "'…'"))
-    .replace(/[^\s@]+@[^\s@]+/g, '[email]')
-    .replace(/\+?\d[\d\s()-]{4,}\d/g, '[number]')
-    .replace(/[\w-]{25,}/g, '[key]')
+    .replace(/(\b(?:reading|setting|property|path|at) )?'([^']*)'/g, (all, before, inner) =>
+      before && /^[A-Za-z_$][\w$.]{0,40}$/.test(inner) ? all : `${before || ''}'…'`
+    )
+    .replace(/[^\s@]+(@|%40)[^\s@]+/gi, '[email]')
+    .replace(/\+?\p{Nd}(?:[^\p{L}\p{N}]{0,3}\p{Nd}){5,}/gu, '[number]')
+    .replace(/(?<![\w-])(?!\w+Error\b)[\w-]{25,}/g, '[key]')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max);

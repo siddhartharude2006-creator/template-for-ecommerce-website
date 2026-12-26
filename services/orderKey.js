@@ -16,37 +16,49 @@ const contents = (items) =>
 // Unguessable: the server answers a repeated key with the saved order, contact details included.
 const newKey = () => `IDEM-${Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('')}`;
 
-function read(items, storage) {
+function read(storage) {
   try {
     const saved = JSON.parse(storage.getItem(STORAGE_KEY) || 'null');
-    return saved?.key && saved.cart === contents(items) ? saved : null;
+    return saved?.key ? saved : null;
   } catch {
     return null; // unreadable: a new one is made
   }
 }
 
-/**
- * Remember that this order was sent and no clear answer has come back yet
- * (or, with false, that the shop has answered).
- */
-export function setAwaitingAnswer(items, storage, awaiting) {
-  const saved = read(items, storage);
+/** The key for ordering these items: the same one until the cart changes. */
+export function orderKeyFor(items, storage) {
+  const cart = contents(items);
+  const saved = read(storage);
+  if (saved?.cart === cart) return saved.key;
+  const key = newKey();
+  storage.setItem(STORAGE_KEY, JSON.stringify({ cart, key }));
+  return key;
+}
+
+/** Remember that the order was sent and no clear answer has come back (or, with false, that one has). */
+export function setAwaitingAnswer(storage, awaiting) {
+  const saved = read(storage);
   if (saved) storage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, awaiting }));
 }
 
 /**
- * True when this cart may already have been ordered. Its last unit then looks
- * sold out because this customer bought it, so don't compare it with the shop.
+ * The key of an order that may or may not have reached the shop, else ''.
+ * Whatever is in the cart now: ask the shop about it before ordering again.
  */
-export const isAwaitingAnswer = (items, storage) => read(items, storage)?.awaiting === true;
+export function awaitingKey(storage) {
+  const saved = read(storage);
+  return saved?.awaiting === true ? saved.key : '';
+}
 
-export function orderKeyFor(items, storage) {
-  const saved = read(items, storage);
-  if (saved) return saved.key;
-  const cart = contents(items);
-  const key = newKey();
-  storage.setItem(STORAGE_KEY, JSON.stringify({ cart, key }));
-  return key;
+/** What is left of the cart after an order that did arrive: anything added since. */
+export function withoutOrdered(items, order) {
+  const ordered = new Map((order.items || []).map((i) => [i.slug, Number(i.qty)]));
+  return items
+    .map((i) => {
+      const qty = Number(i.qty || i.quantity || 1) - (ordered.get(i.slug || i.productId) || 0);
+      return { ...i, qty, quantity: qty };
+    })
+    .filter((i) => i.qty > 0);
 }
 
 /** After a finished order: buying the same thing again later is a new order. */

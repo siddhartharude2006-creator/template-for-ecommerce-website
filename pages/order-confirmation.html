@@ -30,6 +30,8 @@
           <p class="text-sm text-gray-600 m-0">Order ID: <strong id="ord-id"></strong> · Placed on <span id="ord-date"></span></p>
         </div>
 
+        <p id="ord-earlier" class="p-4 rounded-lg text-sm m-0" style="background:#FEF3C7;color:#78350F;" role="status" hidden>Your order had already reached the shop the first time, so it was not placed again. It has the details shown here. If you changed any since, please tell the shop.</p>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div class="p-4 bg-gray-50 rounded-lg">
             <h2 class="font-semibold text-primary mb-2 text-base">Customer &amp; Fulfillment</h2>
@@ -86,6 +88,7 @@
       missingEl.hidden = false;
     } else {
       detailsEl.hidden = false;
+      document.getElementById('ord-earlier').hidden = !params.has('earlier');
       document.getElementById('ord-id').textContent = order.id;
       document.getElementById('ord-status').textContent = order.status;
       document.getElementById('ord-date').textContent = new Date(order.createdAt).toLocaleString('en-IN');
