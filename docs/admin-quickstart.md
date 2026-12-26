@@ -35,10 +35,21 @@ Keep a copy of that value somewhere safe. **Lost your phone?** Delete `ADMIN_TOT
 2. Type the new stock number in any row (or press **Enter** on a row).
 3. Click **Save All Changes** at the top right.
 
+If something was sold while you were typing, your number is not saved and the row shows the new stock. Check it and save again.
+
 ---
 
-## Orders: check before you set a laptop aside
+## Orders: check before you set a laptop aside, cancel if nobody comes
 Click **Confirm on WhatsApp** on an order to open a chat with the customer, with the order details and a request to reply YES already typed. A label such as **3 open orders from this phone** points out possible duplicate or fake orders.
+
+If a customer never comes or changes their mind, click **Cancel Order**. The items go back in stock and the order moves to the **Cancelled** tab, where **Tell Customer on WhatsApp** opens a chat with the message typed. A cancelled order cannot be reopened.
+
+---
+
+## Is my website working?
+**Dashboard → Website Health** (live website only) shows whether the website and its database are answering, and what went wrong in the last 30 days, including errors in customers' browsers. If a customer quotes a six-character code from an error message, look for it under **Details for your developer**.
+
+To be told by email when the shop is down, an uptime service can watch `https://your-site/health?deep=1`. Check that its free plan allows business use.
 
 ---
 

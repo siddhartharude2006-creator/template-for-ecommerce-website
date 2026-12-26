@@ -79,7 +79,7 @@ shape as `product-data/<slug>.json` (see `src/models/Product.js`).
 | GET    | `/api/products/:slug`        | Get one product                           |
 | POST   | `/api/products`              | Create a product (owner "adds a laptop") — **admin login required** |
 | PUT    | `/api/products/:slug`        | Update a product (slug itself is not changed by this; see note below) |
-| PATCH  | `/api/products/:slug/stock`  | Update just the stock count               |
+| PATCH  | `/api/products/:slug/stock`  | Update just the stock count. Optional `expectedStock` (also for `PUT`): 409 `stock_changed` with the current `stock` if it is different by now |
 | DELETE | `/api/products/:slug`        | Remove a product                          |
 
 A slug rename is handled client-side as create-under-new-slug +
@@ -100,6 +100,10 @@ the admin to be signed in:
 | PUT  | `/api/settings` | **admin** | Save shop details (validated; same rules as the admin form). |
 | POST | `/api/uploads` | **admin** | `{ "dataUrl": "data:image/webp;base64,..." }` → `{ url }`. WebP/PNG/JPEG only, ≤ 400 KB, file contents checked against the declared type. |
 | GET  | `/api/uploads/:id` | public | The photo, cached for a year. |
+| POST | `/api/problems` | public | A browser reports a script error. Scrubbed; 20 an hour per visitor, 300 in total. |
+| GET / DELETE | `/api/problems` | **admin** | List or clear the problems of the last 30 days. |
+| GET  | `/health` | public | `{ "ok": true }`: the API runs. Does not look at the database. |
+| GET  | `/health?deep=1` | public | Asks the database too: 200, or 503 with `{ ok, db, settings }`. No reasons are given. Point an uptime monitor here. |
 
 Send the token as `Authorization: Bearer <token>`. The admin panel does this
 for you when `VITE_API_BASE_URL` is set.
@@ -150,8 +154,7 @@ an in-memory fake repository instead of a MongoDB connection.
 npm test
 ```
 
-Runs the API test suite (products, login and lockout, token tampering/expiry,
-401 on every write route, settings, uploads — 29 tests)
+Runs the API test suite
 against the real Express app, with `tests/fakeProductRepository.js`
 standing in for MongoDB. No database or network access required.
 
@@ -172,4 +175,12 @@ Then set `VITE_API_BASE_URL` to the site's own address (for example `https://you
 
 ## Orders
 
-Checkout sends the cart to `POST /api/orders` (public). The server re-prices every line from the product database, checks stock and the delivery PIN, takes the sold units out of stock, and saves the order. One visitor can place 10 orders an hour and one phone number 5 a day (429 after that), because every order takes stock. Payment is always in person, so no request can mark an order as paid. `GET /api/orders` (admin) lists them newest first and `PATCH /api/orders/:id/fulfilment` marks one `done` or back to `open`. Admin → Orders is the screen for this. Without `VITE_API_BASE_URL` orders stay only in the customer's browser, so that screen has nothing to show.
+Checkout sends the cart to `POST /api/orders` (public). The server re-prices every line from the product database, checks stock and the delivery PIN, takes the sold units out of stock, and saves the order. One visitor can place 10 orders an hour and one phone number 5 a day (429 after that), because every order takes stock. Payment is always in person, so no request can mark an order as paid. `GET /api/orders` (admin) lists them newest first and `PATCH /api/orders/:id/fulfilment` marks one `done`, back to `open`, or `cancelled`. Only an open order can be cancelled; that puts its stock back once and is final. Admin → Orders is the screen for this. Without `VITE_API_BASE_URL` orders stay only in the customer's browser, so that screen has nothing to show.
+
+Optional fields in `POST /api/orders`: `expectedTotal` (what the customer saw; 409 `price_changed` with the new totals if it differs) and `idempotencyKey` (a repeat returns the first order; 409 `in_progress` while that one is still being saved, or `order_cancelled`). After a lost connection the checkout asks `POST /api/orders/check` with the same key whether the order arrived.
+
+## Errors
+
+Every error is `{ "error": "a sentence for the reader" }`, sometimes with `errors` (by field) and a `code`: `stock_changed`, `price_changed`, `in_progress`, `unavailable` (503, database unreachable, with `Retry-After`) or `server_error` (500, with `ref`). `ref` is the same for the same fault and is shown to the owner in Admin → Dashboard → Website Health.
+
+Server faults and browser script errors are stored in MongoDB (`problems`, one row per different fault, deleted after 30 days, at most 100 per kind). `src/problems.js` removes emails, long numbers, web addresses, keys and quoted values first; it can't recognise a name in the middle of a sentence, so never put customer details into an error message. Outages of the database itself are noted in memory and written when it is back, so some can be lost when Netlify stops the function.

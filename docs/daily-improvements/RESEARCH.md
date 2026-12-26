@@ -2,6 +2,24 @@
 
 What each daily run learned, newest first: finding, source, what the shop does today, and the decision.
 
+## Day 2 — 27 December 2026 — errors, health and orders
+
+Read through search results: the pages themselves could not be opened from here, so
+nothing was checked against the full text. Line numbers are from before today's changes.
+
+| Finding | Source | The shop before today | Decision |
+|---|---|---|---|
+| Buyers of refurbished laptops complain about orders cancelled without being told. One consumer commission made Amazon pay for cancelling a confirmed laptop order. (Complaint sites: individual, unverified stories.) | [Consumer helpline](https://consumerhelpline.gov.in/public/successstorydetails/82), [Consumer Complaints](https://www.consumercomplaints.in/bycompany/hilaptop-com-a574245.html), [The Better India](https://www.thebetterindia.com/247534/odisha-consumer-complaint-amazon-supriyo-lawyer-law-student-laptop-cancelled-asus-customer-care-how-to-information-vid01/amp/) | No way to cancel an order at all (`server/src/repositories/orderRepository.js:16`) | **Done**: "Tell Customer on WhatsApp" on each cancelled order, with the message written |
+| Re-check price and stock just before the order completes, say what changed and why, and let the customer go on with the rest | [Stripe](https://docs.stripe.com/agentic-commerce/for-sellers/handle-checkout-failures), [PowerReviews](https://powerreviews.com/?p=12697), [Baymard](https://baymard.com/blog/apply-changes-instantly-and-close-by) | A sold-out item stayed in the cart and blocked every try; a new price was charged without a word (`services/orders.js:75-82`) | **Done** at checkout |
+| A request that may have been received must be safe to repeat; answer 409 while the first is still running | [IETF draft](https://datatracker.ietf.org/doc/html/draft-ietf-httpapi-idempotency-key-header) | A lost answer showed "Failed to fetch", and a reload made a second order (`pages/checkout.html:152`) | **Done**: clear message, same key after a reload |
+| Keep what the customer typed, and say exactly what is wrong | [Baymard: data](https://baymard.com/learn/checkout-flow-ux-optimization), [Baymard: messages](https://baymard.com/blog/adaptive-validation-error-messages) | Details were kept, but the owner read "Validation failed" (`server/src/routes/products.js`) | **Done** for API messages. Messages next to each field: days 5 and 7 |
+| A cheap check hides a real outage, a deep one should have a time limit; monitors should watch more than the homepage | [AWS](https://www.amazonaws.cn/en/blog-selection/choosing-the-right-health-check-with-elastic-load-balancing-and-ec2-auto-scaling/), [Notifier](https://notifier.so/guides/best-uptime-monitoring-for-e-commerce/) | `/health` always said OK (`netlify/functions/api.mjs:66`) | **Done**, also shown on the Dashboard. Outside alerts: owner idea |
+| Personal data often enters logs through error messages; strip it, and line breaks that fake log lines | [OWASP Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html), [Safeguard](https://safeguard.sh/resources/blog/what-must-never-appear-in-application-logs-checklist) | The whole error went to the host's log (`server/src/app.js:107`) | **Done**: the same scrubbing for the log and the database |
+| Errors from other sites' scripts arrive as "Script error." with no detail | [MDN](https://developer.mozilla.org/docs/Web/API/GlobalEventHandlers/onerror), [Sentry](https://blog.sentry.io/what-is-script-error/) | Nothing was recorded | **Done**: left out, with browser extensions and lost connections |
+| `AbortSignal.timeout` is recent, and browsers disagree on the error's name | [MDN](https://developer.mozilla.org/docs/Web/API/AbortSignal/timeout_static) | Requests had no time limit (`services/apiClient.js:57`) | **Done** with `AbortController`, which older phones have |
+| Netlify's documentation gives functions 60 seconds; older posts say 10 or 26 | [Netlify](https://docs.netlify.com/build/functions/configuration/) | The database gets 8 seconds to connect | Kept, as it is safe under either limit |
+| India's e-commerce rules forbid a cancellation fee unless the seller pays one too | [SCC Online](https://www.scconline.com/blog/post/2020/07/24/consumer-protection-e-commerce-rules-2020-comes-into-force-no-cancellation-charges-on-consumers-cancelling-after-confirming-purchase-read-notification/) | The shop charges none | Nothing to do |
+
 ## Day 1 — 26 December 2026 — security
 
 Read through search results: this environment blocks opening the pages themselves, so

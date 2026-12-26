@@ -56,11 +56,34 @@ Bigger ideas that need a decision, money, an account or real shop facts.
 - **Turn on two-step sign-in** (free, about 5 minutes; recommended). Steps are in `docs/admin-quickstart.md`.
 - **Say what is checked on every laptop.** Large sellers publish a named list of checks, and buying guides tell customers to ask about the serial number, BIOS password and company lock. If you send the real list, a later run can add it to each laptop page. (day 1)
 - **Verify phone numbers with a text-message code at checkout.** It would stop more fake orders, but costs money per message. Recommendation: use the free WhatsApp confirmation first and see if fake orders are really a problem. (day 1)
+- **Get an email when the shop is down.** An outside uptime service can watch `/health?deep=1` every few minutes. It needs an account; several have free plans, but at least one limits its free plan to non-commercial use, so check first. Recommended. (day 2)
 
 ## Progress log
 
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
+
+### Day 2 — 27 December 2026 — errors, health and orders
+
+**From the checklist**
+- Point 13, error tracking: server faults and errors in customers' browsers are kept for 30 days in the shop's own database and shown in Admin → Dashboard → Website Health. Contact details and typed values are removed first; size and rate are limited.
+- Point 15, health checks: `/health?deep=1` asks the database; the Dashboard shows the result.
+- Clear API errors: a sentence the reader can act on, a code to quote for a fault, and 503 instead of 500 when the database is unreachable.
+
+**From today's research** (`RESEARCH.md`)
+- Checkout re-checks price and stock, says what changed, and never charges a total the customer has not seen.
+- A lost connection no longer means a double order: the checkout asks the shop whether the order arrived.
+- "Tell Customer on WhatsApp" on a cancelled order.
+
+**From the backlog:** all four backend items (cancelled orders, safe stock edits, health check, delivery rules before settings are saved), plus two from later days: duplicate orders (day 4) and the honest price (day 8, at checkout).
+
+**Also fixed:** Quick Stock downloaded a file for every row saved on the live website.
+
+**Checked:** 57 root and 122 server tests, including on a real MongoDB 9; lint; both builds; the function bundle. In Chromium, with the built site and bundled function: checkout, Orders and Dashboard at 375, 768 and 1440 px, price and stock changes during checkout, lost answers, cancelling, and stock conflicts. An independent QA pass found eight problems; all were fixed and replayed in the browser, but QA did not review the fixes a second time.
+
+**Not checked:** the live site, a real Netlify deployment, Safari and Firefox, and the database failing halfway through an order.
+
+**Owner:** nothing is required. Optional: an outside uptime alert (see Ideas).
 
 ### Day 1 — 26 December 2026 — security
 
