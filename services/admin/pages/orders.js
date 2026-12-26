@@ -1,6 +1,7 @@
 /**
  * Admin → Orders: order history from the live database, with a button to mark
- * each order done (and back to "to do" if it was clicked by mistake).
+ * each order done (and back to "to do" if it was clicked by mistake), or
+ * cancel it, which puts its stock back.
  * Needs the live API (VITE_API_BASE_URL); without it orders only exist in
  * each customer's own browser, so there is nothing to list here.
  */
@@ -10,7 +11,8 @@ import { apiClient, isBackendConfigured } from '../../apiClient.js';
 import { escapeHtml, formatCurrency } from '../../utils.js';
 import { config } from '../../config.js';
 import { loadSettings } from '../settingsStore.js';
-import { confirmOnWhatsappUrl, openOrdersFromSamePhone } from '../orderContact.js';
+import { openConfirmDialog } from '../../../components/admin/modal/modal.js';
+import { cancelledOnWhatsappUrl, confirmOnWhatsappUrl, isOpen, openOrdersFromSamePhone } from '../orderContact.js';
 
 const PAYMENT_LABELS = {
   'contact-owner': 'Pay at shop / on delivery',
@@ -24,7 +26,10 @@ const when = (iso) =>
     : '';
 
 function orderCard(order, allOrders) {
-  const done = order.fulfilment === 'done';
+  const open = isOpen(order);
+  const cancelled = order.fulfilment === 'cancelled';
+  const [badge, tone] = cancelled ? ['Cancelled', 'danger'] : open ? ['To do', 'warn'] : ['Done', 'ok'];
+  const finished = cancelled ? ['Cancelled', order.cancelledAt] : ['Done', order.completedAt];
   const items = (order.items || [])
     .map((i) => `<li>${escapeHtml(i.name)} × ${Number(i.qty)} — ${formatCurrency(Number(i.price) * Number(i.qty))}</li>`)
     .join('');
@@ -34,23 +39,28 @@ function orderCard(order, allOrders) {
       ? `Delivery to ${escapeHtml(a.street)}, ${escapeHtml(a.city)} ${escapeHtml(a.pinCode)}`
       : 'Store pickup';
   const phone = escapeHtml(order.customer?.phone || '');
-  const samePhone = done ? 0 : openOrdersFromSamePhone(order, allOrders);
-  const whatsappUrl = done ? '' : confirmOnWhatsappUrl(order, config.shop.name);
+  const samePhone = open ? openOrdersFromSamePhone(order, allOrders) : 0;
+  const whatsappUrl = cancelled ? cancelledOnWhatsappUrl(order, config.shop.name) : open ? confirmOnWhatsappUrl(order, config.shop.name) : '';
   return `
-    <article class="c-admin-order ${done ? 'c-admin-order--done' : ''}" data-order="${escapeHtml(order.id)}">
+    <article class="c-admin-order ${open ? '' : 'c-admin-order--done'}" data-order="${escapeHtml(order.id)}">
       <div class="c-admin-order__head">
         <div>
           <h2 class="c-admin-order__id">${escapeHtml(order.id)}
-            <span class="c-admin-badge ${done ? 'c-admin-badge--ok' : 'c-admin-badge--warn'}">${done ? 'Done' : 'To do'}</span>
-            ${order.highValueConfirmation ? '<span class="c-admin-badge c-admin-badge--danger">Confirm by phone</span>' : ''}
+            <span class="c-admin-badge c-admin-badge--${tone}">${badge}</span>
+            ${order.highValueConfirmation && !cancelled ? '<span class="c-admin-badge c-admin-badge--danger">Confirm by phone</span>' : ''}
             ${samePhone > 1 ? `<span class="c-admin-badge c-admin-badge--warn">${samePhone} open orders from this phone</span>` : ''}
           </h2>
-          <p class="c-admin-order__meta">Placed ${escapeHtml(when(order.createdAt))}${done && order.completedAt ? ` · Done ${escapeHtml(when(order.completedAt))}` : ''}</p>
+          <p class="c-admin-order__meta">Placed ${escapeHtml(when(order.createdAt))}${!open && finished[1] ? ` · ${finished[0]} ${escapeHtml(when(finished[1]))}` : ''}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-        ${whatsappUrl ? `<a class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer">Confirm on WhatsApp</a>` : ''}
-        <button type="button" class="c-admin-btn ${done ? 'c-admin-btn--outline' : 'c-admin-btn--primary'} c-admin-btn--sm"
-          data-set="${done ? 'open' : 'done'}" data-id="${escapeHtml(order.id)}">${done ? 'Reopen' : 'Mark as Done'}</button>
+        ${whatsappUrl ? `<a class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer">${cancelled ? 'Tell Customer on WhatsApp' : 'Confirm on WhatsApp'}</a>` : ''}
+        ${open ? `<button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" data-cancel="${escapeHtml(order.id)}">Cancel Order</button>` : ''}
+        ${
+          cancelled
+            ? ''
+            : `<button type="button" class="c-admin-btn ${open ? 'c-admin-btn--primary' : 'c-admin-btn--outline'} c-admin-btn--sm"
+          data-set="${open ? 'done' : 'open'}" data-id="${escapeHtml(order.id)}">${open ? 'Mark as Done' : 'Reopen'}</button>`
+        }
         </div>
       </div>
       <div class="c-admin-order__grid">
@@ -61,7 +71,7 @@ function orderCard(order, allOrders) {
           <p class="m-0"><a href="mailto:${escapeHtml(order.customer?.email)}">${escapeHtml(order.customer?.email)}</a></p>
           <p class="c-admin-order__label" style="margin-top: var(--space-3);">Fulfilment</p>
           <p class="m-0">${where}</p>
-          <p class="m-0">${escapeHtml(PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod)} · ${escapeHtml(order.status)}</p>
+          <p class="m-0">${escapeHtml(PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod)}${cancelled ? '' : ` · ${escapeHtml(order.status)}`}</p>
         </div>
         <div>
           <p class="c-admin-order__label">Items</p>
@@ -82,12 +92,13 @@ if (initAdminShell('orders')) {
 
   const render = () => {
     const counts = {
-      open: orders.filter((o) => o.fulfilment !== 'done').length,
+      open: orders.filter(isOpen).length,
       done: orders.filter((o) => o.fulfilment === 'done').length,
+      cancelled: orders.filter((o) => o.fulfilment === 'cancelled').length,
       all: orders.length,
     };
     for (const key of Object.keys(counts)) document.getElementById(`count-${key}`).textContent = `(${counts[key]})`;
-    const shown = orders.filter((o) => filter === 'all' || (filter === 'done') === (o.fulfilment === 'done'));
+    const shown = orders.filter((o) => filter === 'all' || (filter === 'open' ? isOpen(o) : o.fulfilment === filter));
     listEl.innerHTML = shown.length
       ? shown.map((o) => orderCard(o, orders)).join('')
       : `<div class="c-admin-panel"><p class="m-0 text-gray-500">${
@@ -128,7 +139,34 @@ if (initAdminShell('orders')) {
     );
     document.getElementById('orders-refresh-btn')?.addEventListener('click', load);
 
+    const cancelOrder = async (id) => {
+      try {
+        const { stockNotReturned = [], ...updated } = await apiClient.setOrderFulfilment(id, 'cancelled');
+        orders = orders.map((o) => (o.id === updated.id ? updated : o));
+        render();
+        if (stockNotReturned.length) {
+          showToast(`Order cancelled, but the stock of ${stockNotReturned.join(', ')} was not put back. Check it in Quick Stock.`, 'warning', 10000);
+        } else {
+          showToast('Order cancelled and stock put back. Let the customer know: see the Cancelled tab.', 'success', 8000);
+        }
+      } catch (err) {
+        showToast(err.message || 'Could not cancel the order.', 'error');
+      }
+    };
+
     listEl.addEventListener('click', async (e) => {
+      const cancelBtn = e.target.closest('[data-cancel]');
+      if (cancelBtn) {
+        const order = orders.find((o) => o.id === cancelBtn.dataset.cancel);
+        openConfirmDialog({
+          title: 'Cancel This Order?',
+          message: `Order ${order.id} for ${order.customer?.name || 'this customer'} will be cancelled and its items go back in stock. This cannot be undone.`,
+          confirmLabel: 'Cancel the Order',
+          cancelLabel: 'Keep the Order',
+          onConfirm: () => cancelOrder(order.id),
+        });
+        return;
+      }
       const btn = e.target.closest('[data-set]');
       if (!btn) return;
       btn.disabled = true;

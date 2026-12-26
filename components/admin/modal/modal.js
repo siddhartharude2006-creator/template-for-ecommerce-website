@@ -43,6 +43,7 @@ export function openConfirmDialog({
   title = 'Please Confirm',
   message,
   confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
   danger = true,
   onConfirm,
 }) {
@@ -50,7 +51,7 @@ export function openConfirmDialog({
     title,
     bodyHtml: `<p class="text-base m-0">${escapeHtml(message)}</p>`,
     footerHtml: `
-      <button type="button" class="c-admin-btn c-admin-btn--outline" data-modal-close>Cancel</button>
+      <button type="button" class="c-admin-btn c-admin-btn--outline" data-modal-close>${escapeHtml(cancelLabel)}</button>
       <button type="button" class="c-admin-btn ${danger ? 'c-admin-btn--danger' : 'c-admin-btn--primary'}" data-confirm-ok>${escapeHtml(confirmLabel)}</button>
     `,
     onMount: (dialog, close) => {

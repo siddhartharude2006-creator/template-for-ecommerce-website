@@ -2,6 +2,8 @@ import { initAdminShell } from '../../../components/admin/admin-shell/admin-shel
 import { openProductFormModal } from '../../../components/admin/product-form/product-form.js';
 import { loadAll, syncFromBackend } from '../products.js';
 import { escapeHtml } from '../../utils.js';
+import { isBackendConfigured } from '../../apiClient.js';
+import { initSiteHealth } from './siteHealth.js';
 import { showToast } from '../../../components/admin/toast/toast.js';
 
 if (initAdminShell('dashboard')) {
@@ -42,6 +44,7 @@ if (initAdminShell('dashboard')) {
   });
 
   renderStats();
+  if (isBackendConfigured()) initSiteHealth();
 
   // Backend mode: refresh from the live database, then redraw.
   syncFromBackend()

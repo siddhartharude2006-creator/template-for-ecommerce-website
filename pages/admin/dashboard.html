@@ -45,6 +45,18 @@
       <div id="low-stock-list"></div>
     </section>
 
+    <section class="c-admin-panel" id="health-panel" aria-labelledby="health-title" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 id="health-title" class="c-admin-panel__title m-0">Website Health</h2>
+        <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" id="health-check-btn">Check Again</button>
+      </div>
+      <p id="health-status" class="text-sm m-0" role="status">Checking…</p>
+      <h3 class="c-admin-subtitle">Problems in the Last 30 Days</h3>
+      <p class="c-admin-page-desc">Errors on your website, including in visitors' browsers. No customer details are kept. If one keeps happening, send its details to whoever looks after your website.</p>
+      <ul class="c-admin-problems" id="health-problems"></ul>
+      <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm mt-3" id="health-clear-btn" hidden>Clear List</button>
+    </section>
+
     <section class="c-admin-panel" aria-labelledby="quick-links-title">
       <h2 id="quick-links-title" class="c-admin-panel__title">Common Tasks</h2>
       <div class="flex flex-wrap gap-3">

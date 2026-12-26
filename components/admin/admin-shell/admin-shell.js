@@ -7,6 +7,9 @@ import {
 } from '../../../services/admin/storage.js';
 import { showToast } from '../toast/toast.js';
 import { isBackendConfigured } from '../../../services/apiClient.js';
+import { initProblemReporter } from '../../../services/problemReporter.js';
+
+initProblemReporter();
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', href: '/admin/dashboard.html' },
