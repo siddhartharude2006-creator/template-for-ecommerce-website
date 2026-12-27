@@ -216,6 +216,14 @@ function initRipple() {
     dot.style.top = `${e.clientY - r.top - size / 2}px`;
     btn.classList.add('fx-has-ripple');
     btn.appendChild(dot);
-    dot.addEventListener('animationend', () => dot.remove(), { once: true });
+    dot.addEventListener(
+      'animationend',
+      () => {
+        dot.remove();
+        // The class clips the button; left on, it cut off the count badges.
+        if (!btn.querySelector('.fx-ripple')) btn.classList.remove('fx-has-ripple');
+      },
+      { once: true }
+    );
   });
 }

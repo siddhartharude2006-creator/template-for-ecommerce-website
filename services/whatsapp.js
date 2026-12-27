@@ -85,6 +85,16 @@ export const whatsapp = {
     this.open(url);
   },
 
+  buildPhotoRequestUrl(product) {
+    const message = `Hi, I'm interested in the ${product.name} (${product.slug}). Price: ₹${product.price}. Could you send me real photos of it?`;
+    return `https://wa.me/${this.getNumber()}?text=${encodeURIComponent(message)}`;
+  },
+
+  // For products without a photo on the site
+  askForPhotos(product) {
+    this.open(this.buildPhotoRequestUrl(product));
+  },
+
   // Booking form submit handler
   async handleBookingSubmit(formData) {
     const url = await this.buildServiceBookingUrl(formData);

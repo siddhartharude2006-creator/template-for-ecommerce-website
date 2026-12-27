@@ -67,7 +67,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   min-width: 0;
 }
 
@@ -127,6 +127,7 @@
 }
 
 .c-header__actions {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -323,8 +324,14 @@
      hours wrapped the phone header onto extra rows. All are in the menu
      or the footer pages. */
   .c-header .hidden-mobile { display: none; }
-  .c-header__main-content { flex-wrap: nowrap; gap: var(--space-2); }
+  .c-header__main-content { gap: var(--space-2); }
   .c-header__actions { flex-shrink: 0; gap: var(--space-1); }
   .c-header__actions .btn { min-width: 44px; padding: var(--space-2); }
   .c-header__wishlist { font-size: 1.6rem; line-height: 1; color: var(--color-pink-deep); }
+}
+
+/* Smallest phones: the shop name on two lines instead of cut off */
+@media (max-width: 359px) {
+  .c-header__logo { gap: var(--space-2); }
+  .c-header__logo-text { font-size: var(--text-base); line-height: 1.1; white-space: normal; }
 }

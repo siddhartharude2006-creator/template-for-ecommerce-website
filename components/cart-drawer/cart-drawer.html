@@ -54,21 +54,21 @@
               <input type="radio" name="delivery-method" value="pickup" checked data-delivery-method="pickup">
               <div class="c-cart-drawer__delivery-option-content">
                 <span class="c-cart-drawer__delivery-option-name">Store Pickup</span>
-                <span class="c-cart-drawer__delivery-option-desc">Collect from our shop Free</span>
+                <span class="c-cart-drawer__delivery-option-desc">Free, from our shop</span>
               </div>
             </label>
             <label class="c-cart-drawer__delivery-option">
               <input type="radio" name="delivery-method" value="delivery" data-delivery-method="delivery">
               <div class="c-cart-drawer__delivery-option-content">
                 <span class="c-cart-drawer__delivery-option-name">Local Delivery</span>
-                <span class="c-cart-drawer__delivery-option-desc">Available for select PIN codes <span data-delivery-charge>99</span></span>
+                <span class="c-cart-drawer__delivery-option-desc"><span data-delivery-charge></span>selected PIN codes</span>
               </div>
             </label>
           </div>
           <div class="c-cart-drawer__pin-input" data-pin-input hidden>
             <label for="delivery-pin" class="c-cart-drawer__pin-label">Enter PIN code to check delivery</label>
             <div class="c-cart-drawer__pin-wrapper">
-              <input type="text" id="delivery-pin" class="c-cart-drawer__pin-input-field" placeholder="Enter 6-digit PIN" maxlength="6" pattern="\d{6}" data-pin-code>
+              <input type="text" inputmode="numeric" id="delivery-pin" class="c-cart-drawer__pin-input-field" placeholder="Enter 6-digit PIN" maxlength="6" pattern="\d{6}" data-pin-code>
               <button class="c-btn c-btn--secondary c-btn--sm" data-pin-check>Check</button>
             </div>
             <p class="c-cart-drawer__pin-message" data-pin-message hidden></p>

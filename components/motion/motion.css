@@ -19,7 +19,7 @@
 [data-tilt].is-tilting {
   transform: perspective(900px) rotateX(var(--fx-rx, 0deg)) rotateY(var(--fx-ry, 0deg)) translateY(-6px) scale(1.02);
 }
-/* Soft glare that follows the pointer */
+/* Soft glare that follows the pointer; faint, because it lies over the text */
 [data-tilt]::after,
 .c-product-card::after {
   content: '';
@@ -27,7 +27,7 @@
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(420px circle at var(--fx-gx, 50%) var(--fx-gy, 0%), rgba(255, 255, 255, 0.5), transparent 45%);
+  background: radial-gradient(420px circle at var(--fx-gx, 50%) var(--fx-gy, 0%), rgba(255, 255, 255, 0.16), transparent 45%);
   opacity: 0;
   transition: opacity 0.3s;
 }

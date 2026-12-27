@@ -42,7 +42,6 @@
   display: block;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  isolation: isolate;
   border-radius: 0.75rem;
   background: var(--hue-soft);
   box-shadow: 0 5px 0 var(--color-primary), 0 18px 18px -8px rgb(11 29 58 / 0.5);
@@ -54,12 +53,6 @@
   height: 100%;
   object-fit: cover;
 }
-/* The grey "no photo yet" art takes the category tint */
-.c-product-card__image[src*='placeholder'],
-.c-product-card__image[src^='data:image/svg'] {
-  background: transparent;
-  mix-blend-mode: luminosity;
-}
 
 .c-product-card__badges,
 .c-product-card__price-wrapper { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -70,7 +63,7 @@
   .c-product-card {
     transform: none;
     content-visibility: auto;
-    contain-intrinsic-size: none auto 660px; /* height only: a width here would stretch the grid */
+    contain-intrinsic-size: none auto 600px; /* height only: a width here would stretch the grid */
   }
 }
 
@@ -209,28 +202,34 @@
   text-decoration: underline;
 }
 
-/* Specs */
+.c-product-card__description {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-neutral-600);
+}
+
+/* Specs: one per line in the same order, so cards can be compared at a glance */
 .c-product-card__specs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  display: grid;
+  gap: var(--space-1);
   margin-bottom: var(--space-3);
 }
 
 .c-product-card__spec {
-  display: flex;
-  flex-direction: column;
-  min-width: 90px;
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  align-items: baseline;
 }
 
 .c-product-card__spec-label {
   font-size: var(--font-size-xs);
   color: var(--color-neutral-600);
-  margin-bottom: var(--space-1);
 }
 
 .c-product-card__spec-value {
-  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-medium);
   color: var(--color-primary);
 }
 
@@ -345,17 +344,13 @@
 .c-product-card__actions a.c-btn--ghost { color: var(--hue-deep); }
 
 /* Responsive */
-@media (max-width: 768px) {
-  .c-product-card {
-    max-width: 100%;
-    margin-bottom: var(--space-4);
-  }
-}
-
-@media (max-width: 640px) {
-  .c-product-card__content {
-    padding: var(--space-3);
-  }
+@media (max-width: 639px) {
+  .c-product-card__content { padding: var(--space-3); }
+  /* One card fits on one phone screen */
+  .c-product-card__image-wrapper { padding: 2.75rem 2.25rem 1.2rem; }
+  .c-product-card__image-link { aspect-ratio: 16 / 10; }
+  .c-product-card__actions:has(> .c-product-card__details) { grid-template-columns: 1.2fr 1fr 0.8fr; }
+  .c-product-card__details { display: none; } /* the photo and the name open the same page */
 }
 
 /* Focus state for keyboard navigation */

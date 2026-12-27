@@ -27,7 +27,7 @@
       </div>
 
       <div id="checkout-layout" class="grid grid-cols-1 lg:grid-cols-3 gap-8" hidden>
-        <form id="checkout-form" class="lg:col-span-2 space-y-6" style="grid-column: span 2 / span 2;" novalidate>
+        <form id="checkout-form" class="lg:col-span-2 space-y-6" novalidate>
           <section class="card p-6">
             <h2 class="heading-3 mb-4">1. Customer Details</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -70,7 +70,7 @@
                 <div>
                   <label for="co-pin" class="form-label">6-Digit Delivery PIN Code <span class="text-error">*</span></label>
                   <div class="flex gap-2">
-                    <input id="co-pin" name="pinCode" type="text" maxlength="6" class="form-input" autocomplete="postal-code" placeholder="e.g., 411001">
+                    <input id="co-pin" name="pinCode" type="text" inputmode="numeric" maxlength="6" class="form-input" autocomplete="postal-code" placeholder="e.g., 411001">
                     <button type="button" id="co-check-pin" class="btn btn-outline btn-sm">Check</button>
                   </div>
                   <p id="co-pin-status" class="text-xs mt-1" hidden></p>
@@ -93,6 +93,8 @@
           </section>
 
           <div id="co-error-box" class="p-4 border rounded-lg text-sm" style="background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;" role="alert" hidden></div>
+
+          <p class="c-checkout-total"><span>Total to pay</span> <strong id="co-total-inline">₹0</strong></p>
 
           <button type="submit" id="co-submit-btn" class="btn btn-primary btn-lg w-full">
             Place Order
@@ -277,6 +279,7 @@
           ? 'Free'
           : `₹${deliveryCharge.toLocaleString('en-IN')}`;
       document.getElementById('co-total').textContent = `₹${total.toLocaleString('en-IN')}`;
+      document.getElementById('co-total-inline').textContent = `₹${total.toLocaleString('en-IN')}`;
       document.getElementById('co-high-value-note').hidden = !requiresHighValueConfirmation(subtotal);
 
       const methods = await payments.getPaymentMethods(total, pinInput?.value || '', deliveryMethod);

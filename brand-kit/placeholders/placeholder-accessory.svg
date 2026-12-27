@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE6F0"/><stop offset="1" stop-color="#2CC9DC"/></linearGradient></defs>
+  <ellipse cx="400" cy="508" rx="290" ry="26" fill="#0B1D3A" opacity=".16"/>
+  <rect x="150" y="112" width="380" height="388" rx="56" fill="#0B6477"/>
+  <rect x="150" y="84" width="380" height="374" rx="56" fill="url(#k)"/>
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#0B1D3A" stroke-width="12">
+    <path d="M268 194h34l14-22h48l14 22h34a12 12 0 0 1 12 12v82a12 12 0 0 1-12 12H268a12 12 0 0 1-12-12v-82a12 12 0 0 1 12-12z"/><circle cx="340" cy="244" r="27"/>
+  </g>
+  <text x="340" y="380" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="42" font-weight="700" fill="#0B1D3A">No photo yet</text>
+  <rect x="566" y="256" width="130" height="244" rx="65" fill="#855000"/>
+  <rect x="566" y="238" width="130" height="240" rx="65" fill="#FFC533"/>
+  <path d="M631 238v88M566 326h130" stroke="#855000" stroke-width="6"/><rect x="620" y="268" width="22" height="44" rx="11" fill="#0B1D3A"/>
+</svg>

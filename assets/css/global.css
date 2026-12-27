@@ -567,6 +567,7 @@ img {
   .lg\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
   .lg\:grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
   .lg\:grid-cols-5 { grid-template-columns: repeat(5, 1fr); }
+  .lg\:col-span-2 { grid-column: span 2 / span 2; }
   .lg\:grid-cols-6 { grid-template-columns: repeat(6, 1fr); }
 }
 

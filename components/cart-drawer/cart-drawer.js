@@ -3,7 +3,7 @@
  * Handles cart drawer open/close, item rendering, quantity updates
  */
 
-import { getDeliveryCharge, requiresHighValueConfirmation } from '../../services/config.js';
+import { config, getDeliveryCharge, requiresHighValueConfirmation } from '../../services/config.js';
 import { cart } from '../../services/cart.js';
 import { delivery } from '../../services/delivery.js';
 import { escapeHtml } from '../../services/utils.js';
@@ -21,6 +21,7 @@ export function initCartDrawer(root = document) {
   const subtotalEl = drawer.querySelector('[data-subtotal]');
   const deliveryEl = drawer.querySelector('[data-delivery]');
   const totalEl = drawer.querySelector('[data-total]');
+  const chargeEl = drawer.querySelector('[data-delivery-charge]');
   const deliveryMethodRadios = drawer.querySelectorAll('input[name="delivery-method"]');
   const pinCodeSection = drawer.querySelector('[data-pin-input]');
   const pinCodeInput = drawer.querySelector('[data-pin-code]');
@@ -126,6 +127,9 @@ export function initCartDrawer(root = document) {
     const deliveryCost = deliveryMethod === 'delivery' ? getDeliveryCharge(subtotal) : 0;
     if (subtotalEl) subtotalEl.textContent = '₹' + subtotal.toLocaleString('en-IN');
     if (deliveryEl) deliveryEl.textContent = deliveryCost === 0 && deliveryMethod === 'delivery' ? 'Free' : '₹' + deliveryCost.toLocaleString('en-IN');
+    // What delivery would cost for this cart, from the shop's settings.
+    const charge = getDeliveryCharge(subtotal);
+    if (chargeEl) chargeEl.textContent = config.delivery.enabled ? `${charge ? `₹${charge.toLocaleString('en-IN')}` : 'Free'}, ` : '';
     if (totalEl) totalEl.textContent = '₹' + (subtotal + deliveryCost).toLocaleString('en-IN');
     if (whatsappNoticeEl) whatsappNoticeEl.hidden = !requiresHighValueConfirmation(subtotal);
 
