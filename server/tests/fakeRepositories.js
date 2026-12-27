@@ -72,3 +72,33 @@ export function createFakeOrderRepository() {
     },
   };
 }
+
+export function createFakeReviewRepository() {
+  let rows = [];
+  let counter = 0;
+  const newestFirst = (a, b) => b.date.localeCompare(a.date) || b.order - a.order;
+  const plain = ({ order: _order, ...row }) => structuredClone(row);
+  return {
+    async list({ visibleOnly = false, limit }) {
+      return rows.filter((r) => !visibleOnly || !r.hidden).sort(newestFirst).slice(0, limit).map(plain);
+    },
+    async count() {
+      return rows.length;
+    },
+    async create(review) {
+      counter += 1;
+      const row = { ...structuredClone(review), id: `review-${counter}`, order: counter };
+      rows.push(row);
+      return plain(row);
+    },
+    async update(id, review) {
+      const row = rows.find((r) => r.id === id);
+      return row ? plain(Object.assign(row, structuredClone(review))) : null;
+    },
+    async remove(id) {
+      const before = rows.length;
+      rows = rows.filter((r) => r.id !== id);
+      return rows.length < before;
+    },
+  };
+}

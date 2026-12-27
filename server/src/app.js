@@ -12,6 +12,7 @@ import { createSettingsRouter } from './routes/settings.js';
 import { createUploadsRouter } from './routes/uploads.js';
 import { createOrdersRouter } from './routes/orders.js';
 import { createProblemsRouter } from './routes/problems.js';
+import { createReviewsRouter } from './routes/reviews.js';
 import { createMemoryRateLimiter } from './rateLimit.js';
 import { createMemoryProblemStore, createProblemLog, describeServerError, isDatabaseDown, UNAVAILABLE } from './problems.js';
 
@@ -38,7 +39,7 @@ function rejectUnsafeKeys(req, res, next) {
  * @param repository          product repository (see repositories/productRepository.js)
  * @param options.auth        required — from createAuth(); there is no way to
  *                            build the app with unprotected write routes
- * @param options.settingsRepository / options.uploadRepository / options.orderRepository
+ * @param options.settingsRepository / options.uploadRepository / options.orderRepository / options.reviewRepository
  * @param options.limiter     counts orders per visitor (see src/rateLimit.js);
  *                            serverless hosts must pass the MongoDB one
  * @param options.problems    the error log (see src/problems.js)
@@ -53,6 +54,7 @@ export function createApp(
     settingsRepository,
     uploadRepository,
     orderRepository,
+    reviewRepository,
     limiter = createMemoryRateLimiter(),
     problems = createProblemLog(createMemoryProblemStore()),
     databaseWorks = async () => true,
@@ -61,8 +63,8 @@ export function createApp(
   } = {}
 ) {
   if (!auth) throw new Error('createApp requires an auth object (see src/auth.js).');
-  if (!settingsRepository || !uploadRepository || !orderRepository) {
-    throw new Error('createApp requires settingsRepository, uploadRepository and orderRepository.');
+  if (!settingsRepository || !uploadRepository || !orderRepository || !reviewRepository) {
+    throw new Error('createApp requires settingsRepository, uploadRepository, orderRepository and reviewRepository.');
   }
   const app = express();
   if (trustProxy) app.set('trust proxy', 1); // so login and order limits see the real client IP
@@ -109,6 +111,7 @@ export function createApp(
     '/api/orders',
     createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository, limiter, defaultSettings }, auth)
   );
+  app.use('/api/reviews', createReviewsRouter(reviewRepository, auth));
   app.use('/api/problems', createProblemsRouter({ problems, limiter }, auth));
 
   // 404 for anything else under /api

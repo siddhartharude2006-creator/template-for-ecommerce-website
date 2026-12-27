@@ -14,6 +14,7 @@ import { mongoSignInStore } from '../src/repositories/signInRepository.js';
 import { mongoProblemStore } from '../src/repositories/problemRepository.js';
 import { mongoOrderRepository as orders } from '../src/repositories/orderRepository.js';
 import { mongoProductRepository as products } from '../src/repositories/productRepository.js';
+import { mongoReviewRepository as reviews } from '../src/repositories/reviewRepository.js';
 import { MAX_PER_KIND } from '../src/problems.js';
 import { pingDatabase } from '../src/health.js';
 
@@ -130,4 +131,17 @@ test('stock edits only apply to the number the owner saw', options, async () => 
 
 test('the health ping answers while connected', options, async () => {
   await pingDatabase();
+});
+
+test('reviews: add, list newest first, hide, change and delete', options, async () => {
+  const base = { rating: 5, text: 'Test text.', source: '', hidden: false };
+  const old = await reviews.create({ ...base, name: 'Old', date: '2026-01-01' });
+  const recent = await reviews.create({ ...base, name: 'New', date: '2026-02-01' });
+  assert.deepEqual((await reviews.list({ limit: 10 })).map((r) => r.name), ['New', 'Old']);
+  assert.deepEqual(await reviews.update(old.id, { ...base, name: 'Old', date: '2026-01-01', hidden: true }), { ...old, hidden: true });
+  assert.deepEqual(await reviews.list({ visibleOnly: true, limit: 10 }), [recent]);
+  assert.equal(await reviews.count(), 2);
+  assert.equal(await reviews.remove(old.id), true);
+  assert.equal(await reviews.remove(old.id), false);
+  assert.equal(await reviews.update(old.id, base), null);
 });

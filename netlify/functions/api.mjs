@@ -22,6 +22,7 @@ import { mongoProductRepository } from '../../server/src/repositories/productRep
 import { mongoSettingsRepository } from '../../server/src/repositories/settingsRepository.js';
 import { mongoUploadRepository } from '../../server/src/repositories/uploadRepository.js';
 import { mongoOrderRepository } from '../../server/src/repositories/orderRepository.js';
+import { mongoReviewRepository } from '../../server/src/repositories/reviewRepository.js';
 import { mongoRateLimiter } from '../../server/src/repositories/rateLimitRepository.js';
 import { mongoSignInStore } from '../../server/src/repositories/signInRepository.js';
 import { mongoProblemStore } from '../../server/src/repositories/problemRepository.js';
@@ -53,6 +54,7 @@ function buildHandler() {
     settingsRepository: mongoSettingsRepository,
     uploadRepository: mongoUploadRepository,
     orderRepository: mongoOrderRepository,
+    reviewRepository: mongoReviewRepository,
     limiter: mongoRateLimiter,
     problems,
     defaultSettings: builtInSettings,

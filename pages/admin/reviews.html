@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews — Shop Admin</title>
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/components/admin/admin-layout.css">
+</head>
+<body class="c-admin-body">
+  <div id="admin-shell-root"></div>
+
+  <div id="admin-page-content" hidden>
+    <div class="c-admin-page-head">
+      <div>
+        <h1 class="c-admin-page-title">Reviews</h1>
+        <p class="c-admin-page-desc">What customers say about your shop. The 12 newest reviews that are not hidden appear on the homepage. While there are none, customers don't see that section.</p>
+      </div>
+      <button type="button" class="c-admin-btn c-admin-btn--primary" id="review-add-btn" hidden>Add Review</button>
+    </div>
+
+    <p class="c-admin-notice"><strong>Only add reviews real customers gave you, in their own words, and ask them first.</strong> Invented or changed reviews mislead buyers and can get the shop into legal trouble.</p>
+
+    <div id="reviews-note" class="c-admin-page-desc" role="status"></div>
+    <div id="reviews-list"></div>
+  </div>
+
+  <script type="module" src="/services/admin/pages/reviews.js"></script>
+</body>
+</html>

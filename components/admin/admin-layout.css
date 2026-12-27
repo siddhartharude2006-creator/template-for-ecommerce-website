@@ -897,3 +897,18 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Reviews */
+.c-admin-notice {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: #78350F;
+  background: #FEF3C7;
+  border-left: 4px solid #B45309;
+  border-radius: var(--radius-md);
+}
+.c-admin-review-text {
+  margin: var(--space-3) 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

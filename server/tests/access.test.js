@@ -19,6 +19,7 @@ const PUBLIC = [
   'POST /api/orders/',
   'POST /api/orders/check',
   'POST /api/problems/',
+  'GET /api/reviews/',
 ];
 const ADMIN = [
   'GET /api/auth/me',
@@ -35,6 +36,10 @@ const ADMIN = [
   'PATCH /api/orders/:id/fulfilment',
   'GET /api/problems/',
   'DELETE /api/problems/',
+  'GET /api/reviews/all',
+  'POST /api/reviews/',
+  'PUT /api/reviews/:id',
+  'DELETE /api/reviews/:id',
 ];
 
 let t;
@@ -56,7 +61,7 @@ const call = (route, token) => {
 
 /** Every "METHOD /path" the Express app answers. */
 function realRoutes(app) {
-  const mounts = ['/api/auth', '/api/products', '/api/settings', '/api/uploads', '/api/orders', '/api/problems'];
+  const mounts = ['/api/auth', '/api/products', '/api/settings', '/api/uploads', '/api/orders', '/api/problems', '/api/reviews'];
   const found = [];
   const add = (prefix, { route }) => Object.keys(route.methods).forEach((m) => found.push(`${m.toUpperCase()} ${prefix}${route.path}`));
   for (const layer of app._router.stack) {

@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { id: 'orders', label: 'Orders', href: '/admin/orders.html' },
   { id: 'products', label: 'Products', href: '/admin/products.html' },
   { id: 'quick-stock', label: 'Quick Stock', href: '/admin/quick-stock.html' },
+  { id: 'reviews', label: 'Reviews', href: '/admin/reviews.html' },
   { id: 'pin-codes', label: 'Delivery PIN Codes', href: '/admin/pin-codes.html' },
   { id: 'content', label: 'Website Text', href: '/admin/content.html' },
   { id: 'settings', label: 'Settings & Backup', href: '/admin/settings.html' },

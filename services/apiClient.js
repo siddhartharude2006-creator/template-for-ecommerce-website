@@ -231,6 +231,23 @@ export const apiClient = {
       keepalive: true, // also when the customer is leaving the page
     }).catch(() => {});
   },
+  /** Public: the reviews the owner chose to show, newest first. */
+  listReviews() {
+    return request('/api/reviews');
+  },
+  /** Admin: every review, hidden ones too. */
+  listAllReviews() {
+    return request('/api/reviews/all', { auth: true });
+  },
+  createReview(review) {
+    return request('/api/reviews', { method: 'POST', body: JSON.stringify(review) });
+  },
+  updateReview(id, review) {
+    return request(`/api/reviews/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(review) });
+  },
+  deleteReview(id) {
+    return request(`/api/reviews/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
   getSettings() {
     return request('/api/settings');
   },

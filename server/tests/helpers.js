@@ -7,7 +7,7 @@
 import { createApp } from '../src/app.js';
 import { createAuth } from '../src/auth.js';
 import { createFakeProductRepository } from './fakeProductRepository.js';
-import { createFakeSettingsRepository, createFakeUploadRepository, createFakeOrderRepository } from './fakeRepositories.js';
+import { createFakeSettingsRepository, createFakeUploadRepository, createFakeOrderRepository, createFakeReviewRepository } from './fakeRepositories.js';
 
 export const TEST_PASSWORD = 'test-admin-password-123';
 export const TEST_SECRET = 'test-secret-0123456789abcdef';
@@ -19,6 +19,7 @@ export async function startTestServer({ products = [], settings = null, authOpti
     settingsRepository: createFakeSettingsRepository(settings),
     uploadRepository: createFakeUploadRepository(),
     orderRepository: wrapOrderRepository(createFakeOrderRepository()),
+    reviewRepository: createFakeReviewRepository(),
     limiter,
     problems,
     databaseWorks,
