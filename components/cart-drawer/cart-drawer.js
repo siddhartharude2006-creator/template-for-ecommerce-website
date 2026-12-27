@@ -31,6 +31,10 @@ export function initCartDrawer(root = document) {
   const checkoutBtn = drawer.querySelector('[data-cart-checkout]');
 
   let deliveryMethod = localStorage.getItem('laptop-shop-delivery-method') || 'pickup';
+  if (!config.delivery.enabled) {
+    deliveryMethod = 'pickup';
+    drawer.querySelector('[data-delivery-method="delivery"]').closest('label').hidden = true;
+  }
   let currentPinCode = localStorage.getItem('laptop-shop-delivery-pin') || '';
 
   deliveryMethodRadios.forEach((radio) => {

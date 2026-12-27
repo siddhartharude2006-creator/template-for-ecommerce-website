@@ -790,6 +790,7 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .c-admin-order__meta {

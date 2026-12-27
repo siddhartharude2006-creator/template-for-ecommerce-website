@@ -16,12 +16,18 @@ test('the cart names no fixed delivery price: it comes from the shop settings', 
 test('product pages contain no sample product that shows when loading fails', () => {
   for (const page of ['laptop-detail', 'accessory-detail']) {
     const html = read(`pages/${page}.html`);
-    assert.doesNotMatch(html, /15s-eq2144au|Ryzen|15-inch|data-add-to-cart/, page);
+    assert.doesNotMatch(html, /15s-eq2144au|Ryzen|15.inch|backpack|data-add-to-cart/i, page);
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
     assert.equal(new Set(ids).size, ids.length, `${page} repeats an id`);
     for (const id of ['detail-header', 'detail-buy', 'specs-table']) assert.ok(ids.includes(id), `${page} needs #${id}`);
     assert.ok(html.indexOf('id="detail-buy"') < html.indexOf('id="specs-table"'), `${page}: buy buttons come before the specs`);
   }
+});
+
+test('the review section shows only when there are reviews; the buy bar only while the buttons are away', () => {
+  const src = read('services/catalog.js');
+  assert.match(src, /if \(!reviews\.length\) return;[\s\S]{0,120}section\.hidden = false/);
+  assert.match(src, /bar\.hidden = entry\.isIntersecting/);
 });
 
 test('the button ripple stops clipping the button when it ends', () => {

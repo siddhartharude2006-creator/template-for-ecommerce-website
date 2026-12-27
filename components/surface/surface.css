@@ -203,6 +203,10 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
 #specs-table td { border-color: transparent; }
 #use-cases-tags .badge { background: var(--color-aqua-deep); }
 
+/* A very long word breaks instead of widening the page */
+#product-gallery .grid > * { min-width: 0; }
+#detail-header, #specs-table { overflow-wrap: anywhere; }
+
 /* Buy buttons, straight under the price */
 .c-buy {
   display: grid;
@@ -241,6 +245,7 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   .c-buybar { display: none; }
 }
 @media (max-width: 1023px) {
+  :root:has(> .has-buybar) { scroll-padding-bottom: 6rem; } /* keyboard focus never lands behind the bar */
   .has-buybar .c-footer__bottom { padding-bottom: 4.5rem; } /* the last line stays readable */
 }
 

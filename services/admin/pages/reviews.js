@@ -108,6 +108,7 @@ function openReviewForm(review, onSaved) {
           showErrors(err.errors || {});
           formError.textContent = err.errors ? '' : err.message || 'Could not save the review.';
           formError.hidden = Boolean(err.errors);
+          if (!err.errors) formError.scrollIntoView({ block: 'nearest' }); // the form scrolls on a phone
         } finally {
           saveBtn.disabled = false;
         }
@@ -121,12 +122,13 @@ if (initAdminShell('reviews')) {
   const noteEl = document.getElementById('reviews-note');
   const addBtn = document.getElementById('review-add-btn');
   let reviews = [];
-  let removed = null; // the last deleted review, until the page is left
+  const removed = []; // deleted reviews, newest last, until the page is left
 
   const render = () => {
     const shown = reviews.filter((r) => !r.hidden).length;
-    noteEl.innerHTML = removed
-      ? `Deleted the review by ${escapeHtml(removed.name)}. <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" id="review-undo-btn">Undo</button>`
+    const last = removed.at(-1);
+    noteEl.innerHTML = last
+      ? `Deleted the review by ${escapeHtml(last.name)}${removed.length > 1 ? ` and ${removed.length - 1} more` : ''}. <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" id="review-undo-btn">Undo</button>`
       : reviews.length
         ? `${shown} shown to customers, ${reviews.length - shown} hidden.`
         : '';
@@ -146,16 +148,22 @@ if (initAdminShell('reviews')) {
     }
   };
 
-  const saved = (message) => async () => {
-    showToast(message, 'success');
-    await load();
+  /** Show a change without asking the server again: a failed reload must not lose Undo. */
+  const put = (review) => {
+    reviews = [review, ...reviews.filter((r) => r.id !== review.id)].sort((a, b) => b.date.localeCompare(a.date));
+    render();
+    listEl.querySelector(`[data-toggle="${CSS.escape(review.id)}"]`)?.focus();
+  };
+  const saved = (review) => {
+    put(review);
+    showToast('Review saved.', 'success');
   };
 
   if (!isBackendConfigured()) {
     listEl.innerHTML = '<div class="c-admin-panel"><p class="m-0">Reviews need the live database. Until it is connected, the homepage shows none.</p></div>';
   } else {
     addBtn.hidden = false;
-    addBtn.addEventListener('click', () => openReviewForm(null, saved('Review saved.')));
+    addBtn.addEventListener('click', () => openReviewForm(null, saved));
 
     listEl.addEventListener('click', async (e) => {
       const btn = e.target.closest('[data-edit], [data-toggle], [data-delete]');
@@ -164,38 +172,40 @@ if (initAdminShell('reviews')) {
       const review = reviews.find((r) => r.id === id);
       if (!review) return;
       if (btn.dataset.edit) {
-        openReviewForm(review, saved('Review saved.'));
+        openReviewForm(review, saved);
         return;
       }
       btn.disabled = true;
       try {
         if (btn.dataset.toggle) {
-          await apiClient.updateReview(id, { ...review, hidden: !review.hidden });
+          put(await apiClient.updateReview(id, { ...review, hidden: !review.hidden }));
           showToast(review.hidden ? 'Customers can see this review now.' : 'Hidden from customers.', 'success');
         } else {
           await apiClient.deleteReview(id);
-          removed = review;
+          removed.push(review);
+          reviews = reviews.filter((r) => r.id !== id);
+          render();
+          document.getElementById('review-undo-btn')?.focus();
         }
       } catch (err) {
         showToast(err.message || 'Could not change the review.', 'error');
+        await load();
       }
-      await load();
-      if (removed?.id === id) document.getElementById('review-undo-btn')?.focus();
-      else listEl.querySelector(`[data-toggle="${CSS.escape(id)}"]`)?.focus();
     });
 
     noteEl.addEventListener('click', async (e) => {
       const btn = e.target.closest('#review-undo-btn');
-      if (!btn || !removed) return;
+      if (!btn || !removed.length) return;
       btn.disabled = true;
       try {
-        await apiClient.createReview(removed);
-        removed = null;
+        const review = await apiClient.createReview(removed.at(-1));
+        removed.pop();
+        put(review);
         showToast('The review is back.', 'success');
       } catch (err) {
+        btn.disabled = false;
         showToast(err.message || 'Could not bring the review back.', 'error');
       }
-      await load();
     });
 
     load();

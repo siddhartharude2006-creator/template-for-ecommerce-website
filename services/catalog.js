@@ -286,6 +286,8 @@ async function renderHomeStats() {
   const warranty = stockClaims(laptops).months;
   const values = { laptops: inStock, brands, accessories: accessories.length, warranty };
   strip.querySelectorAll('[data-stat]').forEach((el) => setCounter(el, values[el.dataset.stat] ?? 0));
+  // "0 mo shop warranty" would read as a claim of its own
+  if (!warranty) strip.querySelector('[data-stat="warranty"]').parentElement.hidden = true;
 }
 
 /** The reviews the owner shows (Admin → Reviews). None, or no live API: the section stays hidden. */

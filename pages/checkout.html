@@ -244,7 +244,18 @@
       }
     }
 
+    /** The shop has switched delivery off: offer pickup only. */
+    function offerDeliveryOnlyIfOn() {
+      const radio = form.querySelector('input[name="deliveryMethod"][value="delivery"]');
+      radio.closest('label').hidden = !config.delivery.enabled;
+      if (config.delivery.enabled || deliveryMethod !== 'delivery') return;
+      deliveryMethod = 'pickup';
+      form.querySelector('input[name="deliveryMethod"][value="pickup"]').checked = true;
+      addressFields.hidden = true;
+    }
+
     async function renderSummaryAndPayments() {
+      offerDeliveryOnlyIfOn();
       const items = cart.items || [];
       if (!items.length) {
         emptyEl.hidden = false;
