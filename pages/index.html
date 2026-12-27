@@ -82,7 +82,7 @@
           <div class="c-iso-hero__slides" style="--i:1">
             <div class="c-iso-hero__slide is-active" id="iso-slide-1" role="tabpanel" aria-roledescription="slide" aria-label="1 of 3" data-iso-slide data-focus="laptops">
               <h1 class="c-iso-hero__title">Refurbished<span>Laptops That Last</span></h1>
-              <p class="c-iso-hero__text">Certified, tested &amp; graded — up to <strong>82% off</strong> original prices, with a 6-month shop warranty on every laptop. Store pickup or local delivery.</p>
+              <p class="c-iso-hero__text">Tested &amp; graded, <strong data-claim="discount">at refurbished prices</strong>, with <span data-claim="warranty">the shop warranty shown on each laptop</span>. Store pickup or local delivery.</p>
               <a href="/laptops.html" class="c-iso-hero__cta">Shop Laptops</a>
             </div>
             <div class="c-iso-hero__slide" id="iso-slide-2" role="tabpanel" aria-roledescription="slide" aria-label="2 of 3" data-iso-slide data-focus="accessories">
@@ -180,15 +180,15 @@
     <!-- Stats + trust ticker -->
     <section class="c-stats" aria-label="Shop at a glance" data-home-stats>
       <div class="c-stats__grid" data-reveal-stagger>
-        <div class="c-stats__item hue-laptop"><span class="c-stats__num" data-stat="laptops" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Laptops in stock</span></div>
+        <div class="c-stats__item hue-laptop"><span class="c-stats__num" data-stat="laptops" data-count="0">0</span><span class="c-stats__label">Laptops in stock</span></div>
         <div class="c-stats__item hue-people"><span class="c-stats__num" data-stat="brands" data-count="0">0</span><span class="c-stats__label">Top brands</span></div>
-        <div class="c-stats__item hue-service"><span class="c-stats__num" data-stat="warranty" data-count="0" data-count-suffix=" mo">0</span><span class="c-stats__label">Shop warranty</span></div>
-        <div class="c-stats__item hue-accessory"><span class="c-stats__num" data-stat="accessories" data-count="0" data-count-suffix="+">0</span><span class="c-stats__label">Accessories</span></div>
+        <div class="c-stats__item hue-service"><span class="c-stats__num" data-stat="warranty" data-count="0" data-count-suffix=" mo">0</span><span class="c-stats__label" data-claim="warranty-label">Shop warranty</span></div>
+        <div class="c-stats__item hue-accessory"><span class="c-stats__num" data-stat="accessories" data-count="0">0</span><span class="c-stats__label">Accessories</span></div>
       </div>
       <div class="c-ticker" data-fx-loop>
         <div class="c-ticker__track">
-          <ul class="c-ticker__list"><li>6-Month Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
-          <ul class="c-ticker__list" aria-hidden="true"><li>6-Month Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
+          <ul class="c-ticker__list"><li data-claim="warranty-title">Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
+          <ul class="c-ticker__list" aria-hidden="true"><li data-claim="warranty-title">Shop Warranty</li><li>Tested &amp; Graded</li><li>Store Pickup</li><li>Local Delivery</li><li>Cash / UPI on Pickup</li><li>Dell Latitude</li><li>Lenovo ThinkPad</li><li>HP ProBook</li><li>Apple MacBook</li><li>RAM &amp; SSD Upgrades</li></ul>
         </div>
       </div>
     </section>
@@ -240,8 +240,8 @@
                 <circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>
               </svg>
             </div>
-            <h3 class="font-medium text-primary mb-2">6-Month Warranty</h3>
-            <p class="text-sm text-gray-500">On all laptops</p>
+            <h3 class="font-medium text-primary mb-2" data-claim="warranty-title">Shop Warranty</h3>
+            <p class="text-sm text-gray-500" data-claim="warranty-scope">Shown on each laptop</p>
           </div>
           <div class="c-benefit hue-accessory">
             <div class="c-keycap">
@@ -275,7 +275,7 @@
     </section>
 
     <!-- Customer Reviews -->
-    <section class="py-12 c-band c-band--tint hue-people" id="reviews">
+    <section class="py-12 c-band c-band--tint hue-people" id="reviews" hidden>
       <span class="c-loose-key hue-people" style="--s:72px;--turn:28deg;right:12%;top:4rem" aria-hidden="true" data-fx-loop><i><b></b></i></span>
       <span class="c-loose-key hue-accessory" style="--s:52px;--turn:-30deg;left:11%;top:6.5rem" aria-hidden="true" data-fx-loop><i><b></b></i></span>
       <div class="container">
@@ -283,7 +283,7 @@
           <span class="fx-eyebrow">Reviews</span>
           <h2 class="heading-2 text-center m-0">What Our <span class="fx-gradient-text">Customers</span> Say</h2>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="reviews-grid" data-reveal-stagger>
+        <div class="c-reviews" id="reviews-grid" data-reveal-stagger>
           <!-- Reviews injected by JS -->
         </div>
       </div>

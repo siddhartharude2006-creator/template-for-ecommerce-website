@@ -3,7 +3,7 @@
 ## Laptop Questions
 
 ### Do refurbished laptops come with a warranty?
-Yes, all our refurbished laptops come with a 6-month shop warranty covering motherboard, CPU, RAM, SSD, ports, keyboard, and trackpad functionality.
+Yes. Each laptop page shows its own shop warranty. It covers motherboard, CPU, RAM, SSD, ports, keyboard, and trackpad functionality.
 
 ### How are laptops graded?
 Laptops are graded as **Excellent** (like new, minimal signs of use), **Good** (light cosmetic wear, fully functional), or **Fair** (visible wear, fully functional). Each grade is clearly displayed on the product page.

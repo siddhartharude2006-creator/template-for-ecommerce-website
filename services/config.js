@@ -39,7 +39,7 @@ export const config = {
   whatsapp: { number: '', defaultMessage: '' },
   seo: {
     siteName: '',
-    defaultDescription: 'Buy refurbished laptops, accessories & book repair services. Local delivery & store pickup. 6-month warranty.',
+    defaultDescription: 'Buy refurbished laptops, accessories & book repair services. Local delivery & store pickup, with a shop warranty.',
     ogImage: '/assets/images/placeholder-laptop.svg',
   },
 
