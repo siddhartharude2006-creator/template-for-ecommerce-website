@@ -56,12 +56,43 @@ Bigger ideas that need a decision, money, an account or real shop facts.
 - **Turn on two-step sign-in** (free, about 5 minutes; recommended). Steps are in `docs/admin-quickstart.md`.
 - **Say what is checked on every laptop.** Large sellers publish a named list of checks, and buying guides tell customers to ask about the serial number, BIOS password and company lock. If you send the real list, a later run can add it to each laptop page. (day 1)
 - **Verify phone numbers with a text-message code at checkout.** It would stop more fake orders, but costs money per message. Recommendation: use the free WhatsApp confirmation first and see if fake orders are really a problem. (day 1)
+- **Correct the warranty policy, or two laptops.** The policy still promises 6 months on every laptop (`pages/policy-warranty.html:51`, `policies/warranty.md:5`), but Asus Vivobook 15 and Dell Inspiron 15 are set to 3 months. It is binding text, so it was left alone. Recommended wording: "Every refurbished laptop comes with a shop warranty for the period shown on its page and on your bill, covering:". (day 3)
+- **Add real photos.** No product in the website's own files has a photo; photos added in the live admin were not looked at. Buyers of used laptops want to see the actual one. Recommended first step: front, keyboard and the worst scratch of each laptop, taken with a phone in daylight, added in Admin → Products. (day 3)
+- **Check the original prices and "% off" texts.** Some laptops claim 55 to 82% off, and nine descriptions repeat the number by hand, so it goes wrong when a price changes. Please confirm the original prices are real, and take the number out of the descriptions. (day 3)
+- **Measure battery health.** Some refurbishers tie the grade to it. If you test it, a line on each laptop page would set the shop apart. (day 3)
 - **Get an email when the shop is down.** An outside uptime service can watch `/health?deep=1` every few minutes. It needs an account; several have free plans, but at least one limits its free plan to non-commercial use, so check first. Recommended. (day 2)
 
 ## Progress log
 
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
+
+### Day 3 — 28 December 2026 — design
+
+**The owner's two requests**
+- Admin → Reviews: add, edit, hide and delete with undo. The four invented reviews are gone, and the homepage section stays hidden until there is a real one.
+- Warranty and discount wording is worked out from the laptops in stock and never promises more. Every "6 months on all laptops" is gone except in the binding policy (see Ideas).
+
+**The redesign, checked on 20 pages at 320, 375, 768, 1024 and 1440 px**
+- No page scrolled sideways, before or after. The weak spots found and fixed:
+- Product pages: buttons right under the price, condition and warranty promises below them, a buy bar that stays on screen on phones and tablets.
+- Tablet header: 226 to 166 px high. It no longer has a public Admin button; the login is in the footer and the phone menu.
+- Phone pages are shorter: benefits and footer in compact rows, one product card per screen.
+- "17+ laptops" now says 17; count badges are no longer cut off; the pointer glare no longer washes out card text; Contact page icons are the right ones.
+- All six design items of the backlog, plus the repeated ids and false "fits 15-inch" text from day 5.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- "What do Excellent, Good and Fair mean?" on the laptop list.
+- Specifications one per line in the same order on every card.
+- "Laptop Image Placeholder" replaced by a colourful drawing marked "No photo yet", with "Ask for real photos on WhatsApp".
+
+**Also fixed:** the cart said "99" for delivery whatever the settings were; delivery was still offered when switched off; a product that failed to load showed a different laptop.
+
+**Checked:** 75 root and 131 server tests, including on a real MongoDB 9; lint; both builds; the function bundle. In Chromium, with the built site and an in-memory database: all pages at the five widths, six main pages with both touch and mouse at 320 to 768 px, ordering, reviews, the buy bar, filters, delivery off, and the site without the live database. An independent QA pass found ten problems: eight were fixed and rechecked in the browser, but QA did not review the fixes a second time. The other two are the warranty policy (above) and empty lists when products fail to load (backlog, day 5).
+
+**Not checked:** the live site, a real Netlify deployment, real phones, Safari and Firefox, screen readers, and the WhatsApp links opening (blocked here; their text is tested).
+
+**Owner:** add real reviews when you have them, and decide on the warranty policy.
 
 ### Day 2 — 27 December 2026 — errors, health and orders
 

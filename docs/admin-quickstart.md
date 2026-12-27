@@ -53,6 +53,17 @@ To be told by email when the shop is down, an uptime service can watch `https://
 
 ---
 
+## Customer reviews
+Live website only. The homepage shows the 12 newest reviews that are not hidden, and no review section at all while there are none.
+
+1. Open **Reviews** and click **Add Review**.
+2. Enter the customer's name, stars, own words and date. A link to the original, for example on Google Maps, is optional.
+3. **Hide** takes a review off the homepage and keeps it. **Delete** removes it; **Undo** brings it back, until you leave the page.
+
+Only add what real customers told you, and ask them first. Reviews are not part of the backup file yet.
+
+---
+
 ## 4. Manage Delivery PIN Codes
 1. Open **Delivery PIN Codes**.
 2. Add a single 6-digit PIN code, or paste multiple comma-separated PIN codes and click **Add All Valid PIN Codes**.

@@ -2,6 +2,24 @@
 
 What each daily run learned, newest first: finding, source, what the shop does today, and the decision.
 
+## Day 3 — 28 December 2026 — design
+
+Read through search results only: quotes were not checked against the full pages. Line
+numbers are from before today's changes.
+
+| Finding | Source | The shop before today | Decision |
+|---|---|---|---|
+| The area around "Add to Cart" is one of the weakest parts of most product pages, and is studied closely before buying | [Baymard](https://baymard.com/blog/current-state-ecommerce-product-page-ux) | On a phone the buttons came after the photo, the whole table and two more blocks (`pages/laptop-detail.html:106-138`) | **Done**: under the price, with promises right below |
+| A buy button that stays on screen helped one shop's sales by about 4% (one agency's own case, not neutral research) | [The Good](https://thegood.com/insights/sticky-add-to-cart/) | None | **Done** on phones and tablets, only while the main buttons are out of view |
+| For products bought on specifications, show each one on its own line, in the same order, so items can be compared in the list | [Baymard](https://baymard.com/guidelines/2269-list-layout-for-spec-heavy-products) | They flowed into uneven columns that differed from card to card (`components/product-card/product-card.css:217`) | **Done** (own finding, not on the checklist) |
+| Condition grades are not standard: each seller means something else by "Good" or "Grade B" | [Laptop Outlet](https://www.laptopoutlet.co.uk/blog/refurbished-laptop-grades.html), [Box](https://box.co.uk/blog/refurbished-laptop-grades) | Meaning shown only in the FAQ and on product pages; nothing where laptops are chosen | **Done**: "What do Excellent, Good and Fair mean?" on the laptop list (own finding) |
+| Some sellers tie the grade to battery health | same search | Not measured or shown | Idea for the owner |
+| Looking through the shop as a customer: every product says "Laptop Image Placeholder" | own check | `assets/images/placeholder-laptop.svg` | **Done**: a colourful drawing that says "No photo yet", and "Ask for real photos on WhatsApp" (own finding). Real photos: idea for the owner |
+| India's rules on fake reviews cover any site that publishes reviews; breaking them can count as an unfair trade practice. (News from 2022–23; the current legal state was not confirmed.) | [The Quint](https://www.thequint.com/what-we-know/online-fake-reviews-government-guidelines-for-e-commerce-companies), [Outlook Business](https://business.outlookindia.com/news/centre-to-make-framework-against-fake-reviews-mandatory-for-ecommerce-platforms) | Four invented reviews (`services/catalog.js:321-326`) | **Done**: removed; the owner adds real ones, with a reminder on the screen |
+| Google shows no stars for reviews a business publishes about itself | [Google Search Central](https://developers.google.com/search/blog/2019/09/making-review-rich-results-more-helpful) | No review data for search engines | Kept that way |
+| Tell customers which filters are on; more than a quarter of shops don't | [Baymard](https://baymard.com/blog/current-state-product-list-and-filtering) | No sign on phones | **Done**: "Filters & Sort (2)". Removable labels for each filter: backlog, day 5 |
+| `content-visibility: auto` needs a size close to the real one, or the page jumps while scrolling | [Chrome](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/defer-rendering-heavy-content) | Used on touch screens with a size of 660 px | Kept, size brought in line with the shorter cards |
+
 ## Day 2 — 27 December 2026 — errors, health and orders
 
 Read through search results: the pages themselves could not be opened from here, so

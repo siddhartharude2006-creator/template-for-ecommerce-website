@@ -102,6 +102,9 @@ the admin to be signed in:
 | GET  | `/api/uploads/:id` | public | The photo, cached for a year. |
 | POST | `/api/problems` | public | A browser reports a script error. Scrubbed; 20 an hour per visitor, 300 in total. |
 | GET / DELETE | `/api/problems` | **admin** | List or clear the problems of the last 30 days. |
+| GET | `/api/reviews` | public | The 12 newest customer reviews that are not hidden. |
+| GET | `/api/reviews/all` | **admin** | Every review, hidden ones too. |
+| POST / PUT / DELETE | `/api/reviews`, `/api/reviews/:id` | **admin** | Add, change or hide, delete. At most 200; rules in `src/reviews.js`. |
 | GET  | `/health` | public | `{ "ok": true }`: the API runs. Does not look at the database. |
 | GET  | `/health?deep=1` | public | Asks the database too: 200, or 503 with `{ ok, db, settings }`. No reasons are given. Point an uptime monitor here. |
 
