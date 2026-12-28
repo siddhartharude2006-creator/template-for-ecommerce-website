@@ -802,6 +802,7 @@
 .c-admin-order__grid {
   display: grid;
   gap: var(--space-4);
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 768px) {
@@ -827,6 +828,41 @@
 .c-admin-order__total {
   margin: var(--space-2) 0 0;
   font-weight: var(--font-weight-semibold);
+}
+
+.c-admin-order__record {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-600);
+  overflow-wrap: anywhere;
+}
+
+.c-admin-order__note {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.c-admin-order__link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  color: var(--color-neutral-600);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.c-admin-order__form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.c-admin-order-search {
+  max-width: 420px;
+  margin-bottom: var(--space-4);
 }
 
 /* Two-step sign-in setup and sign-in history (Settings) */

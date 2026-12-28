@@ -19,6 +19,11 @@
       <button type="button" class="c-admin-btn c-admin-btn--outline" id="orders-refresh-btn">Refresh</button>
     </div>
 
+    <form class="c-admin-order-search" role="search">
+      <label class="c-admin-field__label" for="orders-search">Find an order</label>
+      <input type="search" id="orders-search" class="c-admin-field__input" maxlength="100" autocomplete="off" placeholder="Phone, name, order or serial number">
+    </form>
+
     <div class="c-admin-tabs" role="tablist" aria-label="Order filter">
       <button type="button" class="c-admin-tab is-active" role="tab" aria-selected="true" data-filter="open">To Do <span id="count-open"></span></button>
       <button type="button" class="c-admin-tab" role="tab" aria-selected="false" data-filter="done">Done <span id="count-done"></span></button>
@@ -28,6 +33,7 @@
 
     <div id="orders-note" class="c-admin-page-desc" role="status"></div>
     <div id="orders-list"></div>
+    <button type="button" class="c-admin-btn c-admin-btn--outline" id="orders-more-btn" hidden>Load More Orders</button>
   </div>
 
   <script type="module" src="/services/admin/pages/orders.js"></script>

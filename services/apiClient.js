@@ -199,9 +199,20 @@ export const apiClient = {
   async findOrder(idempotencyKey) {
     return (await request('/api/orders/check', { method: 'POST', body: JSON.stringify({ idempotencyKey }) })).order;
   },
-  /** Admin: order history, newest first. fulfilment: 'open' | 'done' | 'cancelled' | undefined (all). */
-  listOrders(fulfilment) {
-    return request(`/api/orders${toQueryString({ fulfilment })}`, { auth: true });
+  /**
+   * Admin: one page of orders, newest first: { orders, next, counts, openContacts }.
+   * fulfilment: 'open' | 'done' | 'cancelled' | undefined (all); cursor: `next` of the page before.
+   */
+  listOrders({ fulfilment, search, cursor, limit = 50 } = {}) {
+    return request(`/api/orders${toQueryString({ fulfilment, search, cursor, limit })}`, { auth: true });
+  },
+  /** Admin: { note, serials: { slug: ['5CD…'] } }. */
+  setOrderDetails(id, details) {
+    return request(`/api/orders/${encodeURIComponent(id)}/details`, { method: 'PATCH', body: JSON.stringify(details), auth: true });
+  },
+  /** Admin: remove the customer's details from a finished order. Final. */
+  eraseOrderCustomer(id) {
+    return request(`/api/orders/${encodeURIComponent(id)}/erase-customer`, { method: 'POST', auth: true });
   },
   /** Admin: 'done', back to 'open', or 'cancelled' (puts the stock back; final). */
   setOrderFulfilment(id, fulfilment) {

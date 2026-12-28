@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildReport } from '../../services/problemReporter.js';
 import { describeHealth, describeProblem } from '../../services/admin/problemText.js';
-import { cancelledOnWhatsappUrl, openOrdersFromSamePhone } from '../../services/admin/orderContact.js';
+import { cancelledOnWhatsappUrl, openOrdersFromSamePhone, isOpen } from '../../services/admin/orderContact.js';
 
 const here = { origin: 'https://shop.example', page: '/checkout.html' };
 
@@ -60,7 +60,8 @@ test('the owner reads problems and health as plain sentences', () => {
 test('cancelled orders do not count as open, and the customer can be told', () => {
   const order = (fulfilment) => ({ id: 'ORD-1', fulfilment, customer: { name: 'Asha', phone: '9876543210' }, items: [{ name: 'HP', qty: 1 }], total: 1 });
   const all = [order('open'), order('cancelled'), order('done')];
-  assert.equal(openOrdersFromSamePhone(all[0], all), 1);
+  const openContacts = all.filter(isOpen).map((o) => ({ id: o.id, phone: o.customer.phone }));
+  assert.equal(openOrdersFromSamePhone(all[0], openContacts), 1);
   assert.match(new URL(cancelledOnWhatsappUrl(all[1], 'My Shop')).searchParams.get('text'), /My Shop.*ORD-1 \(HP × 1\) has been cancelled/);
 });
 
@@ -69,5 +70,6 @@ test('the Netlify function uses the database error log and the built-in shop set
   assert.match(source, /createProblemLog\(mongoProblemStore\)/);
   const app = /createApp\(([\s\S]*?)\}\);/.exec(source)[1];
   assert.match(app, /problems,/);
+  assert.match(app, /atomically: mongoAtomically/);
   assert.match(app, /defaultSettings: builtInSettings/);
 });
