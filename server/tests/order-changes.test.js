@@ -170,3 +170,52 @@ test('repeating an order that the shop has cancelled is not answered as if it we
   assert.equal(again.body.code, 'order_cancelled');
   assert.equal(await stock('a-laptop'), 1);
 });
+
+test('if the order cannot be saved, the stock comes back and the visitor may try again', async () => {
+  let fail = true;
+  await start({
+    wrapOrderRepository: (r) => ({
+      ...r,
+      create: async (o) => {
+        if (fail) throw new Error('disk full');
+        return r.create(o);
+      },
+    }),
+  });
+  assert.equal((await order({ items: [{ slug: 'a-laptop', qty: 1 }, { slug: 'a-mouse', qty: 2 }], idempotencyKey: 'k' })).status, 500);
+  assert.deepEqual([await stock('a-laptop'), await stock('a-mouse')], [1, 5]);
+  fail = false;
+  assert.equal((await order({ idempotencyKey: 'k' })).status, 201);
+});
+
+/** A limiter whose claims have always just ended, as when the first try takes longer than a minute. */
+const forgetful = { hit: async () => ({ count: 1, resetAt: Date.now() + 1000 }), undo: async () => {}, clear: async () => {} };
+const slowSave = (r) => ({ ...r, create: async (o) => (await new Promise((resolve) => setTimeout(resolve, 80)), r.create(o)) });
+
+test('a repeat that outlives the first try is refused by the database and answered with the first order', async () => {
+  await start({ limiter: forgetful, wrapOrderRepository: slowSave });
+  const items = [{ slug: 'a-mouse', qty: 1 }];
+  const results = await Promise.all([1, 2, 3].map(() => order({ items, idempotencyKey: 'same' })));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 200, 201]);
+  assert.equal(new Set(results.map((r) => r.body.id)).size, 1);
+  assert.equal(await stock('a-mouse'), 4, 'taken once');
+});
+
+test('a repeat is not told "sold out" when its own first try took the last one', async () => {
+  let repeatIsReading;
+  const reading = new Promise((resolve) => (repeatIsReading = resolve));
+  let firstIsSaved;
+  const saved = new Promise((resolve) => (firstIsSaved = resolve));
+  await start({
+    limiter: forgetful,
+    // The repeat has looked for an earlier order in vain before the first try is saved…
+    wrapOrderRepository: (r) => ({ ...r, create: async (o) => { await reading; const done = await r.create(o); firstIsSaved(); return done; } }),
+    // …and reads the stock only afterwards.
+    wrapProductRepository: (r) => {
+      let reads = 0;
+      return { ...r, getBySlug: async (slug) => { reads += 1; if (reads === 2) { repeatIsReading(); await saved; } return r.getBySlug(slug); } };
+    },
+  });
+  const results = await Promise.all([1, 2].map(() => order({ idempotencyKey: 'same' })));
+  assert.deepEqual(results.map((r) => r.status).sort(), [200, 201]);
+});

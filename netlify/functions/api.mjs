@@ -23,6 +23,7 @@ import { mongoSettingsRepository } from '../../server/src/repositories/settingsR
 import { mongoUploadRepository } from '../../server/src/repositories/uploadRepository.js';
 import { mongoOrderRepository } from '../../server/src/repositories/orderRepository.js';
 import { mongoReviewRepository } from '../../server/src/repositories/reviewRepository.js';
+import { mongoAtomically } from '../../server/src/repositories/transaction.js';
 import { mongoRateLimiter } from '../../server/src/repositories/rateLimitRepository.js';
 import { mongoSignInStore } from '../../server/src/repositories/signInRepository.js';
 import { mongoProblemStore } from '../../server/src/repositories/problemRepository.js';
@@ -37,7 +38,7 @@ const problems = createProblemLog(mongoProblemStore);
 
 function connect() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set in the Netlify environment.');
-  return connectDb(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 });
+  return connectDb(process.env.MONGODB_URI);
 }
 
 function buildHandler() {
@@ -55,6 +56,7 @@ function buildHandler() {
     uploadRepository: mongoUploadRepository,
     orderRepository: mongoOrderRepository,
     reviewRepository: mongoReviewRepository,
+    atomically: mongoAtomically,
     limiter: mongoRateLimiter,
     problems,
     defaultSettings: builtInSettings,

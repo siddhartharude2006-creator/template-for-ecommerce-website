@@ -12,7 +12,7 @@ import { createFakeSettingsRepository, createFakeUploadRepository, createFakeOrd
 export const TEST_PASSWORD = 'test-admin-password-123';
 export const TEST_SECRET = 'test-secret-0123456789abcdef';
 
-export async function startTestServer({ products = [], settings = null, authOptions = {}, wrapProductRepository = (r) => r, limiter, problems, databaseWorks, defaultSettings, wrapOrderRepository = (r) => r, prepareApp = () => {} } = {}) {
+export async function startTestServer({ products = [], settings = null, authOptions = {}, wrapProductRepository = (r) => r, limiter, problems, databaseWorks, defaultSettings, atomically, wrapOrderRepository = (r) => r, prepareApp = () => {} } = {}) {
   const auth = createAuth({ password: TEST_PASSWORD, secret: TEST_SECRET, ...authOptions });
   const app = createApp(wrapProductRepository(createFakeProductRepository(products)), {
     auth,
@@ -21,6 +21,7 @@ export async function startTestServer({ products = [], settings = null, authOpti
     orderRepository: wrapOrderRepository(createFakeOrderRepository()),
     reviewRepository: createFakeReviewRepository(),
     limiter,
+    atomically,
     problems,
     databaseWorks,
     defaultSettings,

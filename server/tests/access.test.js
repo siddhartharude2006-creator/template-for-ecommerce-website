@@ -34,6 +34,8 @@ const ADMIN = [
   'POST /api/uploads/',
   'GET /api/orders/',
   'PATCH /api/orders/:id/fulfilment',
+  'PATCH /api/orders/:id/details',
+  'POST /api/orders/:id/erase-customer',
   'GET /api/problems/',
   'DELETE /api/problems/',
   'GET /api/reviews/all',

@@ -13,6 +13,7 @@ import { createUploadsRouter } from './routes/uploads.js';
 import { createOrdersRouter } from './routes/orders.js';
 import { createProblemsRouter } from './routes/problems.js';
 import { createReviewsRouter } from './routes/reviews.js';
+import { withUndo } from './atomically.js';
 import { createMemoryRateLimiter } from './rateLimit.js';
 import { createMemoryProblemStore, createProblemLog, describeServerError, isDatabaseDown, UNAVAILABLE } from './problems.js';
 
@@ -42,6 +43,7 @@ function rejectUnsafeKeys(req, res, next) {
  * @param options.settingsRepository / options.uploadRepository / options.orderRepository / options.reviewRepository
  * @param options.limiter     counts orders per visitor (see src/rateLimit.js);
  *                            serverless hosts must pass the MongoDB one
+ * @param options.atomically  all-or-nothing changes (see src/atomically.js)
  * @param options.problems    the error log (see src/problems.js)
  * @param options.databaseWorks async () → boolean, for /health?deep=1
  * @param options.defaultSettings shop settings used until the owner saves some
@@ -55,6 +57,7 @@ export function createApp(
     uploadRepository,
     orderRepository,
     reviewRepository,
+    atomically = withUndo,
     limiter = createMemoryRateLimiter(),
     problems = createProblemLog(createMemoryProblemStore()),
     databaseWorks = async () => true,
@@ -109,7 +112,7 @@ export function createApp(
   app.use('/api/settings', createSettingsRouter(settingsRepository, auth));
   app.use(
     '/api/orders',
-    createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository, limiter, defaultSettings }, auth)
+    createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository, atomically, limiter, defaultSettings }, auth)
   );
   app.use('/api/reviews', createReviewsRouter(reviewRepository, auth));
   app.use('/api/problems', createProblemsRouter({ problems, limiter }, auth));

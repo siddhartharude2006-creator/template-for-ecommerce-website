@@ -34,6 +34,7 @@ const DATABASE_DOWN = new Set([
   'MongoTopologyClosedError',
   'MongoClientClosedError',
   'MongoWaitQueueTimeoutError',
+  'DatabaseBusyError', // repositories/transaction.js
 ]);
 
 /** True when the database can't be reached, as opposed to a fault in the shop's code. */

@@ -10,6 +10,7 @@ import { mongoProductRepository } from './repositories/productRepository.js';
 import { mongoSettingsRepository } from './repositories/settingsRepository.js';
 import { mongoUploadRepository } from './repositories/uploadRepository.js';
 import { mongoOrderRepository } from './repositories/orderRepository.js';
+import { mongoAtomically } from './repositories/transaction.js';
 import { mongoReviewRepository } from './repositories/reviewRepository.js';
 import { mongoSignInStore } from './repositories/signInRepository.js';
 import { mongoProblemStore } from './repositories/problemRepository.js';
@@ -53,6 +54,7 @@ async function main() {
     uploadRepository: mongoUploadRepository,
     orderRepository: mongoOrderRepository,
     reviewRepository: mongoReviewRepository,
+    atomically: mongoAtomically,
     problems: createProblemLog(mongoProblemStore),
     databaseWorks: createDatabaseCheck(pingDatabase),
     defaultSettings: await readBuiltInSettings(),

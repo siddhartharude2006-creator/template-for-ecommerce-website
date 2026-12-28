@@ -19,6 +19,7 @@ const NUMBER_FIELDS = ['price', 'originalPrice', 'warrantyMonths', 'stock'];
 const LIST_FIELDS = ['useCases', 'tags'];
 const OBJECT_FIELDS = ['specifications', 'images'];
 const MAX_TEXT = 5000;
+const MAX_WARRANTY = 120; // months
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -66,6 +67,10 @@ function validateProduct(product, { isUpdate = false } = {}) {
   if (!isUpdate || product.price !== undefined) {
     const price = Number(product.price);
     if (Number.isNaN(price) || price < 0) errors.price = 'Price must be 0 or higher.';
+  }
+  if (product.warrantyMonths !== undefined) {
+    const months = Number(product.warrantyMonths);
+    if (!Number.isInteger(months) || months < 0 || months > MAX_WARRANTY) errors.warrantyMonths = `Warranty must be whole months, from 0 to ${MAX_WARRANTY}.`;
   }
   if (product.category !== 'service' && (!isUpdate || product.stock !== undefined)) {
     const stock = Number(product.stock);

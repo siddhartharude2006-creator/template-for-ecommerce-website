@@ -11,6 +11,13 @@
  *                                      arrived. Only the browser that made the
  *                                      long random key knows it.
  * GET   /api/orders[?fulfilment=]    — admin only: order history, newest first.
+ *                                      With ?limit= one page of it: { orders,
+ *                                      next, counts, openContacts }; also takes
+ *                                      search and cursor (the last `next`).
+ * PATCH /api/orders/:id/details      — admin only: { note, serials: { slug: [..] } }.
+ * POST  /api/orders/:id/erase-customer — admin only: remove the name, contact
+ *                                      details, address and note from a finished
+ *                                      order. Can't be undone.
  * PATCH /api/orders/:id/fulfilment   — admin only: { fulfilment: "open"|"done"|
  *                                      "cancelled" }. Cancelling puts the stock
  *                                      back, once, and can't be undone.
@@ -37,6 +44,9 @@ const SAME_ORDER = { windowMs: 60 * 1000, checks: 10, waitMs: 500 };
 const PAYMENT_METHODS = ['contact-owner', 'cod', 'pickup'];
 const MIN_KEY_LENGTH = 32; // too short to be random: never look an order up by it
 const FULFILMENT = ['open', 'done', 'cancelled'];
+const MAX_PAGE = 500;
+const MAX_NOTE = 1000;
+const MAX_SERIAL = 60;
 const ORDER_STATUS = 'Confirmed (Pay on Delivery/Pickup)';
 
 // Only text or numbers are accepted; an object would otherwise be stored as "[object Object]".
@@ -98,7 +108,34 @@ function validateOrderInput(body) {
   return { errors, value: { customer, deliveryMethod, address, paymentMethod, lines, expectedTotal, idempotencyKey: clean(body?.idempotencyKey, 80) } };
 }
 
-export function createOrdersRouter({ orderRepository, productRepository, settingsRepository, limiter, defaultSettings }, { requireAdmin }) {
+/** Checks { note, serials } against the order it is for. */
+function validateDetails(body, order) {
+  const refuse = (error) => ({ error });
+  const { note, serials = {} } = body || {};
+  if (note !== undefined && typeof note !== 'string') return refuse('The note must be text.');
+  if (note?.trim().length > MAX_NOTE) return refuse(`The note can have at most ${MAX_NOTE} characters.`);
+  if (serials === null || typeof serials !== 'object' || Array.isArray(serials)) return refuse('The serial numbers could not be read.');
+  const value = { note: note?.trim(), serials: {} };
+  for (const [slug, list] of Object.entries(serials)) {
+    const item = order.items.find((i) => i.slug === slug);
+    if (!item) return refuse('That item is not part of this order.');
+    if (!Array.isArray(list) || list.some((s) => typeof s !== 'string')) return refuse('The serial numbers could not be read.');
+    const filled = list.map((s) => s.trim()).filter(Boolean);
+    if (filled.length > item.qty) return refuse(`"${item.name}" was ordered ${item.qty} time(s), so it can't have more serial numbers than that.`);
+    if (filled.some((s) => s.length > MAX_SERIAL)) return refuse(`A serial number can have at most ${MAX_SERIAL} characters.`);
+    value.serials[slug] = filled;
+  }
+  return { value };
+}
+
+/** The order as its customer may see it: without the owner's note. */
+function forCustomer(order) {
+  if (!order) return null;
+  const { note: _note, ...rest } = order;
+  return rest;
+}
+
+export function createOrdersRouter({ orderRepository, productRepository, settingsRepository, atomically, limiter, defaultSettings }, { requireAdmin }) {
   const router = Router();
 
   /** Count this order. Returns { blocked, release }; `release` un-counts an order that wasn't saved. */
@@ -119,12 +156,26 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
     return { release };
   }
 
-  /** Put a cancelled order's units back. Returns the names that could not be, e.g. deleted products. */
-  async function returnStock(order) {
-    const lines = order.items.filter((i) => i.category !== 'service');
-    const results = await Promise.allSettled(lines.map((i) => productRepository.restoreStock(i.slug, i.qty)));
-    return lines.filter((_, n) => !results[n].value).map((i) => i.name);
-  }
+  /**
+   * Cancel an open order and put its units back. Returns the order with the
+   * names that could not be put back (deleted products), or null when it isn't open.
+   */
+  const cancelOrder = (id) =>
+    atomically(async ({ session }) => {
+      const order = await orderRepository.cancel(id, { session });
+      if (!order) return null;
+      const stockNotReturned = [];
+      for (const { slug, name, qty, category } of order.items) {
+        if (category === 'service') continue;
+        try {
+          if (!(await productRepository.restoreStock(slug, qty, { session }))) stockNotReturned.push(name);
+        } catch (err) {
+          if (session) throw err; // nothing was cancelled, so the owner can simply try again
+          stockNotReturned.push(name);
+        }
+      }
+      return { ...order, stockNotReturned };
+    });
 
   const refuse = (status, body, headers) => ({ status, body, headers });
 
@@ -157,6 +208,7 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
         price: Number(product.price || 0),
         qty: line.qty,
         image: line.image,
+        warrantyMonths: product.category === 'service' ? undefined : Number(product.warrantyMonths || 0),
         stock: Number(product.stock ?? 0),
       });
     }
@@ -189,42 +241,46 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
       );
     }
 
-    // Take the sold units out of stock atomically (services have no stock).
+    // Take the units out of stock and save the order, together or not at all.
     // The checks above give friendly messages; this guards against two
-    // orders racing for the last unit. On any failure, put stock back.
-    const taken = [];
-    const putBack = () => Promise.all([release(), ...taken.map((i) => productRepository.restoreStock(i.slug, i.qty))]);
-    for (const item of items) {
-      if (item.category === 'service') continue;
-      if (!(await productRepository.decrementStock(item.slug, item.qty))) {
-        await putBack();
-        return refuse(409, { error: `"${item.name}" just went out of stock.`, code: 'stock_changed' });
-      }
-      taken.push(item);
-    }
-
-    let order;
+    // orders racing for the last unit.
+    let soldOut;
     try {
-      order = await orderRepository.create({
-        id: generateOrderId(),
-        idempotencyKey: value.idempotencyKey || undefined,
-        status: ORDER_STATUS,
-        fulfilment: 'open',
-        highValueConfirmation: subtotal >= delivery.highValueThreshold,
-        customer: value.customer,
-        deliveryMethod: value.deliveryMethod,
-        address: value.address,
-        paymentMethod: value.paymentMethod,
-        items: items.map(({ stock: _stock, ...rest }) => rest),
-        subtotal,
-        deliveryCharge,
-        total,
+      const order = await atomically(async ({ session, onUndo }) => {
+        soldOut = undefined;
+        for (const item of items) {
+          if (item.category === 'service') continue; // services have no stock
+          if (!(await productRepository.decrementStock(item.slug, item.qty, { session }))) {
+            soldOut = item.name;
+            throw new Error('Sold out.');
+          }
+          onUndo(() => productRepository.restoreStock(item.slug, item.qty));
+        }
+        return orderRepository.create(
+          {
+            id: generateOrderId(),
+            idempotencyKey: value.idempotencyKey || undefined,
+            status: ORDER_STATUS,
+            fulfilment: 'open',
+            highValueConfirmation: subtotal >= delivery.highValueThreshold,
+            customer: value.customer,
+            deliveryMethod: value.deliveryMethod,
+            address: value.address,
+            paymentMethod: value.paymentMethod,
+            items: items.map(({ stock: _stock, ...rest }) => rest),
+            subtotal,
+            deliveryCharge,
+            total,
+          },
+          { session }
+        );
       });
+      return { status: 201, body: order };
     } catch (err) {
-      await putBack();
+      await release().catch(() => {}); // the cause matters more; the count also expires by itself
+      if (soldOut) return refuse(409, { error: `"${soldOut}" just went out of stock.`, code: 'stock_changed' });
       throw err;
     }
-    return { status: 201, body: order };
   }
 
   /** The order a repeated request is asking about, once the first request has saved it. */
@@ -268,10 +324,20 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
       // The first request may have finished since the check above.
       const justSaved = await orderRepository.findByIdempotencyKey(key);
       const result = justSaved ? earlierOrder(justSaved) : await placeOrder(value, ip);
+      // Sold out, perhaps to this very order: a first try so slow that its claim had ended.
+      if (result.body.code === 'stock_changed') {
+        const first = await orderRepository.findByIdempotencyKey(key);
+        if (first) {
+          await release();
+          return earlierOrder(first);
+        }
+      }
       await release();
       return result;
     } catch (err) {
       if (!isDatabaseDown(err)) await release();
+      // That slow first try was saved while this one was running: the database refused the second.
+      if (err?.name === 'DuplicateOrderError') return earlierOrder(await orderRepository.findByIdempotencyKey(key));
       throw err;
     }
   }
@@ -281,7 +347,7 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
       const { errors, value } = validateOrderInput(req.body);
       if (Object.keys(errors).length) return res.status(400).json({ error: Object.values(errors)[0], errors });
       const { status, body, headers = {} } = await placeOnce(value, req.ip);
-      res.status(status).set(headers).json(body);
+      res.status(status).set(headers).json(body.id ? forCustomer(body) : body);
     } catch (err) {
       next(err);
     }
@@ -291,7 +357,7 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
     try {
       const key = clean(req.body?.idempotencyKey, 80);
       res.set('Cache-Control', 'no-store');
-      res.json({ order: key.length >= MIN_KEY_LENGTH ? await orderRepository.findByIdempotencyKey(key) : null });
+      res.json({ order: key.length >= MIN_KEY_LENGTH ? forCustomer(await orderRepository.findByIdempotencyKey(key)) : null });
     } catch (err) {
       next(err);
     }
@@ -301,7 +367,9 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
     try {
       const fulfilment = FULFILMENT.includes(req.query.fulfilment) ? req.query.fulfilment : undefined;
       res.set('Cache-Control', 'no-store');
-      res.json(await orderRepository.list({ fulfilment }));
+      if (req.query.limit === undefined) return res.json(await orderRepository.list({ fulfilment }));
+      const limit = Math.min(MAX_PAGE, Math.max(1, Math.floor(Number(req.query.limit)) || 50));
+      res.json(await orderRepository.page({ fulfilment, limit, search: clean(req.query.search, 100).replaceAll('\0', ''), cursor: clean(req.query.cursor, 60) }));
     } catch (err) {
       next(err);
     }
@@ -315,7 +383,7 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
       }
       const cancelling = fulfilment === 'cancelled';
       const updated = cancelling
-        ? await orderRepository.cancel(req.params.id)
+        ? await cancelOrder(req.params.id)
         : await orderRepository.setFulfilment(req.params.id, fulfilment);
       if (!updated) {
         const order = await orderRepository.get(req.params.id);
@@ -324,10 +392,40 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
           error:
             order.fulfilment === 'cancelled'
               ? 'This order was already cancelled. Refresh the page to see it.'
-              : 'This order is marked as done. Reopen it first if you want to cancel it.',
+              : order.erasedAt
+                ? 'The customer details of this order were removed, so it cannot be reopened.'
+                : 'This order is marked as done. Reopen it first if you want to cancel it.',
         });
       }
-      res.json(cancelling ? { ...updated, stockNotReturned: await returnStock(updated) } : updated);
+      res.json(updated);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch('/:id/details', requireAdmin, async (req, res, next) => {
+    try {
+      const order = await orderRepository.get(req.params.id);
+      if (!order) return res.status(404).json({ error: 'Order not found.' });
+      const { error, value } = validateDetails(req.body, order);
+      if (error) return res.status(400).json({ error });
+      const updated = await orderRepository.setDetails(req.params.id, value);
+      if (!updated) return res.status(409).json({ error: 'The customer details of this order were removed, so it cannot have a note any more. Nothing was saved. Refresh the page.' });
+      res.json(updated);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/erase-customer', requireAdmin, async (req, res, next) => {
+    try {
+      const erased = await orderRepository.eraseCustomer(req.params.id);
+      if (erased) return res.json(erased);
+      const order = await orderRepository.get(req.params.id);
+      if (!order) return res.status(404).json({ error: 'Order not found.' });
+      res.status(409).json({
+        error: order.erasedAt ? 'The customer details were already removed.' : 'This order is still open. Mark it as done or cancel it first.',
+      });
     } catch (err) {
       next(err);
     }

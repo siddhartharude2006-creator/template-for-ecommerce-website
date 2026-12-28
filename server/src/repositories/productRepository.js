@@ -144,19 +144,20 @@ export async function updateStock(slug, quantity, { expectedStock } = {}) {
  * Atomically take `qty` units out of stock, only if at least that many are
  * left. Returns the updated product, or null when there isn't enough stock
  * (so two simultaneous orders can never both buy the last unit).
+ * `session` (also for restoreStock): see src/atomically.js.
  */
-export async function decrementStock(slug, qty) {
+export async function decrementStock(slug, qty, { session } = {}) {
   const doc = await Product.findOneAndUpdate(
     { slug: String(slug), stock: { $gte: qty } },
     { $inc: { stock: -qty } },
-    { returnDocument: 'after' }
+    { returnDocument: 'after', session }
   ).lean();
   return doc ? toPlain(doc) : null;
 }
 
 /** Put `qty` units back (undo a decrementStock when the order can't be saved). */
-export async function restoreStock(slug, qty) {
-  const doc = await Product.findOneAndUpdate({ slug: String(slug) }, { $inc: { stock: qty } }, { returnDocument: 'after' }).lean();
+export async function restoreStock(slug, qty, { session } = {}) {
+  const doc = await Product.findOneAndUpdate({ slug: String(slug) }, { $inc: { stock: qty } }, { returnDocument: 'after', session }).lean();
   return doc ? toPlain(doc) : null;
 }
 

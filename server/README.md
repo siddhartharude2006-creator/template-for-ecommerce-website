@@ -182,6 +182,30 @@ Checkout sends the cart to `POST /api/orders` (public). The server re-prices eve
 
 Optional fields in `POST /api/orders`: `expectedTotal` (what the customer saw; 409 `price_changed` with the new totals if it differs) and `idempotencyKey` (a repeat returns the first order; 409 `in_progress` while that one is still being saved, or `order_cancelled`). After a lost connection the checkout asks `POST /api/orders/check` with the same key whether the order arrived.
 
+`GET /api/orders?limit=50` returns one page: `{ orders, next, counts, openContacts }`, with optional `fulfilment`, `search` and `cursor` (the last `next`). Without `limit` it returns the newest 500 as a plain list. `PATCH /api/orders/:id/details` (admin) saves `{ note, serials: { "<slug>": ["..."] } }`; the note is never sent to customers. `POST /api/orders/:id/erase-customer` (admin) removes name, contact details, address and note from a finished order, for good.
+
+## Database
+
+**Together or not at all.** Taking stock and saving the order (and cancelling and returning stock) run in one MongoDB transaction (`src/repositories/transaction.js`). Transactions need a replica set, which Atlas always is. On a single local server the steps are taken back by code instead, which a crash halfway can prevent.
+
+**No order twice.** `orders.onceKey` is a unique copy of `idempotencyKey`. It is a separate field because older orders don't have it, so the index can be built whatever is stored.
+
+**Indexes**, created by Mongoose when the API starts. A test checks with `explain` that each query below uses its index and needs no extra sorting.
+
+| Index | Used by |
+|---|---|
+| orders `fulfilment, createdAt, _id` | a tab of Admin → Orders, counts, open phone numbers |
+| orders `createdAt, _id` | the All tab |
+| orders `id`, `idempotencyKey`, `onceKey` | one order, a repeated order, the guard above |
+| products `slug`, `category, name` | one product; the laptop, accessory and service lists |
+| `ratelimits`, `signins`, `problems` (time) | deleting old rows, newest first |
+
+Searching orders and products reads every row, which is fast enough for thousands; reviews are capped at 200. The older single indexes `orders.fulfilment` and `products.category` are no longer needed but do no harm.
+
+**Connections.** `POOL` in `src/db.js`: 5 per copy of the function, idle ones closed after a minute. The free Atlas plan allows 500 in total.
+
+**Tests with a real database:** `MONGODB_TEST_URI=mongodb://127.0.0.1:27017 npm test`. Never use the live shop's address. Transactions are only covered on a replica set.
+
 ## Errors
 
 Every error is `{ "error": "a sentence for the reader" }`, sometimes with `errors` (by field) and a `code`: `stock_changed`, `price_changed`, `in_progress`, `unavailable` (503, database unreachable, with `Retry-After`) or `server_error` (500, with `ref`). `ref` is the same for the same fault and is shown to the owner in Admin → Dashboard → Website Health.
