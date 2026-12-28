@@ -44,6 +44,16 @@ Click **Confirm on WhatsApp** on an order to open a chat with the customer, with
 
 If a customer never comes or changes their mind, click **Cancel Order**. The items go back in stock and the order moves to the **Cancelled** tab, where **Tell Customer on WhatsApp** opens a chat with the message typed. A cancelled order cannot be reopened.
 
+### When you hand over a laptop
+1. Click **Serial Number & Note** and type the serial number from the sticker under the laptop. The note is only for you, for example "paid ₹5,000 advance".
+2. Click **Mark as Done**. The warranty starts that day and runs for the months shown on the product when it was ordered. If you reopen the order and mark it as done again, the warranty starts again from that day.
+3. In the **Done** tab, click **Send Warranty on WhatsApp**. The customer gets the serial number and the last day of the warranty.
+
+When someone comes back with a laptop, type the serial number, phone number or name in **Find an order**, and compare the serial number with the laptop. Orders placed before this was added show no warranty date.
+
+### When a customer asks you to delete their data
+Open their finished order and click **Remove customer details**. Name, phone, email, address and your note are removed for good; items and totals stay. Do it for each of their orders. Bills and WhatsApp chats outside the website are not touched, and you may have to keep bills for tax.
+
 ---
 
 ## Is my website working?

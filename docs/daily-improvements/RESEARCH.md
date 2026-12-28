@@ -2,6 +2,25 @@
 
 What each daily run learned, newest first: finding, source, what the shop does today, and the decision.
 
+## Day 4 — 29 December 2026 — database
+
+Read through search results only: quotes were not checked against the full pages. Line
+numbers are from before today's changes.
+
+| Finding | Source | The shop before today | Decision |
+|---|---|---|---|
+| Buyers in India get stuck on a warranty claim because the bill has no serial number; sellers such as Cashify ask for it to prove the laptop and the dates | [HP community](https://h30434.www3.hp.com/t5/Notebook-Hardware-and-Upgrade-Questions/Laptop-warranty-issue-purchase-from-flipkart/td-p/7590524), [Cashify](https://www.cashify.in/refurbished-warranty-policy) | Our policy asks for the order and serial number too (`pages/policy-warranty.html:76`), but the shop stored no serial number | **Done** (own finding): serial number on the order, search by it |
+| A written record with model, serial number, warranty period and date protects both sides | [Used Computer India](https://usedcomputerindia.com/blog/our-blog-1/how-to-verify-the-warranty-on-refurbished-laptops-purchased-in-india-12) | An order did not remember the warranty; changing the product changed the answer | **Done** (own finding): the promised months are kept, and "Send Warranty on WhatsApp" |
+| A transaction makes several changes happen together or not at all, but costs more than a single write | [MongoDB](https://www.mongodb.com/docs/manual/core/transactions-in-applications/) | Stock was taken first and put back by code, so a function stopped halfway lost a laptop from the stock (`server/src/routes/orders.js`, day 2 "not checked") | **Done** (own finding) for ordering and cancelling only |
+| The Node driver ignores `timeoutMS` for `withTransaction` and keeps trying for two minutes | own test, driver 7.9.1 | — | **Done**: our own limit of 8 seconds |
+| Serverless: one client outside the handler, a small pool, idle connections closed after about a minute | [MongoDB](https://www.mongodb.com/docs/atlas/manage-connections-aws-lambda.md) | Reused, at most 5, idle ones never closed (`netlify/functions/api.mjs`) | **Done** |
+| The free Atlas plan allows 500 connections | [MongoDB](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) | 5 per copy of the function | Kept |
+| Free Atlas clusters are paused after 30 days without use; backups are a paid preview (daily, up to $3 a month) | [limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/), [backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/free-cluster-backup/) | Orders exist only in the database; the admin backup leaves them out | Backlog day 8 already has it; idea for the owner |
+| Index fields: exact matches first, then the sort order | [MongoDB](https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/) | Orders were sorted without an index | **Done**, checked with `explain` |
+| A unique index can't be built over existing duplicates; add it on a new field first | [Mongoose issue](https://github.com/Automattic/mongoose/issues/10738) | `idempotencyKey` was not unique | **Done** with a new field |
+| Shopify removes the customer from an order but keeps items, date and value | [Shopify](https://help.shopify.com/en/manual/privacy-and-security/privacy/processing-customer-data-requests) | Deletion is promised (`policies/privacy.md:26`) but was impossible | **Done** the same way |
+| India's data-protection rules on erasure apply from May 2027; other laws, such as tax, can require keeping records | [Taxmann](https://www.taxmann.com/post/blog/data-retention-erasure-dpdp-act), [Mondaq](https://www.mondaq.com/data-retention-and-deletion-under-the-dpdp-act-how-long-can-businesses-retain-personal-data-in-india/1844062) | — | Never automatic; the dialog reminds the owner about bills. Not legal advice |
+
 ## Day 3 — 28 December 2026 — design
 
 Read through search results only: quotes were not checked against the full pages. Line

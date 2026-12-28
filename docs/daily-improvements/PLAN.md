@@ -60,12 +60,35 @@ Bigger ideas that need a decision, money, an account or real shop facts.
 - **Add real photos.** No product in the website's own files has a photo; photos added in the live admin were not looked at. Buyers of used laptops want to see the actual one. Recommended first step: front, keyboard and the worst scratch of each laptop, taken with a phone in daylight, added in Admin → Products. (day 3)
 - **Check the original prices and "% off" texts.** Some laptops claim 55 to 82% off, and nine descriptions repeat the number by hand, so it goes wrong when a price changes. Please confirm the original prices are real, and take the number out of the descriptions. (day 3)
 - **Measure battery health.** Some refurbishers tie the grade to it. If you test it, a line on each laptop page would set the shop apart. (day 3)
+- **Automatic database backups.** Orders and customer details exist only in the database. MongoDB offers daily backups for free clusters as a paid preview, up to $3 a month according to its documentation. Recommended once real orders come in; a free download of orders is planned for day 8. (day 4)
 - **Get an email when the shop is down.** An outside uptime service can watch `/health?deep=1` every few minutes. It needs an account; several have free plans, but at least one limits its free plan to non-commercial use, so check first. Recommended. (day 2)
 
 ## Progress log
 
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
+
+### Day 4 — 29 December 2026 — database
+
+**From the checklist**
+- Point 2, indexes: orders by tab and date, products by type and name, and a unique order key. A test asks the database which index answers each frequent query. No index was added for small collections that don't need one (see `server/README.md`).
+- Point 4, connection pooling: the size of 5 suits a serverless function and was kept. Idle connections now close after a minute, and waiting has a limit.
+- Duplicate orders: day 2 already stopped them; the database now refuses a second one too, also when the first request is very slow.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- Serial numbers and a private note on an order. The warranty policy asks customers for a serial number, but the shop kept none.
+- The warranty promised on the day of the order is kept with it, with its last day, and "Send Warranty on WhatsApp".
+- Stock and order are saved together or not at all, also when Netlify stops the function halfway. The same for cancelling.
+
+**From the backlog:** both open database items: "Remove customer details" on finished orders; and orders loaded page by page, with a search by phone, name, order or serial number.
+
+**Also fixed:** a warranty can only be 0 to 120 whole months; marking an order as done twice no longer moves its date; very long names no longer make the Orders page scroll sideways.
+
+**Checked:** 77 root and 151 server tests on a real MongoDB 8 with transactions, and 149 on one without (the other two need transactions); lint; both builds; the function bundle. In Chromium, with the built site and a temporary MongoDB: ordering at 375 px; the Orders page at 375, 768 and 1440 px, with search, paging, serial numbers, removing details and slow answers. An order stopped by killing the process halfway left the stock right. Independent QA tested twice and found ten problems the first time and three the second. All but two rare ones were fixed and replayed; QA did not see the last two fixes, and the keyboard-focus one has only a browser check, no automatic test.
+
+**Not checked:** the live site and database, a real Atlas cluster or Netlify deployment, search speed with many thousands of orders, Safari and Firefox, screen readers, and WhatsApp opening. Known and left: an old order with the same product on two lines accepts only one serial number for it; a repair service stored with an impossible warranty can't be corrected in the admin form.
+
+**Owner:** nothing is required. The warranty message uses the months set on each product, so the open question about the warranty policy (see Ideas, day 3) matters more now.
 
 ### Day 3 — 28 December 2026 — design
 
