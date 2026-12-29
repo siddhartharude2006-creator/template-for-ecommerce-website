@@ -62,6 +62,12 @@ export const whatsapp = {
     return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
   },
 
+  // For a search the website could not answer
+  buildSearchRequestUrl(query) {
+    const message = `Hi, I searched your website for "${String(query).slice(0, 100)}" and did not find it. Can you help?`;
+    return `https://wa.me/${this.getNumber()}?text=${encodeURIComponent(message)}`;
+  },
+
   // Open WhatsApp URL safely without blocking alerts
   open(url) {
     const isMobile = /iPhone|iPad|Android/i.test(navigator.userAgent);

@@ -3,6 +3,8 @@ import { escapeHtml } from '../../../services/utils.js';
 import { openModal } from '../modal/modal.js';
 import { mountImageUploader } from '../image-uploader/image-uploader.js';
 import { showToast } from '../toast/toast.js';
+import { watchFields } from '../../../services/formErrors.js';
+import { numberProblem, required } from '../../../services/fieldChecks.js';
 
 const USE_CASES = ['Student', 'Office', 'Coding', 'Gaming', 'Business'];
 const ACCESSORY_TYPES = ['Charger', 'Bag', 'Mouse', 'Keyboard', 'RAM', 'SSD', 'Cooling Pad', 'Hub'];
@@ -213,23 +215,32 @@ export function openProductFormModal(existingProduct = null, onSaved) {
       accTypeSelect?.addEventListener('change', syncAccessoryType);
 
       let loadedStock = Number(existingProduct?.stock ?? 0);
+      const errors = watchFields(
+        form,
+        {
+          name: required('Enter a product name.'),
+          price: numberProblem('Enter the selling price in rupees, 0 or more.'),
+          stock: numberProblem('Enter how many are in stock, as a whole number.', { whole: true }),
+          warrantyMonths: numberProblem('Enter whole months from 0 to 120.', { whole: true, max: 120, emptyOk: true }),
+          acc_warranty: numberProblem('Enter whole months from 0 to 120.', { whole: true, max: 120, emptyOk: true }),
+          accessoryCustomType: required('Enter the accessory type.'),
+        },
+        { errorClass: 'c-admin-field__error' }
+      );
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(form);
         const category = fd.get('category');
+        const wanted = ['name', 'price'];
+        if (category !== 'service') wanted.push('stock');
+        if (category === 'laptop') wanted.push('warrantyMonths');
+        if (category === 'accessory') {
+          wanted.push('acc_warranty');
+          if (fd.get('accessoryType') === '__custom__') wanted.push('accessoryCustomType');
+        }
+        if (!errors.check(wanted)) return;
         const name = String(fd.get('name') || '').trim();
-        if (!name) {
-          showToast('Please enter a product name.', 'error');
-          dlg.querySelector('#pf-name')?.focus();
-          return;
-        }
-
         const price = Number(fd.get('price'));
-        if (Number.isNaN(price) || price < 0) {
-          showToast('Please enter a valid price.', 'error');
-          dlg.querySelector('#pf-price')?.focus();
-          return;
-        }
 
         let payload;
         if (category === 'laptop') {
@@ -273,11 +284,6 @@ export function openProductFormModal(existingProduct = null, onSaved) {
             selectedAccType === '__custom__'
               ? String(fd.get('accessoryCustomType') || '').trim()
               : String(selectedAccType || '').trim();
-          if (!resolvedAccType) {
-            showToast('Please enter an accessory type.', 'error');
-            dlg.querySelector('#pf-accessory-custom-type')?.focus();
-            return;
-          }
           payload = {
             ...(existingProduct || {}),
             _originalSlug: existingProduct?.slug || null,
@@ -341,6 +347,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
             stockInput.focus();
             showToast(`${err.message} Perhaps one was sold. Check the stock number, then save again.`, 'warning', 8000);
           } else {
+            errors.show(err.errors || {});
             showToast(err.message || 'Could not save product.', 'error');
           }
         } finally {

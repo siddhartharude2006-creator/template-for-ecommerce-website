@@ -1,5 +1,7 @@
 import { initAdminShell } from '../../../components/admin/admin-shell/admin-shell.js';
 import { showToast } from '../../../components/admin/toast/toast.js';
+import { watchFields } from '../../formErrors.js';
+import { required } from '../../fieldChecks.js';
 import { changePassword } from '../auth.js';
 import { loadAll, saveToLocalStore } from '../products.js';
 import { save as savePins } from '../pinCodes.js';
@@ -161,31 +163,26 @@ if (initAdminShell('settings')) {
     pwFeedback.hidden = false;
   };
 
+  const pwErrors =
+    pwForm &&
+    watchFields(
+      pwForm,
+      {
+        currentPassword: required('Enter your current password.'),
+        newPassword: (v) => (String(v).length < 6 ? 'The new password needs at least 6 characters.' : null),
+        confirmPassword: (v) => (v !== pwForm.elements.newPassword.value ? 'This does not match the new password.' : null),
+      },
+      { errorClass: 'c-admin-field__error' }
+    );
+
   pwForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (pwFeedback) pwFeedback.hidden = true;
     const fd = new FormData(pwForm);
     const currentPassword = String(fd.get('currentPassword') || '');
     const newPassword = String(fd.get('newPassword') || '');
-    const confirmPassword = String(fd.get('confirmPassword') || '');
 
-    if (!currentPassword) {
-      setPwFeedback('Please enter your current password.', true);
-      showToast('Please enter your current password.', 'error');
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      setPwFeedback('New password must be at least 6 characters.', true);
-      showToast('New password must be at least 6 characters.', 'error');
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPwFeedback('New passwords do not match.', true);
-      showToast('New passwords do not match.', 'error');
-      return;
-    }
+    if (!pwErrors.check()) return;
 
     try {
       await changePassword(currentPassword, newPassword);

@@ -71,7 +71,7 @@
       <!-- Profile Section (Logged In) -->
       <section id="acc-profile-section" class="card p-6" hidden>
         <h2 class="heading-3 mb-4">My Profile</h2>
-        <form id="customer-profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <form id="customer-profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
           <div>
             <label for="prof-name" class="form-label">Full Name</label>
             <input id="prof-name" name="name" type="text" class="form-input" required>
@@ -114,6 +114,8 @@
     import { customerAuth } from '../services/customerAuth.js';
     import { orders } from '../services/orders.js';
     import { showToast } from '../services/forms.js';
+    import { watchFields } from '../services/formErrors.js';
+    import { emailProblem, optional, passwordProblem, phoneProblem, pinProblem, required } from '../services/fieldChecks.js';
     import { escapeHtml } from '../services/utils.js';
 
     const authSection = document.getElementById('acc-auth-section');
@@ -129,6 +131,22 @@
         input.type = show ? 'text' : 'password';
         btn.textContent = show ? 'Hide' : 'Show';
       });
+    });
+
+    const loginErrors = watchFields(document.getElementById('customer-login-form'), {
+      email: emailProblem,
+      password: required('Enter your password.'),
+    });
+    const registerErrors = watchFields(document.getElementById('customer-register-form'), {
+      name: required('Enter your full name.'),
+      email: emailProblem,
+      phone: optional(phoneProblem),
+      password: passwordProblem,
+    });
+    const profileErrors = watchFields(document.getElementById('customer-profile-form'), {
+      name: required('Enter your full name.'),
+      phone: optional(phoneProblem),
+      pinCode: optional(pinProblem),
     });
 
     function render() {
@@ -174,6 +192,7 @@
       e.preventDefault();
       const errEl = document.getElementById('login-err');
       errEl.hidden = true;
+      if (!loginErrors.check()) return;
       const fd = new FormData(e.target);
       try {
         await customerAuth.login({ email: fd.get('email'), password: fd.get('password') });
@@ -190,6 +209,7 @@
       e.preventDefault();
       const errEl = document.getElementById('reg-err');
       errEl.hidden = true;
+      if (!registerErrors.check()) return;
       const fd = new FormData(e.target);
       try {
         await customerAuth.register({
@@ -209,6 +229,7 @@
 
     document.getElementById('customer-profile-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!profileErrors.check()) return;
       const fd = new FormData(e.target);
       try {
         customerAuth.updateProfile({

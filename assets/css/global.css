@@ -216,6 +216,10 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 body {
   font-family: var(--font-family-base);
   font-size: var(--font-size-base);
@@ -734,6 +738,10 @@ input, select, textarea, button {
   outline: none;
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.form-input[aria-invalid="true"] {
+  border-color: var(--color-error);
 }
 
 .form-input::placeholder {

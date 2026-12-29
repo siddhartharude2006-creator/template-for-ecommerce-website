@@ -1,10 +1,13 @@
 import { api } from './api.js';
 import { config } from './config.js';
-import { filters } from './filters.js';
+import { activeFilterLabels, filters, laptopFilterOptions } from './filters.js';
+import { closestMatches } from './search.js';
+import { watchFields } from './formErrors.js';
+import { phoneProblem, required } from './fieldChecks.js';
+import { reportProblem } from './problemReporter.js';
 import { whatsapp } from './whatsapp.js';
 import { cart } from './cart.js';
 import { wishlist } from './wishlist.js';
-import { validators, showToast } from './forms.js';
 import { escapeHtml } from './utils.js';
 import { setCounter } from './motion.js';
 import { applyClaims, discountPercent, stockClaims } from './claims.js';
@@ -374,9 +377,41 @@ async function initLaptopsPage() {
   let filterState = filters.parseUrlParams();
   const filterBar = document.getElementById('laptop-filter-bar');
 
-  const FILTER_KEYS = ['brand', 'condition', 'maxPrice', 'ram', 'storage', 'processor', 'gpu', 'display', 'useCase', 'sort'];
-  const activeFilterCount = () => FILTER_KEYS.filter((key) => filterState[key]).length;
+  const activeFilterCount = () => activeFilterLabels(filterState).length + (filterState.sort ? 1 : 0);
   const hasActiveFilters = () => activeFilterCount() > 0;
+  const SELECTS = {
+    brand: 'filter-brand',
+    condition: 'filter-condition',
+    maxPrice: 'filter-max-price',
+    ram: 'filter-ram',
+    storage: 'filter-storage',
+    processor: 'filter-processor',
+    gpu: 'filter-gpu',
+    display: 'filter-display',
+    useCase: 'filter-use-case',
+    sort: 'sort-laptops',
+  };
+
+  const renderChips = () => {
+    const box = document.getElementById('laptop-filter-chips');
+    if (!box) return;
+    const active = activeFilterLabels(filterState);
+    box.hidden = !active.length;
+    box.innerHTML = active
+      .map(
+        ({ key, value = '', label }) =>
+          `<button type="button" class="c-chip" data-remove-filter="${key}" data-value="${escapeHtml(value)}" aria-label="Remove filter: ${escapeHtml(label)}">${escapeHtml(label)} <span aria-hidden="true">×</span></button>`
+      )
+      .join('');
+  };
+
+  const removeFilter = (key, value) => {
+    if (key === 'useCases') filterState.useCases = filterState.useCases.filter((u) => u !== value);
+    else delete filterState[key];
+    const select = document.getElementById(SELECTS[key]);
+    if (select) select.value = '';
+    render();
+  };
 
   const syncUrl = () => {
     const qs = filters.stringifyParams(filterState);
@@ -388,6 +423,9 @@ async function initLaptopsPage() {
     const filtered = filters.apply(allLaptops, filterState);
     const countEl = document.getElementById('laptop-count');
     if (countEl) countEl.textContent = String(filtered.length);
+    const announce = document.getElementById('laptop-count-status');
+    if (announce) announce.textContent = `${filtered.length} ${filtered.length === 1 ? 'laptop' : 'laptops'} shown`;
+    renderChips();
     const clearBtn = document.getElementById('clear-laptop-filters');
     if (clearBtn) clearBtn.hidden = !hasActiveFilters();
     const toggleBtn = document.getElementById('toggle-mobile-filters');
@@ -409,7 +447,7 @@ async function initLaptopsPage() {
 
   const resetFilters = () => {
     filterState = { useCases: [] };
-    ['filter-brand', 'filter-condition', 'filter-max-price', 'filter-ram', 'filter-storage', 'filter-processor', 'filter-gpu', 'filter-display', 'filter-use-case', 'sort-laptops'].forEach((id) => {
+    Object.values(SELECTS).forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.value = '';
     });
@@ -417,11 +455,13 @@ async function initLaptopsPage() {
   };
 
   if (filterBar) {
-    const brands = [...new Set(allLaptops.map((l) => l.brand).filter(Boolean))].sort();
-    const conditions = [...new Set(allLaptops.map((l) => l.conditionGrade || l.condition).filter(Boolean))].sort();
-    const rams = [...new Set(allLaptops.map((l) => l.specifications?.ram).filter(Boolean))].sort();
-    const storages = [...new Set(allLaptops.map((l) => l.specifications?.storage).filter(Boolean))].sort();
-    const useCases = [...new Set(allLaptops.flatMap((l) => l.useCases || []))].sort();
+    const options = laptopFilterOptions(allLaptops);
+    const { brands, conditions, rams, storages, useCases } = options;
+    // A value from the address bar stays in its list even if no step or laptop has it.
+    const withCurrent = (list, current) => (current && !list.includes(current) ? [...list, current] : list);
+    const budgets = withCurrent(options.budgets, filterState.maxPrice).sort((x, y) => x - y);
+    const processors = withCurrent(options.processors, filterState.processor);
+    const screens = withCurrent(options.screens, Number(filterState.display) || 0);
 
     filterBar.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -435,6 +475,7 @@ async function initLaptopsPage() {
           </button>
         </div>
       </div>
+      <div id="laptop-filter-chips" class="c-chips" role="group" aria-label="Filters in use" hidden></div>
       <div id="laptop-filter-controls" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 bg-gray-50 border border-gray-200 rounded-xl">
         <select id="filter-brand" class="form-input" aria-label="Filter by brand">
           <option value="">All Brands</option>
@@ -446,9 +487,7 @@ async function initLaptopsPage() {
         </select>
         <select id="filter-max-price" class="form-input" aria-label="Filter by max price">
           <option value="">Any Budget</option>
-          <option value="35000" ${filterState.maxPrice === 35000 ? 'selected' : ''}>Under ₹35,000</option>
-          <option value="45000" ${filterState.maxPrice === 45000 ? 'selected' : ''}>Under ₹45,000</option>
-          <option value="85000" ${filterState.maxPrice === 85000 ? 'selected' : ''}>Under ₹85,000</option>
+          ${budgets.map((p) => `<option value="${escapeHtml(p)}" ${filterState.maxPrice === p ? 'selected' : ''}>Under ${formatInr(p)}</option>`).join('')}
         </select>
         <select id="filter-ram" class="form-input" aria-label="Filter by RAM">
           <option value="">Any RAM</option>
@@ -460,10 +499,7 @@ async function initLaptopsPage() {
         </select>
         <select id="filter-processor" class="form-input" aria-label="Filter by processor">
           <option value="">Any Processor</option>
-          <option value="Ryzen 5" ${filterState.processor === 'Ryzen 5' ? 'selected' : ''}>AMD Ryzen 5</option>
-          <option value="Core i3" ${filterState.processor === 'Core i3' ? 'selected' : ''}>Intel Core i3</option>
-          <option value="Core i5" ${filterState.processor === 'Core i5' ? 'selected' : ''}>Intel Core i5</option>
-          <option value="Apple M1" ${filterState.processor === 'Apple M1' ? 'selected' : ''}>Apple M1</option>
+          ${processors.map((p) => `<option value="${escapeHtml(p)}" ${filterState.processor === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('')}
         </select>
         <select id="filter-gpu" class="form-input" aria-label="Filter by GPU">
           <option value="">Any Graphics</option>
@@ -474,9 +510,7 @@ async function initLaptopsPage() {
         </select>
         <select id="filter-display" class="form-input" aria-label="Filter by display size">
           <option value="">Any Display Size</option>
-          <option value="13.3" ${filterState.display === '13.3' ? 'selected' : ''}>13.3"</option>
-          <option value="14" ${filterState.display === '14' ? 'selected' : ''}>14"</option>
-          <option value="15.6" ${filterState.display === '15.6' ? 'selected' : ''}>15.6"</option>
+          ${screens.map((size) => `<option value="${escapeHtml(size)}" ${Number(filterState.display) === size ? 'selected' : ''}>${size}"</option>`).join('')}
         </select>
         <select id="filter-use-case" class="form-input" aria-label="Filter by use case">
           <option value="">Any Use Case</option>
@@ -490,13 +524,25 @@ async function initLaptopsPage() {
           <option value="warranty-desc" ${filterState.sort === 'warranty-desc' ? 'selected' : ''}>Warranty: Longest First</option>
         </select>
       </div>
+      <p id="laptop-count-status" class="visually-hidden" role="status"></p>
       ${gradeGuideHtml()}`;
+
+    document.getElementById('laptop-filter-chips').addEventListener('click', (e) => {
+      const chip = e.target.closest('[data-remove-filter]');
+      if (!chip) return;
+      const index = [...chip.parentElement.children].indexOf(chip);
+      removeFilter(chip.dataset.removeFilter, chip.dataset.value);
+      // Keep the keyboard where it was: the next chip, or the filters button.
+      const chips = document.querySelectorAll('#laptop-filter-chips .c-chip');
+      const next = chips[Math.min(index, chips.length - 1)] || document.getElementById('toggle-mobile-filters');
+      if (next?.offsetParent) next.focus();
+      else document.getElementById('filter-brand')?.focus();
+    });
 
     const controls = document.getElementById('laptop-filter-controls');
     const mobileToggle = document.getElementById('toggle-mobile-filters');
     // From 1024px surface.css always shows the panel and hides the button.
-    controls.classList.toggle('is-open', hasActiveFilters());
-    mobileToggle?.setAttribute('aria-expanded', String(hasActiveFilters()));
+    // On phones it starts closed: the labels above say which filters are on.
     mobileToggle?.addEventListener('click', () => {
       const open = controls.classList.toggle('is-open');
       mobileToggle.setAttribute('aria-expanded', String(open));
@@ -581,22 +627,26 @@ async function initServicesPage() {
   const services = await api.getProducts({ category: 'service' });
   servicesGrid.innerHTML = services.map(renderServiceCard).join('');
 
-  servicesGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-book-service]');
-    if (!btn) return;
-    const serviceName = btn.dataset.bookService;
+  const bookService = (serviceName, focus) => {
     const issueField = document.querySelector('#service-booking-form textarea[name="issue"]');
     if (issueField) {
       issueField.value = `Interested in: ${serviceName}`;
-      issueField.focus();
+      if (focus) issueField.focus({ preventScroll: true });
     }
-    const bookingEl = document.getElementById('booking');
-    bookingEl?.scrollIntoView({ behavior: 'smooth' });
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('booking')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  };
+
+  servicesGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-book-service]');
+    if (!btn) return;
+    bookService(btn.dataset.bookService, true);
   });
 
   const bookingForm = document.getElementById('service-booking-form');
   if (bookingForm && bookingForm.dataset.bound !== 'true') {
     bookingForm.dataset.bound = 'true';
+    const errors = watchFields(bookingForm, { customerName: required('Enter your name.'), phone: phoneProblem });
     bookingForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const fd = new FormData(bookingForm);
@@ -607,17 +657,7 @@ async function initServicesPage() {
       const issue = String(fd.get('issue') || '').trim();
       const preferredDate = String(fd.get('preferredDate') || '').trim();
 
-      if (!customerName) {
-        showToast('Please enter your name.', 'error');
-        bookingForm.elements.customerName?.focus();
-        return;
-      }
-      const phoneErr = validators.phone(phone);
-      if (!phone || phoneErr) {
-        showToast(phoneErr || 'Please enter a valid 10-digit phone number.', 'error');
-        bookingForm.elements.phone?.focus();
-        return;
-      }
+      if (!errors.check()) return;
 
       whatsapp.handleBookingSubmit({
         serviceType: 'repair/upgrade',
@@ -630,6 +670,9 @@ async function initServicesPage() {
       });
     });
   }
+
+  const wanted = services.find((item) => item.slug === new URLSearchParams(window.location.search).get('service'));
+  if (wanted) bookService(wanted.name, false);
 }
 
 async function initSearchPage() {
@@ -637,23 +680,36 @@ async function initSearchPage() {
   if (!resultsGrid) return;
 
   const params = new URLSearchParams(window.location.search);
-  const query = params.get('q') || '';
+  const query = (params.get('q') || '').trim();
   const searchTermEl = document.getElementById('search-term');
   if (searchTermEl) {
     searchTermEl.textContent = query || 'all products';
   }
+  // Keep the words in the search boxes so they can be changed.
+  document.querySelectorAll('input[name="q"]').forEach((input) => {
+    input.value = query;
+  });
 
   const results = await api.getProducts({ search: query });
-  if (!results.length) {
-    resultsGrid.innerHTML = `
-      <div class="card p-4 text-center" style="grid-column: 1 / -1;">
-        <p class="text-gray-600 mb-4">No products found for "${escapeHtml(query)}".</p>
-        <a href="/laptops.html" class="btn btn-primary btn-sm">Browse All Laptops</a>
-      </div>`;
+  const countEl = document.getElementById('search-count');
+  if (countEl) countEl.textContent = `${results.length} ${results.length === 1 ? 'result' : 'results'}`;
+  if (results.length) {
+    resultsGrid.innerHTML = results.map(renderProductCard).join('');
     return;
   }
 
-  resultsGrid.innerHTML = results.map(renderProductCard).join('');
+  const closest = closestMatches(await api.getProducts(), query);
+  resultsGrid.innerHTML = `
+    <div class="card p-4 text-center" style="grid-column: 1 / -1;">
+      <p class="text-gray-600 mb-4">Nothing matches "${escapeHtml(query)}" exactly. New stock arrives often, so ask us.</p>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <a href="${escapeHtml(whatsapp.buildSearchRequestUrl(query))}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Ask us on WhatsApp</a>
+        <a href="/laptops.html" class="btn btn-outline btn-sm">Browse All Laptops</a>
+        <a href="/accessories.html" class="btn btn-outline btn-sm">Browse Accessories</a>
+      </div>
+    </div>
+    ${closest.length ? '<h2 class="heading-3 m-0" style="grid-column: 1 / -1;">Closest matches</h2>' : ''}
+    ${closest.map(renderProductCard).join('')}`;
 }
 
 function renderProductStructuredData(product, imageSrc, isLaptopDetail) {
@@ -891,14 +947,36 @@ function renderBuyButtons(product, isOutOfStock) {
   }
 }
 
+/** Said where the products would be, when they could not be loaded. */
+function showLoadError(gridId) {
+  const grid = document.getElementById(gridId);
+  if (!grid) return;
+  grid.innerHTML = `
+    <div class="card p-4 text-center" style="grid-column: 1 / -1;" role="alert">
+      <p class="text-gray-600 mb-4">We could not load the products. Check your connection and try again.</p>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <a href="${escapeHtml(window.location.pathname + window.location.search)}" class="btn btn-primary btn-sm">Try Again</a>
+        <a href="${escapeHtml(`https://wa.me/${whatsapp.getNumber()}`)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Ask us on WhatsApp</a>
+      </div>
+    </div>`;
+}
+
 export async function initCatalog() {
-  await Promise.all([
-    initClaims(),
-    initHomePage(),
-    initLaptopsPage(),
-    initAccessoriesPage(),
-    initServicesPage(),
-    initSearchPage(),
-    initDetailPage(),
-  ]);
+  // Each part on its own: one failed request must not blank the others.
+  const parts = [
+    [initClaims],
+    [initHomePage, 'featured-laptops'],
+    [initLaptopsPage, 'laptop-grid'],
+    [initAccessoriesPage, 'accessory-grid'],
+    [initServicesPage, 'services-grid'],
+    [initSearchPage, 'search-results-grid'],
+    [initDetailPage],
+  ];
+  const results = await Promise.allSettled(parts.map(([init]) => init()));
+  results.forEach((result, i) => {
+    if (result.status !== 'rejected') return;
+    console.error('Could not set up part of the page:', result.reason);
+    reportProblem({ error: result.reason });
+    if (parts[i][1]) showLoadError(parts[i][1]);
+  });
 }

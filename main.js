@@ -16,6 +16,7 @@ import './components/whatsapp-fab/whatsapp-fab.css';
 import './components/surface/surface.css';
 import './components/keycap/keycap.css';
 import './components/motion/motion.css';
+import './components/toast/toast.css';
 
 import { initComponents } from './services/components.js';
 import { initCatalog } from './services/catalog.js';
@@ -25,7 +26,7 @@ import { cart } from './services/cart.js';
 import { wishlist } from './services/wishlist.js';
 import { filters } from './services/filters.js';
 import { delivery } from './services/delivery.js';
-import { showToast } from './services/forms.js';
+import { initToasts, showToast } from './services/forms.js';
 import { initMotion } from './services/motion.js';
 import { applySettings } from './services/config.js';
 import { applyShopBindings } from './services/shopBinding.js';
@@ -62,6 +63,8 @@ async function loadLiveSettings() {
  */
 async function initApp() {
   try {
+    initToasts();
+
     await loadLiveSettings();
     applyShopBindings();
 
@@ -71,14 +74,12 @@ async function initApp() {
     // Initialize components
     await initComponents();
 
+    // Cart and buttons first, so they work even if the products can't be loaded
+    await cart.init();
+    setupGlobalListeners();
+
     // Render product, accessory, service, and detail views
     await initCatalog();
-
-    // Initialize cart
-    await cart.init();
-
-    // Set up global event listeners
-    setupGlobalListeners();
   } catch (error) {
     console.error('Failed to initialize app:', error);
     reportProblem({ error });

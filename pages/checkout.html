@@ -137,7 +137,9 @@
     import { payments } from '../services/payments.js';
     import { orders } from '../services/orders.js';
     import { customerAuth } from '../services/customerAuth.js';
-    import { validators, showToast } from '../services/forms.js';
+    import { showToast } from '../services/forms.js';
+    import { watchFields } from '../services/formErrors.js';
+    import { emailProblem, phoneProblem, pinProblem, required } from '../services/fieldChecks.js';
     import { escapeHtml } from '../services/utils.js';
     import { awaitingKey, forgetOrderKey, orderKeyFor, setAwaitingAnswer, withoutOrdered } from '../services/orderKey.js';
     import { apiClient, isBackendConfigured } from '../services/apiClient.js';
@@ -160,6 +162,15 @@
     // charge. Shown until the cart or the delivery method changes.
     let serverTotals = null;
     let shownTotal = 0;
+
+    const errors = watchFields(form, {
+      name: required('Enter your full name.'),
+      phone: phoneProblem,
+      email: emailProblem,
+      pinCode: pinProblem,
+      city: required('Enter your city or area.'),
+      street: required('Enter your house number and street.'),
+    });
 
     const showConfirmation = (order, earlier) => {
       window.location.href = `/order-confirmation.html?id=${encodeURIComponent(order.id)}${earlier ? '&earlier=1' : ''}`;
@@ -388,18 +399,14 @@
         showToast(msg, 'error');
       };
 
-      if (!name) return showError('Please enter your full name.');
-      const phoneErr = validators.phone(phone);
-      if (!phone || phoneErr) return showError(phoneErr || 'Please enter a valid 10-digit Indian phone number.');
-      const emailErr = validators.email(email);
-      if (!email || emailErr) return showError(emailErr || 'Please enter a valid email address.');
+      const delivering = deliveryMethod === 'delivery';
+      if (!errors.check(delivering ? ['name', 'phone', 'email', 'pinCode', 'city', 'street'] : ['name', 'phone', 'email'])) return;
 
       let address = null;
-      if (deliveryMethod === 'delivery') {
-        const pinOk = await checkPin();
-        if (!pinOk) return showError('Please enter a serviceable 6-digit PIN code or select Store Pickup.');
-        if (!city) return showError('Please enter your city/area.');
-        if (!street) return showError('Please enter your street address.');
+      if (delivering) {
+        if (!(await checkPin())) {
+          return void errors.show({ pinCode: 'We do not deliver to this PIN code. Choose Store Pickup.' });
+        }
         address = { pinCode, city, street };
       }
 
@@ -443,6 +450,7 @@
         } else if (['offline', 'network', 'timeout'].includes(err.code)) {
           showError(`${err.message} Your details are still here. It is safe to press Place Order again: you will not be charged or ordered twice.`);
         } else {
+          if (err.errors) errors.show(err.errors);
           showError(err.message || 'Could not place order.');
           reportProblem({ error: err });
         }
