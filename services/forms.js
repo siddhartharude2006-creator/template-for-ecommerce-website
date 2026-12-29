@@ -17,7 +17,7 @@ const rules = {
     return null;
   },
   phone: (value) => {
-    if (value && !/^(\+91|91)?[6-9]\d{9}$/.test(value.replace(/\s/g, ''))) {
+    if (value && !/^\+?(00)?(91)?0?[6-9]\d{9}$/.test(value.replace(/[\s()-]/g, ''))) {
       return 'Invalid Indian phone number';
     }
     return null;

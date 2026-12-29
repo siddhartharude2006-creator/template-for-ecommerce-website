@@ -7,6 +7,9 @@ import { wishlist } from './wishlist.js';
 import { validators, showToast } from './forms.js';
 import { escapeHtml } from './utils.js';
 import { setCounter } from './motion.js';
+import { applyClaims, discountPercent, stockClaims } from './claims.js';
+import { reviewCardHtml } from './reviewText.js';
+import { apiClient, isBackendConfigured } from './apiClient.js';
 import { buildProductJsonLd, serializeJsonLd } from './productSchema.js';
 import placeholderLaptopUrl from '../assets/images/placeholder-laptop.svg';
 import placeholderAccessoryUrl from '../assets/images/placeholder-accessory.svg';
@@ -16,18 +19,15 @@ const localProductImages = import.meta.glob('../product-images/**/*.{webp,jpg,jp
   import: 'default',
 });
 
-function resolveProductImage(product, variant = 'main') {
+/** The product's own photo, or '' when there is none. */
+function productPhoto(product, variant = 'main') {
   const rawPath = product?.images?.[variant] || product?.images?.main || '';
-  if (rawPath) {
-    if (/^(data:image\/|https?:\/\/|\/assets\/)/.test(rawPath)) {
-      return rawPath;
-    }
-    const normalized = rawPath.replace(/^\.\.\//, '../');
-    if (localProductImages[normalized]) {
-      return localProductImages[normalized];
-    }
-  }
-  return product?.category === 'accessory' ? placeholderAccessoryUrl : placeholderLaptopUrl;
+  if (/^(data:image\/|https?:\/\/|\/assets\/)/.test(rawPath)) return rawPath;
+  return localProductImages[rawPath] || '';
+}
+
+function resolveProductImage(product, variant = 'main') {
+  return productPhoto(product, variant) || (product?.category === 'accessory' ? placeholderAccessoryUrl : placeholderLaptopUrl);
 }
 
 function formatSpecLabel(key) {
@@ -57,6 +57,48 @@ function getDetailHref(product) {
     return `/services.html?service=${encodeURIComponent(product.slug)}#booking`;
   }
   return `/laptop-detail.html?slug=${encodeURIComponent(product.slug)}`;
+}
+
+/** Category → colour scope (see .hue-* in assets/css/global.css). */
+const CATEGORY_HUES = { laptop: 'hue-laptop', accessory: 'hue-accessory', service: 'hue-service' };
+const hueClass = (product) => CATEGORY_HUES[product?.category] || 'hue-laptop';
+
+/** Colour scope for a list where hue is only rhythm (brands, reviews). */
+const HUE_CYCLE = ['hue-laptop', 'hue-service', 'hue-accessory', 'hue-people'];
+
+/** What each condition grade means; the same words everywhere on the site. */
+const GRADE_MEANING = {
+  excellent: 'Like new, minimal signs of use',
+  good: 'Light cosmetic wear, 100% functional',
+  fair: 'Visible cosmetic wear, 100% functional',
+  new: 'Brand new sealed or unused item',
+};
+
+/** Sellers use the same grade names for different things, so say what ours mean. */
+function gradeGuideHtml() {
+  const rows = ['Excellent', 'Good', 'Fair']
+    .map((grade) => `<div><dt>${renderConditionBadge({ conditionGrade: grade })}</dt><dd>${GRADE_MEANING[grade.toLowerCase()]}</dd></div>`)
+    .join('');
+  return `
+    <details class="c-grades">
+      <summary>What do Excellent, Good and Fair mean?</summary>
+      <dl class="c-grades__list">${rows}</dl>
+    </details>`;
+}
+
+/** Stroke icons for the service keycaps, matched on the service slug. */
+const SERVICE_ICONS = [
+  [/clean/, '<path d="M12 3v7M8 10h8l2 11H6zM10 21v-4M14 21v-4"/>'],
+  [/ram|memory/, '<path d="M3 7h18v9H3zM7 10v3M12 10v3M17 10v3M6 16v3M10 16v3M14 16v3M18 16v3"/>'],
+  [/ssd|storage/, '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="4"/><path d="M8 18h3"/>'],
+  [/trade|exchange/, '<path d="M4 8h14l-4-4M20 16H6l4 4"/>'],
+  [/windows|install|os/, '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 7v6M9 11l3 3 3-3M8 21h8"/>'],
+];
+const SERVICE_ICON_DEFAULT = '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.8-.7-.7-2.8z"/>';
+
+function serviceIcon(slug) {
+  const match = SERVICE_ICONS.find(([re]) => re.test(String(slug || '').toLowerCase()));
+  return match ? match[1] : SERVICE_ICON_DEFAULT;
 }
 
 function renderConditionBadge(product) {
@@ -114,11 +156,8 @@ export function renderProductCard(product) {
     ? `<span class="c-badge c-badge--warranty">${escapeHtml(product.warrantyMonths)} Mo Warranty</span>`
     : '';
 
-  const hasDiscount =
-    product.originalPrice && Number(product.originalPrice) > Number(product.price);
-  const discountPct = hasDiscount
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
+  const discountPct = discountPercent(product);
+  const hasDiscount = discountPct > 0;
 
   const useCasesHtml =
     Array.isArray(product.useCases) && product.useCases.length
@@ -127,14 +166,7 @@ export function renderProductCard(product) {
           .join('')}</div>`
       : '';
 
-  const enquirePayload = escapeHtml(
-    JSON.stringify({
-      name: product.name,
-      slug: product.slug,
-      price: String(product.price || 0),
-      warrantyMonths: String(product.warrantyMonths || 'N/A'),
-    })
-  );
+  const enquirePayload = enquiryAttr(product);
 
   const isService = product.category === 'service';
   const isOutOfStock = !isService && Number(product.stock || 0) <= 0;
@@ -146,7 +178,7 @@ export function renderProductCard(product) {
     : formatInr(product.price);
 
   return `
-    <article class="c-product-card ${product.category === 'accessory' ? 'c-product-card--accessory' : ''}" data-product-slug="${escapeHtml(product.slug)}">
+    <article class="c-product-card ${hueClass(product)}" data-product-slug="${escapeHtml(product.slug)}">
       <div class="c-product-card__image-wrapper">
         <a href="${detailUrl}" class="c-product-card__image-link" aria-label="View ${escapeHtml(product.name)} details">
           <img
@@ -177,7 +209,7 @@ export function renderProductCard(product) {
 
         ${
           product.description
-            ? `<p class="text-xs text-gray-500 mb-3">${escapeHtml(product.description)}</p>`
+            ? `<p class="c-product-card__description">${escapeHtml(product.description)}</p>`
             : ''
         }
 
@@ -197,7 +229,7 @@ export function renderProductCard(product) {
                 : `<button class="c-btn c-btn--primary c-btn--sm" data-add-to-cart="${escapeHtml(product.slug)}" type="button" ${isOutOfStock ? 'disabled aria-disabled="true"' : ''}>${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</button>
                    <button class="c-btn c-btn--outline c-btn--sm" data-whatsapp-enquire='${enquirePayload}' type="button">WhatsApp</button>
                    <button class="c-btn c-btn--ghost c-btn--sm ${isWishlisted ? 'is-wishlisted' : ''}" data-wishlist-toggle="${escapeHtml(product.slug)}" type="button" aria-pressed="${isWishlisted}">${isWishlisted ? '♥ Saved' : '♡ Save'}</button>
-                   <a href="${detailUrl}" class="c-btn c-btn--ghost c-btn--sm">Details</a>`
+                   <a href="${detailUrl}" class="c-btn c-btn--ghost c-btn--sm c-product-card__details">Details</a>`
             }
           </div>
         </div>
@@ -213,13 +245,15 @@ function renderServiceCard(service) {
   const duration = service.specifications?.duration;
 
   return `
-    <article class="card p-4 flex flex-col justify-between" data-service-slug="${escapeHtml(service.slug)}">
+    <article class="card c-service hue-service p-4 flex flex-col justify-between" data-service-slug="${escapeHtml(service.slug)}">
       <div>
         <div class="flex items-center justify-between mb-3">
-          <span class="badge badge-info">Service</span>
-          ${duration ? `<span class="text-xs text-gray-500">${escapeHtml(duration)}</span>` : ''}
+          <span class="c-keycap">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${serviceIcon(service.slug)}</svg>
+          </span>
+          ${duration ? `<span class="badge badge-info">${escapeHtml(duration)}</span>` : ''}
         </div>
-        <h3 class="font-semibold text-primary mb-2">${escapeHtml(service.name)}</h3>
+        <h3 class="c-service__name font-semibold text-primary mt-4 mb-2">${escapeHtml(service.name)}</h3>
         <p class="text-sm text-gray-500 mb-3">${escapeHtml(service.description || service.specifications?.description || '')}</p>
         ${
           includes.length
@@ -249,9 +283,36 @@ async function renderHomeStats() {
   ]);
   const inStock = laptops.filter((l) => Number(l.stock) > 0).length;
   const brands = new Set(laptops.map((l) => l.brand).filter(Boolean)).size;
-  const warranty = Math.max(0, ...laptops.map((l) => Number(l.warrantyMonths) || 0));
+  const warranty = stockClaims(laptops).months;
   const values = { laptops: inStock, brands, accessories: accessories.length, warranty };
   strip.querySelectorAll('[data-stat]').forEach((el) => setCounter(el, values[el.dataset.stat] ?? 0));
+  // "0 mo shop warranty" would read as a claim of its own
+  if (!warranty) strip.querySelector('[data-stat="warranty"]').parentElement.hidden = true;
+}
+
+/** The reviews the owner shows (Admin → Reviews). None, or no live API: the section stays hidden. */
+async function renderReviews() {
+  const section = document.getElementById('reviews');
+  const grid = document.getElementById('reviews-grid');
+  if (!section || !grid || !isBackendConfigured()) return;
+  try {
+    const reviews = (await apiClient.listReviews()) || [];
+    if (!reviews.length) return;
+    grid.innerHTML = reviews.map(reviewCardHtml).join('');
+    section.hidden = false;
+  } catch (err) {
+    console.warn('Could not load customer reviews:', err.message);
+  }
+}
+
+/** Warranty and discount wording that follows the laptops in stock (services/claims.js). */
+async function initClaims() {
+  if (!document.querySelector('[data-claim]')) return;
+  try {
+    applyClaims(await api.getProducts({ category: 'laptop' }));
+  } catch (err) {
+    console.warn('Showing the general warranty text:', err.message); // the page's own wording stays
+  }
 }
 
 async function initHomePage() {
@@ -281,10 +342,10 @@ async function initHomePage() {
     const brands = [...new Set(laptops.map((l) => l.brand).filter(Boolean))];
     brandLogos.innerHTML = brands
       .map(
-        (brand) => `
-        <a href="/laptops.html?brand=${encodeURIComponent(brand)}" class="card p-4 fx-brand-card">
+        (brand, i) => `
+        <a href="/laptops.html?brand=${encodeURIComponent(brand)}" class="card p-4 fx-brand-card ${HUE_CYCLE[i % HUE_CYCLE.length]}">
           <span class="fx-brand-card__name">${escapeHtml(brand)}</span>
-          <span class="fx-brand-card__pill" aria-hidden="true">Shop now →</span>
+          <span class="fx-brand-card__pill" aria-hidden="true">Shop now</span>
         </a>`
       )
       .join('');
@@ -292,33 +353,15 @@ async function initHomePage() {
 
   await renderHomeStats();
 
-  const reviewsGrid = document.getElementById('reviews-grid');
-  if (reviewsGrid) {
-    const reviews = [
-      { name: 'Rahul S.', rating: '★★★★★', text: 'Bought an HP 15s for coding — clean condition and fast SSD.' },
-      { name: 'Priya M.', rating: '★★★★★', text: 'Great local pickup experience and 6-month warranty gave peace of mind.' },
-      { name: 'Amit K.', rating: '★★★★☆', text: 'Upgraded my Dell Latitude RAM and SSD in under two hours.' },
-      { name: 'Sneha P.', rating: '★★★★★', text: 'Honest grading and responsive WhatsApp support before purchase.' },
-    ];
-    reviewsGrid.innerHTML = reviews
-      .map(
-        (r) => `
-        <div class="card p-4" data-tilt>
-          <div class="text-warning mb-2">${r.rating}</div>
-          <p class="text-sm text-gray-600 mb-2">"${escapeHtml(r.text)}"</p>
-          <p class="text-xs font-semibold text-primary m-0">— ${escapeHtml(r.name)}</p>
-        </div>`
-      )
-      .join('');
-  }
+  await renderReviews();
 
   const mapContainer = document.getElementById('map-container');
   if (mapContainer && mapContainer.children.length === 0) {
     mapContainer.innerHTML = `
-      <div class="p-4 bg-gray-50 text-center border border-gray-200 rounded-xl">
-        <h3 class="font-semibold text-primary mb-2">Visit Our Store for Pickup &amp; Demo</h3>
-        <p class="text-sm text-gray-600 mb-2">${escapeHtml(config.shop.address)}, ${escapeHtml(config.shop.city)}</p>
-        <p class="text-xs text-gray-500 m-0">Mon–Fri: ${escapeHtml(config.shop.hours.weekdays)} · Sat: ${escapeHtml(config.shop.hours.saturday)} · Sun: ${escapeHtml(config.shop.hours.sunday)}</p>
+      <div class="c-store">
+        <h3 class="font-semibold mb-2">Visit Our Store for Pickup &amp; Demo</h3>
+        <p class="mb-2">${escapeHtml(config.shop.address)}, ${escapeHtml(config.shop.city)}</p>
+        <p class="text-sm m-0">Mon–Fri: ${escapeHtml(config.shop.hours.weekdays)} · Sat: ${escapeHtml(config.shop.hours.saturday)} · Sun: ${escapeHtml(config.shop.hours.sunday)}</p>
       </div>`;
   }
 }
@@ -331,19 +374,9 @@ async function initLaptopsPage() {
   let filterState = filters.parseUrlParams();
   const filterBar = document.getElementById('laptop-filter-bar');
 
-  const hasActiveFilters = () =>
-    Boolean(
-      filterState.brand ||
-        filterState.condition ||
-        filterState.maxPrice ||
-        filterState.ram ||
-        filterState.storage ||
-        filterState.processor ||
-        filterState.gpu ||
-        filterState.display ||
-        filterState.useCase ||
-        filterState.sort
-    );
+  const FILTER_KEYS = ['brand', 'condition', 'maxPrice', 'ram', 'storage', 'processor', 'gpu', 'display', 'useCase', 'sort'];
+  const activeFilterCount = () => FILTER_KEYS.filter((key) => filterState[key]).length;
+  const hasActiveFilters = () => activeFilterCount() > 0;
 
   const syncUrl = () => {
     const qs = filters.stringifyParams(filterState);
@@ -357,6 +390,8 @@ async function initLaptopsPage() {
     if (countEl) countEl.textContent = String(filtered.length);
     const clearBtn = document.getElementById('clear-laptop-filters');
     if (clearBtn) clearBtn.hidden = !hasActiveFilters();
+    const toggleBtn = document.getElementById('toggle-mobile-filters');
+    if (toggleBtn) toggleBtn.textContent = `Filters & Sort${hasActiveFilters() ? ` (${activeFilterCount()})` : ''}`;
 
     syncUrl();
 
@@ -392,7 +427,7 @@ async function initLaptopsPage() {
       <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
         <h1 class="heading-3 m-0">Refurbished Laptops (<span id="laptop-count">${allLaptops.length}</span>)</h1>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" id="toggle-mobile-filters" class="btn btn-outline btn-sm lg:hidden" aria-expanded="false" aria-controls="laptop-filter-controls">
+          <button type="button" id="toggle-mobile-filters" class="btn btn-outline btn-sm" aria-expanded="false" aria-controls="laptop-filter-controls">
             Filters &amp; Sort
           </button>
           <button type="button" id="clear-laptop-filters" class="btn btn-ghost btn-sm" ${hasActiveFilters() ? '' : 'hidden'}>
@@ -454,17 +489,17 @@ async function initLaptopsPage() {
           <option value="price-desc" ${filterState.sort === 'price-desc' ? 'selected' : ''}>Price: High to Low</option>
           <option value="warranty-desc" ${filterState.sort === 'warranty-desc' ? 'selected' : ''}>Warranty: Longest First</option>
         </select>
-      </div>`;
+      </div>
+      ${gradeGuideHtml()}`;
 
     const controls = document.getElementById('laptop-filter-controls');
     const mobileToggle = document.getElementById('toggle-mobile-filters');
-    if (window.innerWidth < 1024 && controls && !hasActiveFilters()) {
-      controls.hidden = true;
-    }
+    // From 1024px surface.css always shows the panel and hides the button.
+    controls.classList.toggle('is-open', hasActiveFilters());
+    mobileToggle?.setAttribute('aria-expanded', String(hasActiveFilters()));
     mobileToggle?.addEventListener('click', () => {
-      if (!controls) return;
-      controls.hidden = !controls.hidden;
-      mobileToggle.setAttribute('aria-expanded', String(!controls.hidden));
+      const open = controls.classList.toggle('is-open');
+      mobileToggle.setAttribute('aria-expanded', String(open));
     });
 
     const bindSelect = (id, key, transform = (v) => v || undefined) => {
@@ -646,11 +681,23 @@ async function initDetailPage() {
   if (!isLaptopDetail && !isAccessoryDetail) return;
 
   const params = new URLSearchParams(window.location.search);
-  const slug =
-    params.get('slug') || (isLaptopDetail ? 'hp-15s-eq2144au' : 'laptop-backpack-15');
-  const product = await api.getProduct(slug);
-
   const mainEl = document.getElementById('main-content');
+  const slug = params.get('slug') || (isLaptopDetail ? 'hp-15s-eq2144au' : 'laptop-backpack-15');
+  let product;
+  try {
+    product = await api.getProduct(slug);
+  } catch (err) {
+    mainEl.innerHTML = `
+      <section class="py-16">
+        <div class="container text-center" role="alert">
+          <h1 class="heading-2 mb-4">We could not load this product</h1>
+          <p class="text-gray-600 mb-6">${escapeHtml(err.message)}</p>
+          <a href="${escapeHtml(window.location.pathname + window.location.search)}" class="btn btn-primary">Try Again</a>
+        </div>
+      </section>`;
+    return;
+  }
+
   if (!product) {
     document.title = `Product Not Found — ${config.shop.name}`;
     if (mainEl) {
@@ -720,191 +767,133 @@ async function initDetailPage() {
     }
   }
 
-  const hasDiscount =
-    product.originalPrice && Number(product.originalPrice) > Number(product.price);
-  const discountPct = hasDiscount
-    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-    : 0;
-  const isOutOfStock = product.category !== 'service' && Number(product.stock || 0) <= 0;
+  const discountPct = discountPercent(product);
+  const hasDiscount = discountPct > 0;
+  const isOutOfStock = Number(product.stock || 0) <= 0;
+  const grade = product.conditionGrade || product.condition;
 
-  const grade = product.conditionGrade || product.condition || 'Tested';
-  const gradeDescriptions = {
-    excellent: 'Like new, minimal signs of use',
-    good: 'Light cosmetic wear, 100% functional',
-    fair: 'Visible cosmetic wear, 100% functional',
-    new: 'Brand new sealed or unused item',
-  };
-  const condClass = grade.toLowerCase() === 'fair' ? 'badge-fair' : grade.toLowerCase() === 'good' ? 'badge-good' : 'badge-excellent';
-
-  const specsTable = document.getElementById('specs-table');
-  const detailHeader = document.getElementById('detail-header');
-  const specsContainer = document.querySelector('#product-gallery .space-y-4');
-
-  if (specsTable) {
-    if (detailHeader) {
-      detailHeader.innerHTML = `
-        <div class="flex flex-wrap items-center gap-2 mb-2">
-          ${renderConditionBadge(product)}
-          <span class="c-badge ${isOutOfStock ? 'badge-out-of-stock' : 'c-badge--stock'}">${isOutOfStock ? 'Out of Stock' : `In Stock (${Number(product.stock || 0)})`}</span>
-          ${product.warrantyMonths ? `<span class="c-badge c-badge--warranty">${escapeHtml(product.warrantyMonths)} Mo Warranty</span>` : ''}
-        </div>
-        <h1 class="heading-3 mb-2">${escapeHtml(product.name)}</h1>
-        <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || config.shop.name)}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
-        <div class="flex flex-wrap items-center gap-3 mt-2">
-          <p class="text-xl font-bold text-primary m-0">${formatInr(product.price)}</p>
-          ${hasDiscount ? `<span class="c-product-card__original-price">${formatInr(product.originalPrice)}</span>` : ''}
-          ${discountPct > 0 ? `<span class="c-product-card__discount">${discountPct}% OFF</span>` : ''}
-        </div>
-        ${product.description ? `<p class="text-sm text-gray-600 mt-2">${escapeHtml(product.description)}</p>` : ''}
-      `;
-    }
-
-    const condBadgeEl = document.getElementById('detail-condition-badge');
-    const condBadgeDescEl = document.getElementById('detail-condition-desc');
-    const discountBadgeEl = document.getElementById('detail-discount-badge');
-    if (condBadgeEl) {
-      condBadgeEl.className = `badge ${condClass} condition-badge`;
-      condBadgeEl.textContent = grade;
-    }
-    if (condBadgeDescEl) {
-      condBadgeDescEl.textContent = gradeDescriptions[grade.toLowerCase()] || 'Tested & verified by technicians';
-    }
-    if (discountBadgeEl) {
-      discountBadgeEl.hidden = discountPct <= 0;
-      if (discountPct > 0) discountBadgeEl.textContent = `${discountPct}% OFF`;
-    }
-
-    const tbody = specsTable.querySelector('tbody');
-    if (tbody) {
-      const rows = [
-        ['Brand', product.brand || config.shop.name],
-        ...(product.model ? [['Model', product.model]] : []),
-        ...Object.entries(product.specifications || {}).map(([k, v]) => [
-          formatSpecLabel(k),
-          Array.isArray(v) ? v.join(', ') : v,
-        ]),
-      ];
-      tbody.innerHTML = rows
-        .map(
-          ([label, val]) => `
-          <tr>
-            <td class="p-2 border-b border-gray-100 text-gray-500">${escapeHtml(label)}</td>
-            <td class="p-2 border-b border-gray-100 font-medium">${escapeHtml(val)}</td>
-          </tr>`
-        )
-        .join('');
-    }
-
-    const useCasesSection = document.getElementById('use-cases-section');
-    const useCasesTags = document.getElementById('use-cases-tags');
-    if (useCasesSection && useCasesTags) {
-      if (Array.isArray(product.useCases) && product.useCases.length) {
-        useCasesSection.hidden = false;
-        useCasesTags.innerHTML = product.useCases
-          .map((u) => `<span class="badge badge-info">${escapeHtml(u)}</span>`)
-          .join('');
-      } else {
-        useCasesSection.hidden = true;
-      }
-    }
-  } else if (specsContainer) {
-    const specEntries = Object.entries(product.specifications || {});
-    specsContainer.innerHTML = `
-      <div>
-        <div class="flex flex-wrap items-center gap-2 mb-2">
-          ${renderConditionBadge(product)}
-          <span class="c-badge ${isOutOfStock ? 'badge-out-of-stock' : 'c-badge--stock'}">${isOutOfStock ? 'Out of Stock' : `In Stock (${Number(product.stock || 0)})`}</span>
-          ${product.warrantyMonths ? `<span class="c-badge c-badge--warranty">${escapeHtml(product.warrantyMonths)} Mo Warranty</span>` : ''}
-        </div>
-        <h1 class="heading-3 mb-2">${escapeHtml(product.name)}</h1>
-        <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || config.shop.name)}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
-        <div class="flex flex-wrap items-center gap-3 mt-2">
-          <p class="text-xl font-bold text-primary m-0">${formatInr(product.price)}</p>
-          ${hasDiscount ? `<span class="c-product-card__original-price">${formatInr(product.originalPrice)}</span>` : ''}
-          ${discountPct > 0 ? `<span class="c-product-card__discount">${discountPct}% OFF</span>` : ''}
-        </div>
-        ${product.description ? `<p class="text-sm text-gray-600 mt-2">${escapeHtml(product.description)}</p>` : ''}
-      </div>
-      ${specEntries
-        .map(
-          ([key, value]) => `
-        <div>
-          <p class="text-xs text-gray-500 mb-1">${escapeHtml(formatSpecLabel(key))}</p>
-          <p class="font-medium">${escapeHtml(Array.isArray(value) ? value.join(', ') : value)}</p>
-        </div>`
-        )
-        .join('')}
-    `;
+  if (thumbsWrap && !productPhoto(product) && !thumbsWrap.children.length && !isOutOfStock) {
+    thumbsWrap.innerHTML = '<button type="button" class="btn btn-outline w-full" data-ask-photos>Ask for real photos on WhatsApp</button>';
+    thumbsWrap.firstElementChild.addEventListener('click', () => whatsapp.askForPhotos(product));
   }
 
-  // Update dynamic condition & warranty block in CTA section
-  const condHeading = document.getElementById('detail-condition-heading');
-  const condDesc = document.getElementById('detail-condition-desc');
-  const warrantyBadge = document.getElementById('warranty-badge');
-  const trustRow = document.getElementById('detail-trust-badges');
-  if (condHeading) condHeading.textContent = `Condition: ${grade}`;
-  if (condDesc) condDesc.textContent = gradeDescriptions[grade.toLowerCase()] || 'Tested & verified by technicians';
-  if (warrantyBadge) {
-    warrantyBadge.textContent = product.warrantyMonths
-      ? `${product.warrantyMonths} months warranty`
-      : 'Standard shop support';
-  }
-  if (trustRow) {
-    trustRow.innerHTML = `
-      <span class="badge ${condClass}">${escapeHtml(grade)}</span>
-      <span class="badge badge-success">Verified</span>
-      <span class="badge badge-info">Local</span>`;
+  document.getElementById('detail-header').innerHTML = `
+    <div class="flex flex-wrap items-center gap-2 mb-2">
+      ${renderConditionBadge(product)}
+      <span class="c-badge ${isOutOfStock ? 'badge-out-of-stock' : 'c-badge--stock'}">${isOutOfStock ? 'Out of Stock' : `In Stock (${Number(product.stock || 0)})`}</span>
+      ${product.warrantyMonths ? `<span class="c-badge c-badge--warranty">${escapeHtml(product.warrantyMonths)} Mo Warranty</span>` : ''}
+    </div>
+    <h1 class="heading-3 mb-2">${escapeHtml(product.name)}</h1>
+    <p class="text-sm text-gray-500">Brand: ${escapeHtml(product.brand || config.shop.name)}${product.model ? ` | Model: ${escapeHtml(product.model)}` : ''}</p>
+    <div class="flex flex-wrap items-center gap-3 mt-2">
+      <p class="text-xl font-bold text-primary m-0">${formatInr(product.price)}</p>
+      ${hasDiscount ? `<span class="c-product-card__original-price">${formatInr(product.originalPrice)}</span>` : ''}
+      ${hasDiscount ? `<span class="c-product-card__discount">${discountPct}% OFF</span>` : ''}
+    </div>
+    ${product.description ? `<p class="text-sm text-gray-600 mt-2">${escapeHtml(product.description)}</p>` : ''}`;
+
+  const promisesEl = document.getElementById('detail-promises');
+  if (promisesEl) promisesEl.innerHTML = promisesHtml(product, grade);
+
+  const rows = [
+    ['Brand', product.brand || config.shop.name],
+    ...(product.model ? [['Model', product.model]] : []),
+    ...Object.entries(product.specifications || {}).map(([k, v]) => [formatSpecLabel(k), Array.isArray(v) ? v.join(', ') : v]),
+  ];
+  document.querySelector('#specs-table tbody').innerHTML = rows
+    .map(
+      ([label, val]) => `
+      <tr>
+        <th scope="row" class="p-2 border-b border-gray-100 text-gray-500">${escapeHtml(label)}</th>
+        <td class="p-2 border-b border-gray-100 font-medium">${escapeHtml(val)}</td>
+      </tr>`
+    )
+    .join('');
+
+  const useCasesSection = document.getElementById('use-cases-section');
+  if (useCasesSection && Array.isArray(product.useCases) && product.useCases.length) {
+    useCasesSection.hidden = false;
+    document.getElementById('use-cases-tags').innerHTML = product.useCases
+      .map((u) => `<span class="badge badge-info">${escapeHtml(u)}</span>`)
+      .join('');
   }
 
-  const addBtn = document.querySelector('[data-add-to-cart]');
-  if (addBtn) {
-    addBtn.dataset.addToCart = product.slug;
-    if (isOutOfStock) {
-      addBtn.disabled = true;
-      addBtn.setAttribute('aria-disabled', 'true');
-      addBtn.textContent = 'Out of Stock';
-    }
-    const ctaWrap = addBtn.parentElement;
-    if (ctaWrap && !ctaWrap.querySelector('[data-wishlist-toggle]')) {
-      const wBtn = document.createElement('button');
-      wBtn.type = 'button';
-      const saved = wishlist.has(product.slug);
-      wBtn.className = `btn btn-outline w-full mt-3 ${saved ? 'is-wishlisted' : ''}`;
-      wBtn.dataset.wishlistToggle = product.slug;
-      wBtn.setAttribute('aria-pressed', String(saved));
-      wBtn.textContent = saved ? '♥ Saved in Wishlist' : '♡ Save to Wishlist';
-      ctaWrap.appendChild(wBtn);
-    }
-  }
+  renderBuyButtons(product, isOutOfStock);
+}
 
-  const buyNowBtn = document.querySelector('[data-buy-now], [data-contact-owner]');
-  if (buyNowBtn) {
-    if (isOutOfStock) {
-      buyNowBtn.disabled = true;
-      buyNowBtn.setAttribute('aria-disabled', 'true');
-    } else {
-      buyNowBtn.addEventListener('click', async () => {
-        const ok = await cart.add(product.slug, 1);
-        if (ok) {
-          window.location.href = '/checkout.html';
-        }
-      });
-    }
-  }
-
-  const waBtn = document.querySelector('[data-whatsapp-enquire]');
-  if (waBtn) {
-    waBtn.dataset.whatsappEnquire = JSON.stringify({
+const enquiryAttr = (product) =>
+  escapeHtml(
+    JSON.stringify({
       name: product.name,
       slug: product.slug,
       price: String(product.price || 0),
       warrantyMonths: String(product.warrantyMonths || 'N/A'),
-    });
+    })
+  );
+
+/** Condition, warranty, testing and local support, straight under the buy buttons. */
+function promisesHtml(product, grade) {
+  const months = Number(product.warrantyMonths) || 0;
+  const items = [
+    grade && ['hue-laptop', '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6-4.5-4.2 6.1-.8z"/>', `Condition: ${grade}`, GRADE_MEANING[String(grade).toLowerCase()] || 'Tested & verified by technicians'],
+    ['hue-service', '<circle cx="12" cy="8" r="6"/><path d="M15.5 12.9 17 22l-5-3-5 3 1.5-9.1"/>', months ? `${months}-Month Warranty` : 'Shop Support', months ? 'From our shop' : 'Ask us about cover for this laptop'],
+    ['hue-people', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>', 'Tested & Verified', 'Checked before it is sold'],
+    ['hue-accessory', '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', 'Local Support', `Our shop in ${config.shop.city}`],
+  ].filter(Boolean);
+  return items
+    .map(
+      ([hue, icon, title, text]) => `
+      <li class="c-promises__item">
+        <span class="c-keycap c-keycap--sm ${hue}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg></span>
+        <span><strong>${escapeHtml(title)}</strong><br>${escapeHtml(text)}</span>
+      </li>`
+    )
+    .join('');
+}
+
+/**
+ * Buy buttons under the price, and on phones and tablets a bar at the bottom
+ * of the screen while those are scrolled away. Clicks on [data-add-to-cart],
+ * [data-whatsapp-enquire] and [data-wishlist-toggle] are handled in main.js.
+ */
+function renderBuyButtons(product, isOutOfStock) {
+  const buyEl = document.getElementById('detail-buy');
+  const slug = escapeHtml(product.slug);
+  const saved = wishlist.has(product.slug);
+  const add = (cls) =>
+    `<button type="button" class="btn btn-primary ${cls}" data-add-to-cart="${slug}" ${isOutOfStock ? 'disabled' : ''}>${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</button>`;
+  buyEl.innerHTML = `
+    ${add('btn-lg')}
+    <button type="button" class="btn btn-secondary btn-lg" data-buy-now ${isOutOfStock ? 'disabled' : ''}>Buy Now</button>
+    <button type="button" class="btn btn-whatsapp" data-whatsapp-enquire="${enquiryAttr(product)}">Ask on WhatsApp</button>
+    <button type="button" class="btn btn-outline ${saved ? 'is-wishlisted' : ''}" data-wishlist-toggle="${slug}" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>`;
+  buyEl.hidden = false;
+
+  buyEl.querySelector('[data-buy-now]').addEventListener('click', async () => {
+    if (await cart.add(product.slug, 1)) window.location.href = '/checkout.html';
+  });
+
+  const bar = document.createElement('div');
+  bar.className = 'c-buybar';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Buy this product');
+  bar.hidden = true;
+  bar.innerHTML = `
+    <strong class="c-buybar__price">${formatInr(product.price)}</strong>
+    ${add('')}
+    <button type="button" class="btn btn-whatsapp" data-whatsapp-enquire="${enquiryAttr(product)}">WhatsApp</button>`;
+  document.body.appendChild(bar);
+  document.body.classList.add('has-buybar');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      bar.hidden = entry.isIntersecting;
+    }).observe(buyEl);
   }
 }
 
 export async function initCatalog() {
   await Promise.all([
+    initClaims(),
     initHomePage(),
     initLaptopsPage(),
     initAccessoriesPage(),

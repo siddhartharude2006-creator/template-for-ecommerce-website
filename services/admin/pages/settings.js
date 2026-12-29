@@ -7,6 +7,7 @@ import { getCachedSettings, loadSettings, saveSettings, hasUnpublishedDraft, dis
 import { parsePinCodes, normalizeSettings } from '../../shopSettings.js';
 import { isBackendConfigured } from '../../apiClient.js';
 import { listFiles as listContentFiles, load as loadContent, save as saveContent } from '../content.js';
+import { initSignInSecurity } from './signInSecurity.js';
 import { createZipBlob, parseZipArrayBuffer, triggerDownload } from '../storage.js';
 
 /* ---------- Shop details form <-> settings object ---------- */
@@ -132,10 +133,12 @@ if (initAdminShell('settings')) {
       const note = document.createElement('p');
       note.className = 'c-admin-page-desc';
       note.textContent =
-        'Your live server checks the admin password. To change it, update the ADMIN_PASSWORD setting where the server is hosted and restart it.';
+        'Your live server checks the admin password. To change it, update the ADMIN_PASSWORD setting where the server is hosted and restart it. Everyone who is signed in, on any device, is then signed out.';
       pwForm.after(note);
     }
   }
+
+  if (liveMode) initSignInSecurity();
 
   const pwFeedback = document.getElementById('pw-feedback');
   const togglePwBtn = document.getElementById('toggle-pw-visibility');

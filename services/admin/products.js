@@ -150,6 +150,9 @@ export async function save(product, { exportFile = true } = {}) {
   const originalSlug = normalized._originalSlug || null;
   normalized.slug = ensureUniqueSlug(normalized.slug || normalized.name, originalSlug);
   delete normalized._originalSlug;
+  // The stock the form was opened with, so saving can't undo a sale made since.
+  const loadedStock = normalized._loadedStock;
+  delete normalized._loadedStock;
 
   // When a MongoDB-backed server/ is configured, this is the real write:
   // the owner's "Save" in the admin panel creates/updates the product in
@@ -160,7 +163,13 @@ export async function save(product, { exportFile = true } = {}) {
   if (isBackendConfigured()) {
     if (normalized.images) normalized.images = await uploadInlinePhotos(normalized.images);
     if (originalSlug && originalSlug === normalized.slug) {
-      await apiClient.updateProduct(normalized.slug, normalized);
+      const changes = { ...normalized };
+      if (Number.isInteger(loadedStock)) {
+        if (normalized.stock === loadedStock) delete changes.stock;
+        else changes.expectedStock = loadedStock;
+      }
+      const saved = await apiClient.updateProduct(normalized.slug, changes);
+      if (saved?.stock !== undefined) normalized.stock = saved.stock;
     } else if (originalSlug) {
       // Renamed slug: the API has no rename endpoint, so re-create under
       // the new slug, then remove the old document.
@@ -197,7 +206,12 @@ export async function deleteProduct(slug) {
   localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify([...deleted]));
 }
 
-export async function updateStock(slug, qty, { exportFile = false } = {}) {
+/**
+ * `seen`: the stock number the admin was looking at when typing. If it has
+ * changed since (a sale), nothing is written, the local copy takes the new
+ * number, and the error has code 'stock_changed' and `stock`.
+ */
+export async function updateStock(slug, qty, { exportFile = false, seen } = {}) {
   const product = getBySlug(slug);
   if (!product) {
     throw new Error(`Product "${slug}" not found.`);
@@ -206,13 +220,21 @@ export async function updateStock(slug, qty, { exportFile = false } = {}) {
   product.stock = nextQty;
 
   if (isBackendConfigured()) {
-    await apiClient.updateStock(slug, nextQty);
+    try {
+      await apiClient.updateStock(slug, nextQty, seen);
+    } catch (err) {
+      if (err.code === 'stock_changed') {
+        err.stock = err.data.stock;
+        saveToLocalStore({ ...product, stock: err.stock });
+      }
+      throw err;
+    }
   }
 
   saveToLocalStore(product);
 
   let saveResult = null;
-  if (exportFile) {
+  if (exportFile && !isBackendConfigured()) {
     saveResult = await saveJsonFile(`product-data/${product.slug}.json`, product);
   }
   return { product, saveResult };

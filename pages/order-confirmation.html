@@ -30,6 +30,8 @@
           <p class="text-sm text-gray-600 m-0">Order ID: <strong id="ord-id"></strong> · Placed on <span id="ord-date"></span></p>
         </div>
 
+        <p id="ord-earlier" class="p-4 rounded-lg text-sm m-0" style="background:#FEF3C7;color:#78350F;" role="status" hidden>Your order had already reached the shop the first time, so it was not placed again. It has the details shown here. If you changed any since, please tell the shop.</p>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div class="p-4 bg-gray-50 rounded-lg">
             <h2 class="font-semibold text-primary mb-2 text-base">Customer &amp; Fulfillment</h2>
@@ -56,7 +58,7 @@
 
         <div class="flex flex-wrap gap-3 pt-4 border-t no-print">
           <button type="button" id="ord-wa-btn" class="btn btn-whatsapp">Confirm Order on WhatsApp</button>
-          <button type="button" onclick="window.print()" class="btn btn-outline">Print Receipt</button>
+          <button type="button" id="ord-print-btn" class="btn btn-outline">Print Receipt</button>
           <a href="/account.html#orders" class="btn btn-secondary">View Order History</a>
           <a href="/laptops.html" class="btn btn-ghost">Continue Shopping</a>
         </div>
@@ -86,6 +88,7 @@
       missingEl.hidden = false;
     } else {
       detailsEl.hidden = false;
+      document.getElementById('ord-earlier').hidden = !params.has('earlier');
       document.getElementById('ord-id').textContent = order.id;
       document.getElementById('ord-status').textContent = order.status;
       document.getElementById('ord-date').textContent = new Date(order.createdAt).toLocaleString('en-IN');
@@ -123,6 +126,7 @@
         order.deliveryCharge === 0 ? 'Free' : `₹${order.deliveryCharge.toLocaleString('en-IN')}`;
       document.getElementById('ord-total').textContent = `₹${order.total.toLocaleString('en-IN')}`;
 
+      document.getElementById('ord-print-btn')?.addEventListener('click', () => window.print());
       document.getElementById('ord-wa-btn')?.addEventListener('click', () => {
         const summary = order.items.map((i) => `${i.name} x${i.qty}`).join(', ');
         const msg = `Hi ${config.shop.name}, I've placed order #${order.id} for ${summary} (Total: ₹${order.total.toLocaleString('en-IN')}). Please confirm ${order.deliveryMethod === 'delivery' ? 'delivery' : 'store pickup'}.`;

@@ -41,6 +41,11 @@ export const orders = {
     return this.getAll().filter((o) => (o.customer?.email || '').toLowerCase() === target);
   },
 
+  /** Keep a copy in this browser for the confirmation and My Orders pages. */
+  remember(order) {
+    writeOrders([...readOrders().filter((o) => o.id !== order.id), order]);
+  },
+
   async placeOrder({
     customer,
     deliveryMethod,
@@ -48,6 +53,7 @@ export const orders = {
     paymentMethod,
     paymentSimulation = 'success',
     idempotencyKey = '',
+    expectedTotal,
   }) {
     if (idempotencyKey) {
       const existing = readOrders().find((o) => o.idempotencyKey === idempotencyKey);
@@ -78,11 +84,10 @@ export const orders = {
         address,
         paymentMethod,
         idempotencyKey,
+        expectedTotal, // what the customer saw; the server refuses if it is now different
         items: items.map((i) => ({ slug: i.slug || i.productId, qty: Number(i.qty || i.quantity || 1), image: i.image })),
       });
-      const list = readOrders().filter((o) => o.id !== saved.id);
-      list.push(saved);
-      writeOrders(list);
+      this.remember(saved);
       if (idempotencyKey) sessionStorage.setItem(LAST_SUBMIT_KEY, `${idempotencyKey}|${Date.now()}`);
       await cart.clear();
       return saved;
@@ -145,16 +150,12 @@ export const orders = {
     }
     localStorage.setItem(PRODUCTS_OVERRIDES_KEY, JSON.stringify(overrides));
 
-    const isContactOwner = paymentMethod === 'contact-owner';
     const order = {
       id: generateOrderId(),
       idempotencyKey,
       createdAt: new Date().toISOString(),
-      status: isContactOwner
-        ? 'Confirmed (Pay on Delivery/Pickup)'
-        : paymentMethod === 'cod' || paymentMethod === 'pickup'
-          ? 'Confirmed (Pay on Delivery/Pickup)'
-          : 'Paid & Confirmed',
+      // Paid in person: the shop has no online payments.
+      status: 'Confirmed (Pay on Delivery/Pickup)',
       highValueConfirmation: requiresHighValueConfirmation(subtotal),
       customer,
       deliveryMethod,

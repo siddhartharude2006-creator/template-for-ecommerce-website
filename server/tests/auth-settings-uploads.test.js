@@ -10,6 +10,7 @@ import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { startTestServer, TEST_PASSWORD } from './helpers.js';
 import { createAuth } from '../src/auth.js';
+import { createMemoryRateLimiter } from '../src/rateLimit.js';
 
 let t;
 let api;
@@ -190,13 +191,8 @@ test('malformed JSON is a 400, not a 500', async () => {
 });
 
 test('lockout state lives in an injected store, so it survives across serverless instances', async () => {
-  const rows = new Map();
-  const attemptStore = {
-    get: async (ip) => rows.get(ip) || null,
-    set: async (ip, entry) => void rows.set(ip, { ...entry }),
-    delete: async (ip) => void rows.delete(ip),
-  };
-  const opts = { password: 'long-enough-password', secret: 'x'.repeat(20), attemptStore };
+  const limiter = createMemoryRateLimiter();
+  const opts = { password: 'long-enough-password', secret: 'x'.repeat(20), limiter };
   const first = createAuth(opts);
   for (let i = 0; i < 5; i += 1) await first.login('wrong-wrong', '9.9.9.9');
   const second = createAuth(opts); // a "cold start" instance sharing only the store

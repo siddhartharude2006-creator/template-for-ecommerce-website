@@ -212,6 +212,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
       };
       accTypeSelect?.addEventListener('change', syncAccessoryType);
 
+      let loadedStock = Number(existingProduct?.stock ?? 0);
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const fd = new FormData(form);
@@ -318,6 +319,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
           };
         }
 
+        if (existingProduct && category !== 'service') payload._loadedStock = loadedStock;
         const saveBtn = dlg.querySelector('#pf-save-btn');
         saveBtn.disabled = true;
         try {
@@ -332,7 +334,15 @@ export function openProductFormModal(existingProduct = null, onSaved) {
           close();
           onSaved?.(product);
         } catch (err) {
-          showToast(err.message || 'Could not save product.', 'error');
+          if (err.code === 'stock_changed') {
+            loadedStock = err.data.stock;
+            const stockInput = dlg.querySelector('#pf-stock');
+            stockInput.value = String(loadedStock);
+            stockInput.focus();
+            showToast(`${err.message} Perhaps one was sold. Check the stock number, then save again.`, 'warning', 8000);
+          } else {
+            showToast(err.message || 'Could not save product.', 'error');
+          }
         } finally {
           saveBtn.disabled = false;
         }

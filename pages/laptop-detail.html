@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>HP 15s-eq2144au — Refurbished Laptop with 6-Month Warranty</title>
+  <title>Refurbished Laptop — {{shop.name}}</title>
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="HP 15s-eq2144au refurbished laptop. AMD Ryzen 5, 8GB RAM, 512GB SSD. 6-month warranty, tested & verified.">
-  <meta name="keywords" content="HP 15s-eq2144au, refurbished laptop, AMD Ryzen 5, 8GB RAM, 512GB SSD">
+  <meta name="description" content="Tested, graded refurbished laptop with specifications, condition, price and shop warranty.">
+  <meta name="keywords" content="refurbished laptop, used laptop">
   <meta name="author" content="{{shop.name}}">
 
   <!-- JSON-LD Schema -->
@@ -19,10 +19,6 @@
 
   <!-- Global CSS -->
   <link rel="stylesheet" href="../assets/css/global.css">
-  <style>
-    .product-gallery-thumbs .thumb:hover { border-color: var(--color-accent); }
-    .condition-badge { margin-bottom: var(--space-1); }
-  </style>
 </head>
 <body>
 
@@ -33,18 +29,18 @@
   <header-component></header-component>
 
   <!-- Main Content -->
-  <main id="main-content">
+  <main id="main-content" class="c-page hue-laptop">
 
     <!-- Product Gallery -->
     <section class="pb-8" id="product-gallery">
       <div class="container">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 
           <!-- Main Image -->
-          <div>
+          <div class="c-stage">
             <img
               src="/assets/images/placeholder-laptop.svg"
-              alt="Laptop product image"
+              alt=""
               class="w-full h-[500px] object-cover rounded-lg bg-gray-50"
               width="800"
               height="600"
@@ -55,82 +51,24 @@
           <!-- Specifications -->
           <div>
             <div id="detail-header" class="mb-6"></div>
+
+            <!-- Buy buttons and shop promises, filled by services/catalog.js -->
+            <div id="detail-buy" class="c-buy" hidden></div>
+            <ul id="detail-promises" class="c-promises"></ul>
+
             <h2 class="heading-3 mb-4">Product Specifications</h2>
-
-            <!-- Condition Badge & Discount -->
-            <div class="flex flex-wrap items-center gap-3 mb-6">
-              <span class="badge badge-excellent condition-badge" id="detail-condition-badge">Excellent</span>
-              <span class="text-sm text-gray-500" id="detail-condition-desc">Like new, minimal signs of use</span>
-              <span class="badge badge-success" id="detail-discount-badge" hidden>15% OFF</span>
-            </div>
-
-            <!-- Specs Table -->
             <table class="w-full border-collapse mb-6" id="specs-table">
-              <thead class="hidden">
-                <tr>
-                  <th class="text-left p-2 border-b border-gray-200 font-medium text-gray-500">Specification</th>
-                  <th class="text-left p-2 border-b border-gray-200 font-medium text-gray-500">Details</th>
-                </tr>
+              <thead class="visually-hidden">
+                <tr><th scope="col">Specification</th><th scope="col">Details</th></tr>
               </thead>
-              <tbody>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Brand</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-brand">HP</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Model</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-model">15s-eq2144au</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Processor</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-processor">AMD Ryzen 5 5500U</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">RAM</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-ram">8 GB DDR4</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Storage</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-storage">512 GB SSD</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Display</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-display">15.6" FHD (1920x1080) Anti-glare</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Graphics</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-graphics">AMD Radeon Integrated</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Battery</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-battery">3-cell 41 Wh, ~7 hrs claimed</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Operating System</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-os">Windows 11 Home</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Ports</td><td class="p-2 border-b border-gray-100 font-medium text-sm" id="spec-ports">1x USB-C, 2x USB-A, 1x HDMI, 1x 3.5 mm</td></tr>
-                <tr><td class="p-2 border-b border-gray-100 text-gray-500">Weight</td><td class="p-2 border-b border-gray-100 font-medium" id="spec-weight">1.69 kg</td></tr>
-              </tbody>
+              <tbody></tbody>
             </table>
 
             <!-- Use Cases -->
-            <div class="mb-6" id="use-cases-section">
+            <div class="mb-6" id="use-cases-section" hidden>
               <p class="text-xs text-gray-500 mb-2">Best for:</p>
-              <div class="flex flex-wrap gap-2" id="use-cases-tags">
-                <span class="badge badge-info">Student</span>
-                <span class="badge badge-info">Office</span>
-                <span class="badge badge-info">Coding</span>
-              </div>
+              <div class="flex flex-wrap gap-2" id="use-cases-tags"></div>
             </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- CTA & Trust Badges -->
-    <section class="py-12 bg-gray-50" id="cta">
-      <div class="container">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-2xl mx-auto">
-
-          <!-- Condition & Warranty -->
-          <div class="p-4 rounded-lg text-center">
-            <h3 class="font-medium text-primary mb-2" id="detail-condition-heading">Condition: Excellent</h3>
-            <p class="text-sm text-gray-500" id="detail-condition-desc">Like new, minimal signs of use</p>
-            <div class="mt-3">
-              <span class="font-medium" id="warranty-badge">6 months warranty</span>
-            </div>
-          </div>
-
-          <!-- Trust Badges -->
-          <div class="p-4 rounded-lg text-center">
-            <div class="flex gap-2 justify-center mb-3" id="detail-trust-badges">
-              <span class="badge badge-excellent">Excellent</span>
-              <span class="badge badge-success">Verified</span>
-              <span class="badge badge-info">Local</span>
-            </div>
-            <p class="text-xs text-gray-500">Tested &amp; verified · Local support</p>
-          </div>
-
-          <!-- CTA Buttons -->
-          <div>
-            <button type="button" class="btn btn-primary w-full mb-3" data-add-to-cart="hp-15s-eq2144au">Add to Cart</button>
-            <button type="button" class="btn btn-outline w-full mb-3" data-whatsapp-enquire='{"name": "HP 15s-eq2144au", "slug": "hp-15s-eq2144au", "price": "38999", "warrantyMonths": "6"}'>WhatsApp Enquire</button>
-            <button type="button" class="btn btn-secondary w-full" data-contact-owner>Contact Owner (Cash/UPI)</button>
           </div>
 
         </div>

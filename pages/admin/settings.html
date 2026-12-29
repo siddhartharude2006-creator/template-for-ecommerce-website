@@ -219,6 +219,45 @@
       <p id="pw-feedback" class="text-sm mt-3 mb-0" role="status" hidden></p>
     </div>
 
+    <div class="c-admin-panel" id="signin-security-panel" hidden>
+      <h2 class="c-admin-panel__title">Two-Step Sign-In</h2>
+      <p class="c-admin-page-desc" id="twofactor-status" role="status">Checking…</p>
+      <div id="twofactor-setup" hidden>
+        <button type="button" class="c-admin-btn c-admin-btn--secondary mt-3" id="twofactor-start">Create My Setup Key</button>
+        <ol class="c-admin-steps" id="twofactor-steps" hidden>
+          <li>
+            <p>Install Google Authenticator, Microsoft Authenticator or a similar app on your phone. Add an account, choose <strong>Enter a setup key</strong>, and type this key:</p>
+            <p><code class="c-admin-key" id="twofactor-key"></code></p>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" id="twofactor-copy">Copy Key</button>
+              <a class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" id="twofactor-link">Open in Authenticator App</a>
+            </div>
+          </li>
+          <li>
+            <form id="twofactor-test-form" class="c-admin-field" novalidate>
+              <label class="c-admin-field__label" for="twofactor-code">Test it: type the 6-digit code the app shows</label>
+              <div class="flex gap-2">
+                <input id="twofactor-code" type="text" class="c-admin-field__input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-describedby="twofactor-result">
+                <button type="submit" class="c-admin-btn c-admin-btn--primary c-admin-btn--sm">Test Code</button>
+              </div>
+              <p class="text-sm mt-2 mb-0" id="twofactor-result" role="status"></p>
+            </form>
+          </li>
+          <li id="twofactor-finish" hidden>
+            <p>Switch it on: where your website is hosted (Netlify → your site → Environment variables), add a variable named <strong>ADMIN_TOTP_SECRET</strong> with exactly this value, then redeploy the site. You will be asked to sign in again.</p>
+            <p><code class="c-admin-key" id="twofactor-setting"></code></p>
+            <p><button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" id="twofactor-copy-setting">Copy Value</button></p>
+            <p>It is your key plus 4 check characters, so a typing mistake leaves two-step sign-in off instead of locking you out.</p>
+            <p>Keep a copy of this value somewhere safe. If you ever lose your phone, delete that variable and redeploy: your password alone will work again.</p>
+          </li>
+        </ol>
+      </div>
+
+      <h3 class="c-admin-subtitle">Recent Sign-Ins</h3>
+      <p class="c-admin-page-desc">The last sign-ins and failed attempts from the past 30 days. If you see a successful one that wasn't you, or a right password you did not type, change your admin password.</p>
+      <ul class="c-admin-signins" id="signins-list"></ul>
+    </div>
+
     <div class="c-admin-panel">
       <h2 class="c-admin-panel__title">Backup &amp; Restore Data</h2>
       <p class="text-sm text-gray-600 mb-4">Download a backup file containing all your products, website text, and delivery areas, or restore from a previous backup.</p>

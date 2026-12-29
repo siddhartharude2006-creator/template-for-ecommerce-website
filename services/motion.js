@@ -5,6 +5,8 @@
  *  - Scroll reveal (fade-up)      → [data-reveal], [data-reveal-stagger] (children)
  *  - Count-up numbers             → [data-count="123"] (+ data-count-suffix)
  *  - Click ripple on buttons      → .btn, .c-btn, [data-ripple]
+ *  - Add-to-cart celebration      → [data-add-to-cart] (plays inside the cart drawer)
+ *  - Pause endless loops off-screen → [data-fx-loop]
  * Everything uses event delegation so cards rendered later by catalog.js
  * get the effects too. All of it is skipped under prefers-reduced-motion.
  */
@@ -26,6 +28,8 @@ export function initMotion() {
   initTilt();
   initReveal();
   initRipple();
+  initLoopPausing();
+  initCartCelebration();
 }
 
 /* ---------- 3D tilt ---------- */
@@ -103,7 +107,9 @@ function initReveal() {
         if (el.dataset.count) countUp(el);
       });
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+    // threshold 0: on phones the card grids are many screens tall, so asking
+    // for a share of their height could leave them hidden for too long.
+    { rootMargin: '0px 0px -8% 0px', threshold: 0 }
   );
 
   targets.forEach((el) => revealObserver.observe(el));
@@ -134,6 +140,66 @@ export function setCounter(el, value) {
   else if (el.classList.contains('is-revealed')) countUp(el);
 }
 
+/* ---------- Pause endless loops while off screen ---------- */
+function initLoopPausing() {
+  const loops = document.querySelectorAll('[data-fx-loop]');
+  if (!loops.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle('is-fx-paused', !e.isIntersecting));
+  });
+  loops.forEach((el) => io.observe(el));
+}
+
+/* ---------- Add-to-cart celebration ----------
+ * cart.add() announces success by firing cart:updated and then cart:toggle,
+ * which opens the drawer. We only listen: a click on an add button arms the
+ * effect, and it plays once the drawer is open (its top layer hides the page). */
+const BURST_HUES = ['hue-laptop', 'hue-accessory', 'hue-service', 'hue-people'];
+const BURST_PIECES = 16;
+const ARMED_MS = 4000;
+
+function initCartCelebration() {
+  let armed = null;
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('[data-add-to-cart]');
+    if (btn && !btn.disabled) armed = { slug: btn.dataset.addToCart, at: Date.now(), updated: false };
+  });
+  window.addEventListener('cart:updated', () => {
+    if (armed) armed.updated = true;
+  });
+  window.addEventListener('cart:toggle', () => {
+    const add = armed;
+    armed = null;
+    if (!add?.updated || Date.now() - add.at > ARMED_MS || reduceMotion.matches) return;
+    requestAnimationFrame(() => celebrate(add.slug));
+  });
+}
+
+function celebrate(slug) {
+  const drawer = document.querySelector('[data-component="cart-drawer"]');
+  if (!drawer?.open) return;
+
+  const row = [...drawer.querySelectorAll('.c-cart-drawer__item')].find((el) => el.dataset.slug === slug);
+  row?.classList.add('fx-pop');
+
+  const burst = document.createElement('span');
+  burst.className = 'fx-burst';
+  burst.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < BURST_PIECES; i++) {
+    const piece = document.createElement('i');
+    const angle = (i / BURST_PIECES) * Math.PI * 2;
+    const reach = 90 + (i % 4) * 28;
+    piece.className = BURST_HUES[i % BURST_HUES.length];
+    piece.style.setProperty('--dx', `${Math.round(Math.cos(angle) * reach)}px`);
+    piece.style.setProperty('--dy', `${Math.round(Math.sin(angle) * reach + 50)}px`);
+    piece.style.setProperty('--turn', `${(i % 2 ? 1 : -1) * (120 + i * 20)}deg`);
+    burst.appendChild(piece);
+  }
+  drawer.appendChild(burst);
+  setTimeout(() => burst.remove(), 1100);
+}
+
 /* ---------- Click ripple ---------- */
 function initRipple() {
   document.addEventListener('pointerdown', (e) => {
@@ -150,6 +216,14 @@ function initRipple() {
     dot.style.top = `${e.clientY - r.top - size / 2}px`;
     btn.classList.add('fx-has-ripple');
     btn.appendChild(dot);
-    dot.addEventListener('animationend', () => dot.remove(), { once: true });
+    dot.addEventListener(
+      'animationend',
+      () => {
+        dot.remove();
+        // The class clips the button; left on, it cut off the count badges.
+        if (!btn.querySelector('.fx-ripple')) btn.classList.remove('fx-has-ripple');
+      },
+      { once: true }
+    );
   });
 }

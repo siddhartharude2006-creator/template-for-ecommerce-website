@@ -32,7 +32,6 @@ const ProductSchema = new Schema(
       trim: true,
       lowercase: true,
       match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug must be kebab-case'],
-      index: true,
     },
     name: { type: String, required: [true, 'name is required'], trim: true },
     category: {
@@ -42,7 +41,6 @@ const ProductSchema = new Schema(
         values: ['laptop', 'accessory', 'service'],
         message: 'category must be laptop, accessory, or service',
       },
-      index: true,
     },
     brand: { type: String, trim: true, default: '' },
     model: { type: String, trim: true, default: '' },
@@ -84,5 +82,8 @@ const ProductSchema = new Schema(
     },
   }
 );
+
+// The laptop, accessory and service lists: one category, sorted by name.
+ProductSchema.index({ category: 1, name: 1 });
 
 export const Product = mongoose.models.Product || mongoose.model('Product', ProductSchema);

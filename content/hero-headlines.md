@@ -4,7 +4,7 @@
 Best Laptops Near You — New, Refurbished & Upgraded
 
 ## Subheadline
-Tested, graded & ready to ship. 6-month shop warranty on every laptop.
+Tested, graded & ready to ship. Shop warranty shown on each laptop.
 
 ## CTA Buttons
 - Shop Laptops

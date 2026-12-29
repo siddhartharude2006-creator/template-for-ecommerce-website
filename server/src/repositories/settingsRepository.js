@@ -29,7 +29,7 @@ export const mongoSettingsRepository = {
     const doc = await Settings.findOneAndUpdate(
       { key: 'shop' },
       { key: 'shop', value },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     ).lean();
     return doc.value;
   },

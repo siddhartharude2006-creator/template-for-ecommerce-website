@@ -19,6 +19,7 @@ const NUMBER_FIELDS = ['price', 'originalPrice', 'warrantyMonths', 'stock'];
 const LIST_FIELDS = ['useCases', 'tags'];
 const OBJECT_FIELDS = ['specifications', 'images'];
 const MAX_TEXT = 5000;
+const MAX_WARRANTY = 120; // months
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -67,6 +68,10 @@ function validateProduct(product, { isUpdate = false } = {}) {
     const price = Number(product.price);
     if (Number.isNaN(price) || price < 0) errors.price = 'Price must be 0 or higher.';
   }
+  if (product.warrantyMonths !== undefined) {
+    const months = Number(product.warrantyMonths);
+    if (!Number.isInteger(months) || months < 0 || months > MAX_WARRANTY) errors.warrantyMonths = `Warranty must be whole months, from 0 to ${MAX_WARRANTY}.`;
+  }
   if (product.category !== 'service' && (!isUpdate || product.stock !== undefined)) {
     const stock = Number(product.stock);
     if (Number.isNaN(stock) || stock < 0) errors.stock = 'Stock must be 0 or higher.';
@@ -91,6 +96,17 @@ function parseListFilters(query) {
   }
   if (query.featured !== undefined) filters.featured = query.featured === 'true';
   return filters;
+}
+
+/** 400 with the first problem in words, plus all of them by field. */
+const invalid = (res, errors) => res.status(400).json({ error: Object.values(errors)[0] || 'Please check the product details.', errors });
+
+/** Optional: the stock number the admin was looking at. Older admin pages don't send it. */
+function readExpectedStock(body) {
+  const value = body?.expectedStock;
+  if (value === undefined || value === null) return { expectedStock: undefined };
+  if (!Number.isInteger(value) || value < 0) return { errors: { expectedStock: 'expectedStock must be a whole number, 0 or higher.' } };
+  return { expectedStock: value };
 }
 
 export function createProductsRouter(repository, { requireAdmin }) {
@@ -126,7 +142,7 @@ export function createProductsRouter(repository, { requireAdmin }) {
 
       const errors = { ...validateProduct(incoming), ...typeErrors };
       if (!incoming.slug) errors.slug = 'Could not generate a URL slug from the name.';
-      if (Object.keys(errors).length) return res.status(400).json({ error: 'Validation failed', errors });
+      if (Object.keys(errors).length) return invalid(res, errors);
 
       if (await repository.slugExists(incoming.slug)) {
         return res.status(409).json({ error: `A product with slug "${incoming.slug}" already exists.` });
@@ -143,10 +159,11 @@ export function createProductsRouter(repository, { requireAdmin }) {
   router.put('/:slug', requireAdmin, async (req, res, next) => {
     try {
       const { value: changes, errors: typeErrors } = pickProductFields(req.body);
-      const errors = { ...validateProduct(changes, { isUpdate: true }), ...typeErrors };
-      if (Object.keys(errors).length) return res.status(400).json({ error: 'Validation failed', errors });
+      const { expectedStock, errors: stockErrors } = readExpectedStock(req.body);
+      const errors = { ...validateProduct(changes, { isUpdate: true }), ...typeErrors, ...stockErrors };
+      if (Object.keys(errors).length) return invalid(res, errors);
 
-      const product = await repository.update(req.params.slug, changes);
+      const product = await repository.update(req.params.slug, changes, { expectedStock });
       if (!product) return res.status(404).json({ error: `Product "${req.params.slug}" not found.` });
       res.json(product);
     } catch (err) {
@@ -159,13 +176,15 @@ export function createProductsRouter(repository, { requireAdmin }) {
     try {
       const qty = Number(req.body?.stock);
       if (Number.isNaN(qty) || qty < 0) {
-        return res.status(400).json({ error: 'Validation failed', errors: { stock: 'Stock must be 0 or higher.' } });
+        return invalid(res, { stock: 'Stock must be 0 or higher.' });
       }
-      const product = await repository.updateStock(req.params.slug, qty);
+      const { expectedStock, errors } = readExpectedStock(req.body);
+      if (errors) return invalid(res, errors);
+      const product = await repository.updateStock(req.params.slug, qty, { expectedStock });
       if (!product) return res.status(404).json({ error: `Product "${req.params.slug}" not found.` });
       res.json(product);
     } catch (err) {
-      next(err);
+      handleRepositoryError(err, res, next);
     }
   });
 
@@ -185,8 +204,11 @@ export function createProductsRouter(repository, { requireAdmin }) {
 
 function handleRepositoryError(err, res, next) {
   if (err?.name === 'DuplicateSlugError') return res.status(409).json({ error: err.message });
+  if (err?.name === 'StockChangedError') {
+    return res.status(409).json({ error: err.message, code: 'stock_changed', stock: err.stock });
+  }
   if (err?.name === 'RepositoryValidationError') {
-    return res.status(400).json({ error: 'Validation failed', errors: err.errors });
+    return invalid(res, err.errors);
   }
   next(err);
 }

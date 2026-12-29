@@ -5,6 +5,7 @@ Brand identity source files — the **canonical, editable masters** for all visu
 **Put here:**
 - Logo master files (`.ai`, `.psd`, `.fig`, `.sketch`, `.svg` — layered, editable)
 - Colour palette specs (HEX, RGB, CMYK, Pantone if used) with usage notes
+- `placeholders/`: the drawings shown for products without a photo; copy them to `assets/images/` after a change
 - Typography specs (font names, weights, sizes, line-height, fallback stack)
 - Icon style guide (stroke weight, corner radius, grid size, naming)
 - Brand voice/tone notes (for copy in `content/`)

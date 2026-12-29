@@ -122,3 +122,11 @@ test('customerAuth validates weak passwords, duplicates, and login', async () =>
   const loggedIn = await customerAuth.login({ email: 'alice@example.com', password: 'Password1' });
   assert.equal(loggedIn.name, 'Alice');
 });
+
+test('the photo request names the product and asks for real photos', async () => {
+  const { whatsapp } = await import('../../services/whatsapp.js');
+  const url = new URL(whatsapp.buildPhotoRequestUrl({ name: 'Dell & Co 5420', slug: 'dell-5420', price: 32999 }));
+  assert.equal(url.host, 'wa.me');
+  assert.match(url.pathname, /^\/\d{10,}$/);
+  assert.equal(url.searchParams.get('text'), "Hi, I'm interested in the Dell & Co 5420 (dell-5420). Price: ₹32999. Could you send me real photos of it?");
+});

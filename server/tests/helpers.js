@@ -7,19 +7,26 @@
 import { createApp } from '../src/app.js';
 import { createAuth } from '../src/auth.js';
 import { createFakeProductRepository } from './fakeProductRepository.js';
-import { createFakeSettingsRepository, createFakeUploadRepository, createFakeOrderRepository } from './fakeRepositories.js';
+import { createFakeSettingsRepository, createFakeUploadRepository, createFakeOrderRepository, createFakeReviewRepository } from './fakeRepositories.js';
 
 export const TEST_PASSWORD = 'test-admin-password-123';
 export const TEST_SECRET = 'test-secret-0123456789abcdef';
 
-export async function startTestServer({ products = [], settings = null, authOptions = {}, wrapProductRepository = (r) => r } = {}) {
+export async function startTestServer({ products = [], settings = null, authOptions = {}, wrapProductRepository = (r) => r, limiter, problems, databaseWorks, defaultSettings, atomically, wrapOrderRepository = (r) => r, prepareApp = () => {} } = {}) {
   const auth = createAuth({ password: TEST_PASSWORD, secret: TEST_SECRET, ...authOptions });
   const app = createApp(wrapProductRepository(createFakeProductRepository(products)), {
     auth,
     settingsRepository: createFakeSettingsRepository(settings),
     uploadRepository: createFakeUploadRepository(),
-    orderRepository: createFakeOrderRepository(),
+    orderRepository: wrapOrderRepository(createFakeOrderRepository()),
+    reviewRepository: createFakeReviewRepository(),
+    limiter,
+    atomically,
+    problems,
+    databaseWorks,
+    defaultSettings,
   });
+  prepareApp(app);
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
@@ -56,6 +63,7 @@ export async function startTestServer({ products = [], settings = null, authOpti
   return {
     api,
     login,
+    app,
     auth,
     baseUrl,
     close: () => new Promise((resolve) => server.close(resolve)),

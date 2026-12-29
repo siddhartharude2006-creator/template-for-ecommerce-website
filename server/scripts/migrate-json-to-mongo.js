@@ -41,7 +41,7 @@ async function main() {
       }
       await Product.findOneAndUpdate({ slug: product.slug }, product, {
         upsert: true,
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
         setDefaultsOnInsert: true,
       });

@@ -8,7 +8,7 @@
  * Holds only the synthetic fixture data passed in by the test file — no
  * real product or customer data, no secrets.
  */
-import { DuplicateSlugError, RepositoryValidationError } from '../src/repositories/productRepository.js';
+import { DuplicateSlugError, RepositoryValidationError, StockChangedError } from '../src/repositories/productRepository.js';
 
 const CATEGORIES = ['laptop', 'accessory', 'service'];
 
@@ -21,6 +21,11 @@ export function createFakeProductRepository(seed = []) {
     if (!CATEGORIES.includes(data.category)) errors.category = 'invalid category';
     if (data.price === undefined || Number(data.price) < 0) errors.price = 'price must be 0 or higher';
     if (Object.keys(errors).length) throw new RepositoryValidationError('Validation failed', errors);
+  }
+
+  function checkStock(product, expectedStock) {
+    const stock = Number(product.stock ?? 0);
+    if (expectedStock !== undefined && stock !== expectedStock) throw new StockChangedError(stock);
   }
 
   return {
@@ -50,9 +55,10 @@ export function createFakeProductRepository(seed = []) {
       products.push(product);
       return { ...product };
     },
-    async update(slug, data) {
+    async update(slug, data, { expectedStock } = {}) {
       const idx = products.findIndex((p) => p.slug === slug);
       if (idx === -1) return null;
+      checkStock(products[idx], expectedStock);
       const merged = { ...products[idx], ...data, slug, updatedAt: new Date().toISOString() };
       validate(merged);
       products[idx] = merged;
@@ -63,9 +69,10 @@ export function createFakeProductRepository(seed = []) {
       products = products.filter((p) => p.slug !== slug);
       return products.length < before;
     },
-    async updateStock(slug, quantity) {
+    async updateStock(slug, quantity, { expectedStock } = {}) {
       const idx = products.findIndex((p) => p.slug === slug);
       if (idx === -1) return null;
+      checkStock(products[idx], expectedStock);
       products[idx] = { ...products[idx], stock: Math.max(0, Math.floor(Number(quantity) || 0)) };
       return { ...products[idx] };
     },

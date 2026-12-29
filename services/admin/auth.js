@@ -102,13 +102,14 @@ export function getFailedAttempts() {
 }
 
 /**
- * Attempt admin login with password
+ * Attempt admin login with password (and, with two-step sign-in on, the
+ * 6-digit code: the server answers `otp_required` when it needs one)
  */
-export async function login(password) {
+export async function login(password, code) {
   // Backend mode: the server checks the password (and rate-limits attempts).
   // The browser-side hash below is only for the static, no-server setup.
   if (isBackendConfigured()) {
-    const { expiresAt } = await apiClient.login(password);
+    const { expiresAt } = await apiClient.login(password, code);
     const token = crypto.randomUUID?.() || String(Date.now());
     localStorage.setItem(SESSION_KEY, token);
     localStorage.setItem(SESSION_EXPIRES_KEY, String(Math.min(Date.now() + adminConfig.sessionTTL, expiresAt)));

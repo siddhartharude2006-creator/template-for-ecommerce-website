@@ -6,43 +6,48 @@
  *
  * Needs these Netlify environment variables (never committed):
  *   MONGODB_URI, ADMIN_PASSWORD (>= 8 chars), SESSION_SECRET (>= 16 chars).
- * Optional: CORS_ORIGIN (comma-separated; same-origin calls don't need it).
+ * Optional: CORS_ORIGIN (comma-separated; same-origin calls don't need it),
+ *   ADMIN_TOTP_SECRET (turns on two-step sign-in; see docs/admin-quickstart.md).
  *
- * The MongoDB connection and the Express app are cached at module level so
- * warm invocations reuse them; the login lockout lives in MongoDB because
+ * The connection, the app and /health are handled in
+ * server/src/functionHandler.js; the login and order limits live in MongoDB because
  * serverless instances don't share memory.
  */
 import serverless from 'serverless-http';
 import { createApp } from '../../server/src/app.js';
 import { connectDb } from '../../server/src/db.js';
+import { applyClientIp } from '../../server/src/clientIp.js';
 import { createAuth } from '../../server/src/auth.js';
 import { mongoProductRepository } from '../../server/src/repositories/productRepository.js';
 import { mongoSettingsRepository } from '../../server/src/repositories/settingsRepository.js';
 import { mongoUploadRepository } from '../../server/src/repositories/uploadRepository.js';
 import { mongoOrderRepository } from '../../server/src/repositories/orderRepository.js';
-import { mongoLoginAttemptStore } from '../../server/src/repositories/loginAttemptRepository.js';
+import { mongoReviewRepository } from '../../server/src/repositories/reviewRepository.js';
+import { mongoAtomically } from '../../server/src/repositories/transaction.js';
+import { mongoRateLimiter } from '../../server/src/repositories/rateLimitRepository.js';
+import { mongoSignInStore } from '../../server/src/repositories/signInRepository.js';
+import { mongoProblemStore } from '../../server/src/repositories/problemRepository.js';
+import { createFunctionHandler } from '../../server/src/functionHandler.js';
+import { createProblemLog } from '../../server/src/problems.js';
+import { pingDatabase } from '../../server/src/health.js';
+// What the storefront shows until the owner saves Admin → Settings.
+import builtInSettings from '../../content/shop-settings.json';
 
 const BASE_PATH = '/.netlify/functions/api';
-let handlerPromise;
-let connectionPromise;
+const problems = createProblemLog(mongoProblemStore);
 
 function connect() {
   if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is not set in the Netlify environment.');
-  if (!connectionPromise) {
-    connectionPromise = connectDb(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 8000, maxPoolSize: 5 })
-      .catch((err) => {
-        connectionPromise = undefined; // retry on the next request
-        throw err;
-      });
-  }
-  return connectionPromise;
+  return connectDb(process.env.MONGODB_URI);
 }
 
 function buildHandler() {
   const auth = createAuth({
     password: process.env.ADMIN_PASSWORD,
     secret: process.env.SESSION_SECRET,
-    attemptStore: mongoLoginAttemptStore,
+    totpSecret: process.env.ADMIN_TOTP_SECRET,
+    limiter: mongoRateLimiter,
+    signIns: mongoSignInStore,
   });
   const app = createApp(mongoProductRepository, {
     corsOrigins: (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean),
@@ -50,27 +55,18 @@ function buildHandler() {
     settingsRepository: mongoSettingsRepository,
     uploadRepository: mongoUploadRepository,
     orderRepository: mongoOrderRepository,
+    reviewRepository: mongoReviewRepository,
+    atomically: mongoAtomically,
+    limiter: mongoRateLimiter,
+    problems,
+    defaultSettings: builtInSettings,
     trustProxy: true, // Netlify's edge sets X-Forwarded-For
   });
-  return serverless(app, { basePath: BASE_PATH });
+  return serverless(app, {
+    basePath: BASE_PATH,
+    request: applyClientIp,
+    binary: ['image/*'], // product photos: sent as bytes, not mangled as UTF-8 text
+  });
 }
 
-export async function handler(event, context) {
-  context.callbackWaitsForEmptyEventLoop = false; // keep the DB connection warm
-  try {
-    if (event.path.endsWith('/health')) {
-      return { statusCode: 200, headers: { 'content-type': 'application/json' }, body: '{"ok":true}' };
-    }
-    await connect();
-    handlerPromise ||= Promise.resolve(buildHandler());
-    return await (await handlerPromise)(event, context);
-  } catch (err) {
-    console.error('API function failed:', err.message);
-    handlerPromise = undefined;
-    return {
-      statusCode: 500,
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ error: 'Internal server error' }),
-    };
-  }
-}
+export const handler = createFunctionHandler({ connect, buildHandler, ping: pingDatabase, problems, basePath: BASE_PATH });

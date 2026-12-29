@@ -1,0 +1,161 @@
+# Daily improvement plan (26 Dec 2026 – 4 Jan 2027)
+
+One cloud run a day at 4:00 AM India time, for 10 days. Each day one specialist from
+`.claude/agents/` leads, others help, and `qa-engineer` checks the result independently.
+All work goes to the branch `auto/daily-improvements` and one pull request. Nothing is
+merged or deployed until the owner says so.
+
+| Day | Date | Lead | Focus |
+|---|---|---|---|
+| 1 | 26 Dec | security-engineer | Two-factor admin login, access rules, abuse limits |
+| 2 | 27 Dec | backend-developer | Error tracking, real health checks, clear API errors |
+| 3 | 28 Dec | ui-ux-designer | Finish and verify the colourful 3D redesign; Admin → Reviews; honest warranty text (the owner asked for these two, see `BACKLOG.md`) |
+| 4 | 29 Dec | database-engineer | Indexes, connection pooling, duplicate-order race |
+| 5 | 30 Dec | frontend-developer | Toast messages, clear form errors, filters and search |
+| 6 | 31 Dec | performance-engineer | CDN caching, code split by page, images, speed |
+| 7 | 1 Jan | accessibility-specialist | Keyboard and screen-reader use, dark mode |
+| 8 | 2 Jan | fullstack-developer | Undo, order tracking, admin comfort |
+| 9 | 3 Jan | seo-specialist | Local search, product data, content |
+| 10 | 4 Jan | devops-engineer | CI, dependency updates, feature flags, staging, final summary |
+
+The focus is a starting point, not a limit. Every run researches first and must also deliver
+improvements it found itself (see `RUNBOOK.md` and `RESEARCH.md`).
+
+## Production-readiness checklist
+
+The owner asked for these 16 points (from a "make my app production ready" list). What
+each one means for this project:
+
+| # | Point | Day | For this shop |
+|---|---|---|---|
+| 1 | CDN | 6 | Netlify already serves the site from a CDN. Check cache headers, including API and photo responses. |
+| 2 | Database indexes | 4 | Add the ones real queries need, and show which query uses each. |
+| 3 | Split code by page | 6 | Pages share one `main.js`. Load only what a page uses, if measurements show a gain. |
+| 4 | Connection pooling | 4 | A small pool already exists (`maxPoolSize: 5`, reused between calls). Check it suits a serverless function. |
+| 5 | Dark mode | 7 | Follows the phone's setting, with a switch. Contrast checked for every hue. Storefront first. |
+| 6 | Toast messages | 5 | Toasts exist, but their positioning classes may not. Fix, announce to screen readers, use consistently. |
+| 7 | Clear form errors | 5 | Checkout, booking, contact, account and admin: message next to the field, in plain words. |
+| 8 | Undo | 8 | Cart removal, wishlist removal, order marked done, and admin deletes. |
+| 9 | Two-factor login | 1 | Authenticator-app codes for the admin, built on `node:crypto`. Off until the owner sets the secret, so nobody is locked out. |
+| 10 | Row level security | 1 | A Postgres feature; this shop uses MongoDB through its own API. The equivalent is tests proving who can read and change each kind of data. |
+| 11 | Webhook signatures | 1 | No webhooks exist today. Confirm, and add nothing. |
+| 12 | Dependencies updated | 10 | Safe updates now, plus an automatic update configuration. |
+| 13 | Error tracking | 2 | Without a paid service: record server and browser errors in the shop's own database with no personal data, limited in size and rate, and visible in the admin. |
+| 14 | Feature flags | 10 | A few simple on/off switches in the existing shop settings, not a new system. |
+| 15 | Health checks | 2 | `/health` answers OK even when the database is down. Report the database state without leaking details. |
+| 16 | Staging site | 10 | Netlify previews every pull request, but a preview may talk to the live database. Check, make it safe in code where possible, and write the owner's steps. |
+
+## Backlog
+
+54 checked improvements, grouped by day: see `BACKLOG.md`.
+
+## Ideas for the owner
+
+Bigger ideas that need a decision, money, an account or real shop facts.
+
+- **Turn on two-step sign-in** (free, about 5 minutes; recommended). Steps are in `docs/admin-quickstart.md`.
+- **Say what is checked on every laptop.** Large sellers publish a named list of checks, and buying guides tell customers to ask about the serial number, BIOS password and company lock. If you send the real list, a later run can add it to each laptop page. (day 1)
+- **Verify phone numbers with a text-message code at checkout.** It would stop more fake orders, but costs money per message. Recommendation: use the free WhatsApp confirmation first and see if fake orders are really a problem. (day 1)
+- **Correct the warranty policy, or two laptops.** The policy still promises 6 months on every laptop (`pages/policy-warranty.html:51`, `policies/warranty.md:5`), but Asus Vivobook 15 and Dell Inspiron 15 are set to 3 months. It is binding text, so it was left alone. Recommended wording: "Every refurbished laptop comes with a shop warranty for the period shown on its page and on your bill, covering:". (day 3)
+- **Add real photos.** No product in the website's own files has a photo; photos added in the live admin were not looked at. Buyers of used laptops want to see the actual one. Recommended first step: front, keyboard and the worst scratch of each laptop, taken with a phone in daylight, added in Admin → Products. (day 3)
+- **Check the original prices and "% off" texts.** Some laptops claim 55 to 82% off, and nine descriptions repeat the number by hand, so it goes wrong when a price changes. Please confirm the original prices are real, and take the number out of the descriptions. (day 3)
+- **Measure battery health.** Some refurbishers tie the grade to it. If you test it, a line on each laptop page would set the shop apart. (day 3)
+- **Automatic database backups.** Orders and customer details exist only in the database. MongoDB offers daily backups for free clusters as a paid preview, up to $3 a month according to its documentation. Recommended once real orders come in; a free download of orders is planned for day 8. (day 4)
+- **Get an email when the shop is down.** An outside uptime service can watch `/health?deep=1` every few minutes. It needs an account; several have free plans, but at least one limits its free plan to non-commercial use, so check first. Recommended. (day 2)
+
+## Progress log
+
+Newest first. Each run adds: what was improved, how it was checked, what was not checked,
+and what the owner needs to do.
+
+### Day 4 — 29 December 2026 — database
+
+**From the checklist**
+- Point 2, indexes: orders by tab and date, products by type and name, and a unique order key. A test asks the database which index answers each frequent query. No index was added for small collections that don't need one (see `server/README.md`).
+- Point 4, connection pooling: the size of 5 suits a serverless function and was kept. Idle connections now close after a minute, and waiting has a limit.
+- Duplicate orders: day 2 already stopped them; the database now refuses a second one too, also when the first request is very slow.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- Serial numbers and a private note on an order. The warranty policy asks customers for a serial number, but the shop kept none.
+- The warranty promised on the day of the order is kept with it, with its last day, and "Send Warranty on WhatsApp".
+- Stock and order are saved together or not at all, also when Netlify stops the function halfway. The same for cancelling.
+
+**From the backlog:** both open database items: "Remove customer details" on finished orders; and orders loaded page by page, with a search by phone, name, order or serial number.
+
+**Also fixed:** a warranty can only be 0 to 120 whole months; marking an order as done twice no longer moves its date; very long names no longer make the Orders page scroll sideways.
+
+**Checked:** 77 root and 151 server tests on a real MongoDB 8 with transactions, and 149 on one without (the other two need transactions); lint; both builds; the function bundle. In Chromium, with the built site and a temporary MongoDB: ordering at 375 px; the Orders page at 375, 768 and 1440 px, with search, paging, serial numbers, removing details and slow answers. An order stopped by killing the process halfway left the stock right. Independent QA tested twice and found ten problems the first time and three the second. All but two rare ones were fixed and replayed; QA did not see the last two fixes, and the keyboard-focus one has only a browser check, no automatic test.
+
+**Not checked:** the live site and database, a real Atlas cluster or Netlify deployment, search speed with many thousands of orders, Safari and Firefox, screen readers, and WhatsApp opening. Known and left: an old order with the same product on two lines accepts only one serial number for it; a repair service stored with an impossible warranty can't be corrected in the admin form.
+
+**Owner:** nothing is required. The warranty message uses the months set on each product, so the open question about the warranty policy (see Ideas, day 3) matters more now.
+
+### Day 3 — 28 December 2026 — design
+
+**The owner's two requests**
+- Admin → Reviews: add, edit, hide and delete with undo. The four invented reviews are gone, and the homepage section stays hidden until there is a real one.
+- Warranty and discount wording is worked out from the laptops in stock and never promises more. Every "6 months on all laptops" is gone except in the binding policy (see Ideas).
+
+**The redesign, checked on 20 pages at 320, 375, 768, 1024 and 1440 px**
+- No page scrolled sideways, before or after. The weak spots found and fixed:
+- Product pages: buttons right under the price, condition and warranty promises below them, a buy bar that stays on screen on phones and tablets.
+- Tablet header: 226 to 166 px high. It no longer has a public Admin button; the login is in the footer and the phone menu.
+- Phone pages are shorter: benefits and footer in compact rows, one product card per screen.
+- "17+ laptops" now says 17; count badges are no longer cut off; the pointer glare no longer washes out card text; Contact page icons are the right ones.
+- All six design items of the backlog, plus the repeated ids and false "fits 15-inch" text from day 5.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- "What do Excellent, Good and Fair mean?" on the laptop list.
+- Specifications one per line in the same order on every card.
+- "Laptop Image Placeholder" replaced by a colourful drawing marked "No photo yet", with "Ask for real photos on WhatsApp".
+
+**Also fixed:** the cart said "99" for delivery whatever the settings were; delivery was still offered when switched off; a product that failed to load showed a different laptop.
+
+**Checked:** 75 root and 131 server tests, including on a real MongoDB 9; lint; both builds; the function bundle. In Chromium, with the built site and an in-memory database: all pages at the five widths, six main pages with both touch and mouse at 320 to 768 px, ordering, reviews, the buy bar, filters, delivery off, and the site without the live database. An independent QA pass found ten problems: eight were fixed and rechecked in the browser, but QA did not review the fixes a second time. The other two are the warranty policy (above) and empty lists when products fail to load (backlog, day 5).
+
+**Not checked:** the live site, a real Netlify deployment, real phones, Safari and Firefox, screen readers, and the WhatsApp links opening (blocked here; their text is tested).
+
+**Owner:** add real reviews when you have them, and decide on the warranty policy.
+
+### Day 2 — 27 December 2026 — errors, health and orders
+
+**From the checklist**
+- Point 13, error tracking: server faults and errors in customers' browsers are kept for 30 days in the shop's own database and shown in Admin → Dashboard → Website Health. Contact details and typed values are removed first; size and rate are limited.
+- Point 15, health checks: `/health?deep=1` asks the database; the Dashboard shows the result.
+- Clear API errors: a sentence the reader can act on, a code to quote for a fault, and 503 instead of 500 when the database is unreachable.
+
+**From today's research** (`RESEARCH.md`)
+- Checkout re-checks price and stock, says what changed, and never charges a total the customer has not seen.
+- A lost connection no longer means a double order: the checkout asks the shop whether the order arrived.
+- "Tell Customer on WhatsApp" on a cancelled order.
+
+**From the backlog:** all four backend items (cancelled orders, safe stock edits, health check, delivery rules before settings are saved), plus two from later days: duplicate orders (day 4) and the honest price (day 8, at checkout).
+
+**Also fixed:** Quick Stock downloaded a file for every row saved on the live website.
+
+**Checked:** 57 root and 122 server tests, including on a real MongoDB 9; lint; both builds; the function bundle. In Chromium, with the built site and bundled function: checkout, Orders and Dashboard at 375, 768 and 1440 px, price and stock changes during checkout, lost answers, cancelling, and stock conflicts. An independent QA pass found eight problems; all were fixed and replayed in the browser, but QA did not review the fixes a second time.
+
+**Not checked:** the live site, a real Netlify deployment, Safari and Firefox, and the database failing halfway through an order.
+
+**Owner:** nothing is required. Optional: an outside uptime alert (see Ideas).
+
+### Day 1 — 26 December 2026 — security
+
+**From the checklist**
+- Point 9, two-factor login: built, off until the owner sets `ADMIN_TOTP_SECRET`. The key is tested in the admin first, and a mistyped value leaves it off.
+- Point 10, access rules: a test lists all 19 API routes as public or admin-only and fails if a new route isn't classified.
+- Point 11, webhook signatures: no webhooks exist in the code; nothing to add.
+
+**From today's research** (`RESEARCH.md`)
+- "Confirm on WhatsApp" and "N open orders from this phone" in Admin → Orders.
+- Recent Sign-Ins in Admin → Settings, 30 days.
+- Impossible phone numbers refused; checkout accepts more real ways of writing one.
+- Login and order limits count IPv6 visitors by /64 block.
+
+**From the backlog:** all five security items: order limits (10 an hour per visitor, 5 a day per phone), no "paid" orders from the browser, a login lock that holds against simultaneous guesses, a new password signs everyone out, and a Content-Security-Policy.
+
+**Checked:** root and server tests, including the counters on a real MongoDB 8; lint; both builds; the function bundle. In Chromium, the built site with the policy and the bundled function: every storefront and admin page at 375, 768 and 1440 px, ordering, sign-in with two-step off and on, photo upload, and backup and restore. An independent QA pass found seven problems, and three more in the first round of fixes; all were fixed.
+
+**Not checked:** the live site, a real Netlify deployment, Safari and Firefox, and a real authenticator app. Netlify's own toolbar on preview links may be blocked by the policy; visitors never see that toolbar.
+
+**Owner:** you will have to sign in to the admin once more after this is deployed. Turning on two-step sign-in is optional.

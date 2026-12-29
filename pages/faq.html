@@ -41,7 +41,7 @@
   <header-component></header-component>
 
   <!-- Main Content -->
-  <main id="main-content">
+  <main id="main-content" class="c-page hue-service">
 
     <!-- FAQ Section -->
     <section class="py-12" id="faq">
@@ -53,7 +53,7 @@
           <div class="faq-item">
             <button class="faq-question">Do refurbished laptops come with a warranty?</button>
             <div class="faq-answer">
-              <p>Yes, all our refurbished laptops come with a 6-month shop warranty covering motherboard, CPU, RAM, SSD, ports, keyboard, and trackpad functionality.</p>
+              <p>Yes. We give <span data-claim="warranty">the shop warranty shown on each laptop</span>. It covers motherboard, CPU, RAM, SSD, ports, keyboard, and trackpad functionality.</p>
             </div>
           </div>
 
@@ -140,42 +140,10 @@
 
   <!-- Cart Drawer -->
   <cart-drawer-component></cart-drawer-component>
+  <whatsapp-fab-component></whatsapp-fab-component>
 
   <!-- FAQ script -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // FAQ accordion initialization
-      const accordion = document.getElementById('faq-accordion');
-      if (accordion) {
-        const items = accordion.querySelectorAll('.faq-item');
-        items.forEach(item => {
-          const button = item.querySelector('.faq-question');
-          const answer = item.querySelector('.faq-answer');
-
-          button.setAttribute('aria-expanded', 'false');
-          button.addEventListener('click', () => {
-            const willOpen = !item.classList.contains('active');
-
-            // Close other items
-            items.forEach(other => {
-              other.classList.remove('active');
-              other.querySelector('.faq-question')?.setAttribute('aria-expanded', 'false');
-              other.querySelector('.faq-answer').style.display = 'none';
-            });
-
-            if (willOpen) {
-              item.classList.add('active');
-              button.setAttribute('aria-expanded', 'true');
-              answer.style.display = 'block';
-            }
-          });
-
-          // Initially hide all answers
-          answer.style.display = 'none';
-        });
-      }
-    });
-  </script>
+  <script type="module" src="../services/faq.js"></script>
 
   <script type="module" src="../main.js"></script>
 </body>

@@ -20,6 +20,14 @@ export class RepositoryValidationError extends Error {
   }
 }
 
+export class StockChangedError extends Error {
+  constructor(stock) {
+    super(`Stock changed to ${stock} while you were editing.`);
+    this.name = 'StockChangedError';
+    this.stock = stock;
+  }
+}
+
 export class DuplicateSlugError extends Error {
   constructor(slug) {
     super(`A product with slug "${slug}" already exists.`);
@@ -91,15 +99,21 @@ export async function create(data) {
   }
 }
 
-export async function update(slug, data) {
+/**
+ * `expectedStock` (optional, also for updateStock): change the product only
+ * if this many are still in stock; otherwise throws StockChangedError, so an
+ * edit can't undo a sale made in the meantime.
+ */
+export async function update(slug, data, { expectedStock } = {}) {
   try {
     const payload = { ...data };
     delete payload.slug; // slug changes go through a dedicated rename, not a plain update
-    const doc = await Product.findOneAndUpdate({ slug }, payload, {
-      new: true,
+    const doc = await Product.findOneAndUpdate(matching(slug, expectedStock), payload, {
+      returnDocument: 'after',
       runValidators: true,
       context: 'query',
     }).lean();
+    if (!doc) await refuseIfStockChanged(slug, expectedStock);
     return doc ? toPlain(doc) : null;
   } catch (err) {
     throw translateMongooseError(err, slug);
@@ -111,9 +125,18 @@ export async function remove(slug) {
   return res.deletedCount > 0;
 }
 
-export async function updateStock(slug, quantity) {
+const matching = (slug, expectedStock) => (expectedStock === undefined ? { slug } : { slug, stock: expectedStock });
+
+async function refuseIfStockChanged(slug, expectedStock) {
+  if (expectedStock === undefined) return;
+  const doc = await Product.findOne({ slug }, { stock: 1 }).lean();
+  if (doc) throw new StockChangedError(Number(doc.stock ?? 0));
+}
+
+export async function updateStock(slug, quantity, { expectedStock } = {}) {
   const stock = Math.max(0, Math.floor(Number(quantity) || 0));
-  const doc = await Product.findOneAndUpdate({ slug }, { stock }, { new: true }).lean();
+  const doc = await Product.findOneAndUpdate(matching(slug, expectedStock), { stock }, { returnDocument: 'after' }).lean();
+  if (!doc) await refuseIfStockChanged(slug, expectedStock);
   return doc ? toPlain(doc) : null;
 }
 
@@ -121,19 +144,20 @@ export async function updateStock(slug, quantity) {
  * Atomically take `qty` units out of stock, only if at least that many are
  * left. Returns the updated product, or null when there isn't enough stock
  * (so two simultaneous orders can never both buy the last unit).
+ * `session` (also for restoreStock): see src/atomically.js.
  */
-export async function decrementStock(slug, qty) {
+export async function decrementStock(slug, qty, { session } = {}) {
   const doc = await Product.findOneAndUpdate(
     { slug: String(slug), stock: { $gte: qty } },
     { $inc: { stock: -qty } },
-    { new: true }
+    { returnDocument: 'after', session }
   ).lean();
   return doc ? toPlain(doc) : null;
 }
 
 /** Put `qty` units back (undo a decrementStock when the order can't be saved). */
-export async function restoreStock(slug, qty) {
-  const doc = await Product.findOneAndUpdate({ slug: String(slug) }, { $inc: { stock: qty } }, { new: true }).lean();
+export async function restoreStock(slug, qty, { session } = {}) {
+  const doc = await Product.findOneAndUpdate({ slug: String(slug) }, { $inc: { stock: qty } }, { returnDocument: 'after', session }).lean();
   return doc ? toPlain(doc) : null;
 }
 

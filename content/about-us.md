@@ -9,7 +9,7 @@ To provide tested, graded laptops with reliable warranty and local support, maki
 ## Our Values
 - **Quality** – Every laptop is tested, graded, and certified
 - **Transparency** – Honest grading and pricing with no hidden costs
-- **Support** – Local pickup and delivery with 6-month warranty
+- **Support** – Local pickup and delivery, with the shop warranty shown on each laptop
 - **Integrity** – We stand behind every product we sell
 
 ## Visit Us

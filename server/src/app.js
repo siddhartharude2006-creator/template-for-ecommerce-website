@@ -11,6 +11,11 @@ import { createProductsRouter } from './routes/products.js';
 import { createSettingsRouter } from './routes/settings.js';
 import { createUploadsRouter } from './routes/uploads.js';
 import { createOrdersRouter } from './routes/orders.js';
+import { createProblemsRouter } from './routes/problems.js';
+import { createReviewsRouter } from './routes/reviews.js';
+import { withUndo } from './atomically.js';
+import { createMemoryRateLimiter } from './rateLimit.js';
+import { createMemoryProblemStore, createProblemLog, describeServerError, isDatabaseDown, UNAVAILABLE } from './problems.js';
 
 const UNSAFE_KEY = /^\$|^(__proto__|constructor|prototype)$/;
 
@@ -35,18 +40,37 @@ function rejectUnsafeKeys(req, res, next) {
  * @param repository          product repository (see repositories/productRepository.js)
  * @param options.auth        required — from createAuth(); there is no way to
  *                            build the app with unprotected write routes
- * @param options.settingsRepository / options.uploadRepository / options.orderRepository
+ * @param options.settingsRepository / options.uploadRepository / options.orderRepository / options.reviewRepository
+ * @param options.limiter     counts orders per visitor (see src/rateLimit.js);
+ *                            serverless hosts must pass the MongoDB one
+ * @param options.atomically  all-or-nothing changes (see src/atomically.js)
+ * @param options.problems    the error log (see src/problems.js)
+ * @param options.databaseWorks async () → boolean, for /health?deep=1
+ * @param options.defaultSettings shop settings used until the owner saves some
  */
 export function createApp(
   repository,
-  { corsOrigins = [], auth, settingsRepository, uploadRepository, orderRepository, trustProxy = false } = {}
+  {
+    corsOrigins = [],
+    auth,
+    settingsRepository,
+    uploadRepository,
+    orderRepository,
+    reviewRepository,
+    atomically = withUndo,
+    limiter = createMemoryRateLimiter(),
+    problems = createProblemLog(createMemoryProblemStore()),
+    databaseWorks = async () => true,
+    defaultSettings,
+    trustProxy = false,
+  } = {}
 ) {
   if (!auth) throw new Error('createApp requires an auth object (see src/auth.js).');
-  if (!settingsRepository || !uploadRepository || !orderRepository) {
-    throw new Error('createApp requires settingsRepository, uploadRepository and orderRepository.');
+  if (!settingsRepository || !uploadRepository || !orderRepository || !reviewRepository) {
+    throw new Error('createApp requires settingsRepository, uploadRepository, orderRepository and reviewRepository.');
   }
   const app = express();
-  if (trustProxy) app.set('trust proxy', 1); // so login rate-limiting sees the real client IP
+  if (trustProxy) app.set('trust proxy', 1); // so login and order limits see the real client IP
   app.disable('x-powered-by');
 
   // netlify.toml's [[headers]] rules don't apply to Function responses, so
@@ -68,7 +92,17 @@ export function createApp(
   app.use(express.json());
   app.use(rejectUnsafeKeys);
 
-  app.get('/health', (_req, res) => res.json({ ok: true }));
+  // The Netlify Function answers /health itself (src/functionHandler.js).
+  app.get('/health', async (req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      if (req.query.deep === undefined) return res.json({ ok: true });
+      const db = await databaseWorks();
+      res.status(db ? 200 : 503).json({ ok: db, db, settings: true });
+    } catch (err) {
+      next(err);
+    }
+  });
   app.use('/api/auth', (_req, res, next) => {
     res.set('Cache-Control', 'no-store'); // login responses carry a token
     next();
@@ -78,25 +112,43 @@ export function createApp(
   app.use('/api/settings', createSettingsRouter(settingsRepository, auth));
   app.use(
     '/api/orders',
-    createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository }, auth)
+    createOrdersRouter({ orderRepository, productRepository: repository, settingsRepository, atomically, limiter, defaultSettings }, auth)
   );
+  app.use('/api/reviews', createReviewsRouter(reviewRepository, auth));
+  app.use('/api/problems', createProblemsRouter({ problems, limiter }, auth));
 
   // 404 for anything else under /api
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
-  // Malformed JSON bodies are the client's fault, not a server error.
-  // eslint-disable-next-line no-unused-vars
+  // Requests that can't be read are the client's fault, not a server error.
   app.use((err, _req, res, next) => {
+    if (res.headersSent) return next(err);
     if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON body.' });
     if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Request body too large.' });
+    if (err instanceof URIError) return res.status(400).json({ error: 'That address is not valid.' });
+    // Anything else Express or its body parser refuses, e.g. an unknown charset.
+    if (err?.expose && err.status >= 400 && err.status < 500) {
+      return res.status(err.status).json({ error: 'The request could not be read.' });
+    }
     next(err);
   });
 
-  // Central error handler
-  // eslint-disable-next-line no-unused-vars
-  app.use((err, _req, res, _next) => {
-    console.error(err);
-    res.status(500).json({ error: 'Internal server error' });
+  // Central error handler: a clear answer for the customer, the cause for the owner.
+  app.use(async (err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const problem = describeServerError(err, req);
+    const frames = String(err?.stack || '').split('\n').filter((l) => /^\s+at /.test(l)).slice(0, 8).join('\n');
+    console.error(`[${problem.code}] ${problem.where}: ${problem.message}\n${frames}`);
+    if (isDatabaseDown(err)) {
+      problems.hold(problem); // can't be written now
+      return res.status(503).set('Retry-After', '30').json(UNAVAILABLE);
+    }
+    await problems.record(problem);
+    res.status(500).json({
+      error: `Something went wrong on our side. Please try again. If it happens again, tell the shop this code: ${problem.code}.`,
+      code: 'server_error',
+      ref: problem.code,
+    });
   });
 
   return app;
