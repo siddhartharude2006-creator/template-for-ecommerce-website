@@ -2,6 +2,19 @@
 
 What each daily run learned, newest first: finding, source, what the shop does today, and the decision.
 
+## Day 5 — 30 December 2026 — messages, forms, filters and search
+
+Line numbers are those before today's change.
+
+| Finding | Source | The shop before | Worth doing? |
+|---|---|---|---|
+| Shoppers put price and features into the search words; many sites ignore them. | [Baymard: search query types](https://baymard.com/blog/ecommerce-search-query-types) | `services/api.js:109-127` looked for the whole text as one phrase, so "laptop under 30k" found nothing. | Yes, done: "under / above" with an amount is a price limit. |
+| A search with no result should offer a way on, not a dead end. | [Baymard: no-results page](https://baymard.com/blog/no-results-page) | `services/catalog.js:636-642` offered only "Browse All Laptops". | Yes, done: closest matches and "Ask us on WhatsApp". |
+| Error messages should say which rule failed, and go away once the field is right. | [Baymard: adaptive error messages](https://baymard.com/blog/adaptive-validation-error-messages), [inline validation](https://baymard.com/blog/inline-form-validation) | One message such as "Invalid Indian phone number" (`services/forms.js:19`), in a box or toast away from the field. | Yes, done. |
+| Status messages must reach screen readers without moving focus, through a region that already exists. | [W3C ARIA22](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22) | Toasts had no role (`services/forms.js:92-123`). | Yes, done. |
+| Buyers of refurbished laptops complain most about condition, battery and warranty not being as described. | [Digit's buying guide](https://www.digit.in/features/laptops/the-complete-guide-for-buying-refurbished-laptops-in-india.html), [a consumer complaint](https://www.consumercomplaints.in/it-zone-nehru-place-new-delhi-sold-refurbished-laptop-as-new-false-warranty-claims-c3544925) (one person's account) | Condition grades are explained; battery health and real photos are missing. | Needs real shop facts: already under "Ideas for the owner". |
+| Some Indian refurbished sellers show a side-by-side comparison. | [Budli](https://buy.budli.in/pages/laptop-buying-guide) (seen in search results only) | No comparison. | Later: added to the backlog. |
+
 ## Day 4 — 29 December 2026 — database
 
 Read through search results only: quotes were not checked against the full pages. Line

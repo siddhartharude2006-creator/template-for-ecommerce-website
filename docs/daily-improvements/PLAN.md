@@ -68,6 +68,26 @@ Bigger ideas that need a decision, money, an account or real shop facts.
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
 
+### Day 5 — 30 December 2026 — messages, forms, filters and search
+
+**From the checklist**
+- Point 6, toast messages: they were never placed on the screen (they appeared under the footer). Now they show above the WhatsApp button and inside the open cart, can be closed, and are announced to screen readers.
+- Point 7, form errors: checkout, booking, contact, account, admin product and admin password forms show each problem under its field, in words that say what to change.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- A price in the search words works: "laptop under 30k", "20k-30k", "under 1 lakh".
+- A search with no result shows the closest products and "Ask us on WhatsApp".
+
+**From the backlog:** search matches every word; filter choices come from the stock; removable filter labels; "Try Again" when products fail to load, with the cart still working; "Book Service" keeps the chosen service.
+
+**Also fixed:** the booking form lost the booking if sent before the service list loaded; saving an accessory or service in the admin could give it a type it never had, or drop a service's list of what is included.
+
+**Checked:** 102 root and 133 server tests (20 more need a database and were skipped); lint; both builds; the function bundle. In Chromium at 375, 768 and 1440 px with the built site and a stand-in API: search, filters, toasts, form errors, booking and loading failures. The admin product form was checked at 375 px by the lead and at all three widths by QA. Independent QA tested twice: eight problems, then six; all were fixed. QA did not see the last six fixes; they have tests and a browser replay (not the admin and checkout message fix, which has a test only).
+
+**Not checked:** the live site and database; the new search on a real MongoDB (its download is blocked here, so the query was compared with the website's rule in memory); a screen reader, Safari, Firefox; WhatsApp opening. Tests of how pages are connected only read the source.
+
+**Owner:** nothing is required.
+
 ### Day 4 — 29 December 2026 — database
 
 **From the checklist**
