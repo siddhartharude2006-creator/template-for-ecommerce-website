@@ -14,6 +14,10 @@ test('the booking form works before the services have loaded, and if they never 
   assert.ok(page.indexOf("addEventListener('submit'") < page.indexOf('await api.getProducts'));
 });
 
+test('a link to a service never overwrites what the customer typed', () => {
+  assert.match(catalog, /!focus && issueField\?\.value\.trim\(\)\) return/);
+});
+
 test('search, its recovery, the chosen service and load errors are connected', () => {
   assert.match(read('services/api.js'), /matchesSearch\(p, parsed\)/);
   for (const used of [/preferLaptops\(await/, /closestMatches\(/, /buildSearchRequestUrl\(/, /data-remove-filter/, /get\('service'\)/, /showLoadError\(parts/]) {

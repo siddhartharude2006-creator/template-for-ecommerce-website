@@ -11,6 +11,7 @@
 
 export function watchFields(form, checks, { errorClass = 'form-error' } = {}) {
   const shown = new Set();
+  const told = new Set(); // messages from show(), which no check here can judge
   const field = (name) => form.elements[name];
   const noteId = (input) => `${input.id || input.name}-error`;
 
@@ -45,13 +46,20 @@ export function watchFields(form, checks, { errorClass = 'form-error' } = {}) {
     else input.removeAttribute('aria-invalid');
     describe(input, note.id, Boolean(message));
     shown[message ? 'add' : 'delete'](name);
+    told.delete(name);
   }
 
   const problem = (name) => checks[name]?.(field(name).value) || null;
 
-  // All shown ones: putting one field right can clear another's problem.
-  const recheck = () => {
-    [...shown].forEach((name) => set(name, checks[name] ? problem(name) : null));
+  // The edited field is checked again. Another field's message only goes if its
+  // own check now passes: putting one field right can fix another.
+  const recheck = (e) => {
+    [...shown].forEach((name) => {
+      const edited = name === e.target.name;
+      if (!edited && told.has(name)) return;
+      const now = checks[name] ? problem(name) : null;
+      if (edited || !now) set(name, now);
+    });
   };
   form.addEventListener('input', recheck);
   form.addEventListener('change', recheck);
@@ -77,10 +85,15 @@ export function watchFields(form, checks, { errorClass = 'form-error' } = {}) {
     },
     show(messages) {
       clear();
-      Object.entries(messages).forEach(([name, message]) => set(name, message));
+      Object.entries(messages).forEach(([name, message]) => {
+        set(name, message);
+        if (shown.has(name)) told.add(name);
+      });
       focusFirst();
       return shown.size > 0;
     },
     clear,
+    /** Drop one field's message, e.g. when the field is taken away. */
+    dismiss: (name) => set(name, null),
   };
 }

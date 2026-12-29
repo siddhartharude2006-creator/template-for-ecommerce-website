@@ -212,7 +212,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
         if (!accTypeSelect || !accCustomInput) return;
         const isCustom = accTypeSelect.value === '__custom__';
         accCustomInput.hidden = !isCustom;
-        if (!isCustom) errors.clear();
+        if (!isCustom) errors.dismiss('accessoryCustomType');
         if (isCustom && !accCustomInput.value.trim()) {
           accCustomInput.focus();
         }

@@ -657,6 +657,8 @@ async function initServicesPage() {
 
   const bookService = (serviceName, focus) => {
     const issueField = document.querySelector('#service-booking-form textarea[name="issue"]');
+    // Coming from a link, leave alone what the customer has already typed.
+    if (!focus && issueField?.value.trim()) return;
     if (issueField) {
       issueField.value = `Interested in: ${serviceName}`;
       if (focus) issueField.focus({ preventScroll: true });
@@ -672,7 +674,8 @@ async function initServicesPage() {
   });
 
   const wanted = services.find((item) => item.slug === new URLSearchParams(window.location.search).get('service'));
-  if (wanted) bookService(wanted.name, false);
+  // Not while someone is filling in the form: the page must not jump under them.
+  if (wanted && !bookingForm?.contains(document.activeElement)) bookService(wanted.name, false);
 }
 
 async function initSearchPage() {

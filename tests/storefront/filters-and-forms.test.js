@@ -164,6 +164,13 @@ test('a problem is shown next to its field, tied to it, and goes once the field 
   phone.value = name.value;
   form.listeners.input.forEach((fn) => fn({ target: phone }));
   assert.equal(name.attributes['aria-invalid'], undefined);
+
+  // A refusal only the shop could know stays until that field itself is edited.
+  match.show({ name: 'Not served.' });
+  form.listeners.input.forEach((fn) => fn({ target: phone }));
+  assert.equal(name.attributes['aria-invalid'], 'true');
+  form.listeners.input.forEach((fn) => fn({ target: name }));
+  assert.equal(name.attributes['aria-invalid'], undefined);
 });
 
 test('messages go into live regions, errors apart, and into an open dialog', (t) => {

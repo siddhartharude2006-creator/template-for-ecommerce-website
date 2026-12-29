@@ -11,23 +11,27 @@ export const SPEC_FIELDS = ['processor', 'ram', 'storage', 'graphics', 'display'
 export const TEXT_FIELDS = ['name', 'brand', 'model', 'category', 'description', 'tags', 'useCases'];
 
 const FILLER = new Set([
-  'a', 'an', 'and', 'the', 'for', 'with', 'in', 'of', 'rs', 'inr', 'rupee', 'rupees', 'price',
+  'a', 'an', 'and', 'the', 'for', 'with', 'in', 'of', 'rs', 'inr', 'rupee', 'rupees', 'price', 'around', 'only',
   'used', 'second', 'hand', 'secondhand', 'refurbished', 'best', 'good', 'cheap', 'buy',
 ]);
-const NUMBER = '(?:rs\\.?\\s*|inr\\s*|₹\\s*)?(\\d+(?:\\.\\d+)?)\\s*(k\\b|thousand\\b|lakhs?\\b|lac\\b)?';
+const MONEY = '(?:rs\\.?\\s*|inr\\s*|₹\\s*)?';
+const UNIT = '(k\\b|thousand\\b|lakhs?\\b|lacs?\\b)';
 const NOT_A_SIZE = '(?!\\.?\\d)(?!\\s*(?:gb|tb|inch|"|wh|hz))';
-const AMOUNT = `${NUMBER}${NOT_A_SIZE}`;
-const BETWEEN = new RegExp(`(?:\\bbetween\\s+|\\bfrom\\s+)${AMOUNT}\\s*(?:and|to|-)\\s*${AMOUNT}`);
+const AMOUNT = `${MONEY}(\\d+(?:\\.\\d+)?)\\s*${UNIT}?${NOT_A_SIZE}`;
+const RANGE = new RegExp(`(\\bbetween\\s+|\\bfrom\\s+)?${AMOUNT}\\s*(?:and|to|-)\\s*${AMOUNT}`);
+/** `least` is the smallest amount read as a price: smaller ones are sizes, counts or "4k" screens. */
 const PRICE_LIMITS = [
-  ['maxPrice', new RegExp(`(?:\\bunder|\\bbelow|\\bless than|\\bupto|\\bup to|\\bwithin|\\bmax)\\s*${AMOUNT}`)],
-  ['minPrice', new RegExp(`(?:\\babove|\\bover|\\bmore than)\\s*${AMOUNT}`)],
-  // "30k laptop": an amount on its own is the most someone wants to pay.
-  ['maxPrice', new RegExp(`(?:^|\\s)₹?(\\d+(?:\\.\\d+)?)(k\\b|\\s*lakhs?\\b)${NOT_A_SIZE}`)],
+  { key: 'minPrice', least: 500, pattern: new RegExp(`(?:\\babove|\\bover|\\bmore than|\\bmin(?:imum)?|\\bstarting(?: at| from)?)\\s*${AMOUNT}`) },
+  { key: 'minPrice', least: 500, pattern: new RegExp(`${AMOUNT}\\s*(?:\\+|and above\\b|or more\\b|onwards\\b)`) },
+  { key: 'maxPrice', least: 500, pattern: new RegExp(`(?:\\bunder|\\bbelow|\\bless than|\\bupto|\\bup to|\\bwithin|\\bmax(?:imum)?)\\s*${AMOUNT}`) },
+  // An amount on its own, "30k laptop" or "₹30000", is the most someone wants to pay.
+  { key: 'maxPrice', least: 10000, pattern: new RegExp(`(?:^|\\s)${MONEY}(\\d+(?:\\.\\d+)?)\\s*${UNIT}${NOT_A_SIZE}`) },
+  { key: 'maxPrice', least: 500, pattern: new RegExp(`(?:₹|\\brs\\.?)\\s*(\\d+)\\s*${UNIT}?${NOT_A_SIZE}`) },
+  // Five figures or more: four can be a model, such as Latitude 7400.
+  { key: 'maxPrice', least: 10000, pattern: new RegExp(`(?:^|\\s)(\\d{5,7})(?![a-z0-9])${NOT_A_SIZE}`) },
 ];
-/** Smaller numbers are sizes or counts, not prices. */
-const LOWEST_PRICE = 500;
 
-const rupeesFrom = (number, unit = '') => Number(number) * (/^\s*l/.test(unit) ? 100000 : unit ? 1000 : 1);
+const rupeesFrom = (number, unit = '') => Number(number) * (/^l/.test(unit) ? 100000 : unit ? 1000 : 1);
 
 /** "Dell laptops under 30k" → { words: ['dell', 'laptop'], maxPrice: 30000 } */
 export function parseQuery(text) {
@@ -35,20 +39,22 @@ export function parseQuery(text) {
   // Commas inside one number only: "1,00,000" but not "i5,8gb".
   let rest = typed.replace(/(\d),(?=(\d{2},)*\d{3}(?!\d))/g, '$1');
   const parsed = {};
-  const between = rest.match(BETWEEN);
-  if (between) {
-    const low = rupeesFrom(between[1], between[2] || between[4]);
-    const high = rupeesFrom(between[3], between[4]);
-    if (low >= LOWEST_PRICE && high >= low) {
+  const range = rest.match(RANGE);
+  if (range) {
+    const [found, between, lowNumber, lowUnit, highNumber, highUnit] = range;
+    const low = rupeesFrom(lowNumber, lowUnit || highUnit);
+    const high = rupeesFrom(highNumber, highUnit);
+    // Without "between" or "from", only large amounts are clearly a price range.
+    if (low >= (between ? 500 : 5000) && high >= low) {
       Object.assign(parsed, { minPrice: low, maxPrice: high });
-      rest = rest.replace(between[0], ' ');
+      rest = rest.replace(found, ' ');
     }
   }
-  for (const [key, pattern] of PRICE_LIMITS) {
+  for (const { key, least, pattern } of PRICE_LIMITS) {
     if (parsed[key] !== undefined) continue;
     const match = rest.match(pattern);
     const amount = match ? rupeesFrom(match[1], match[2]) : 0;
-    if (amount >= LOWEST_PRICE) {
+    if (amount >= least) {
       parsed[key] = amount;
       rest = rest.replace(match[0], ' ');
     }
@@ -77,15 +83,16 @@ function singular(word) {
 }
 
 /**
- * Someone who typed "laptop", or only a price, wants to see laptops first. If
- * laptops match, "laptop under 30k" leaves out the bags and chargers.
+ * Laptops first for someone who typed "laptop" or only a price. With nothing
+ * but "laptop" asked, the bags and chargers that mention one are left out.
  */
 export function preferLaptops(products, text) {
   const { words } = parseQuery(text);
+  if (words.length && !words.includes('laptop')) return products;
   const isLaptop = (p) => p.category === 'laptop';
   const laptops = products.filter(isLaptop);
-  if (words.includes('laptop') && laptops.length) return laptops;
-  return words.length ? products : [...laptops, ...products.filter((p) => !isLaptop(p))];
+  if (words.length === 1 && laptops.length) return laptops;
+  return [...laptops, ...products.filter((p) => !isLaptop(p))];
 }
 
 /** The pattern one search word has to match somewhere in a product. */
@@ -93,7 +100,8 @@ export function wordPattern(word) {
   const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const size = word.match(/^(\d+)(gb|tb)$/);
   const screen = word.match(/^(\d+(?:\.\d)?)(?:inch|")$/);
-  if (screen) return new RegExp(`(^|[^0-9.])${escape(screen[1])}(\\.0)?\\s*-?\\s*("|”|inch)`, 'i');
+  // People type "15 inch" for a 15.6" screen.
+  if (screen) return new RegExp(`(^|[^0-9.])${escape(screen[1])}${screen[1].includes('.') ? '' : '(\\.\\d)?'}\\s*-?\\s*("|”|inch)`, 'i');
   // "8gb" matches "8 GB" and "8GB", but not "128 GB".
   if (size) return new RegExp(`(^|[^0-9.])${size[1]}\\s*${size[2]}`, 'i');
   // Short words such as "hp" or "i5" must start a word.

@@ -66,6 +66,20 @@ test('the ways prices are written in India', () => {
   assert.deepEqual(parseQuery('laptop under 30000 rupees').words, ['laptop']);
 });
 
+test('more ways people type a price or a screen', () => {
+  const price = (q) => {
+    const { minPrice, maxPrice } = parseQuery(q);
+    return [minPrice, maxPrice];
+  };
+  for (const q of ['20k-30k', '20k to 30k laptop', '20000-30000', '20000 to 30000']) assert.deepEqual(price(q), [20000, 30000], q);
+  for (const q of ['30000 laptop', '₹30000', '30 k', 'rs30k', 'laptop around 30k', 'under 30,000 only']) assert.deepEqual(price(q), [undefined, 30000], q);
+  for (const q of ['1 lac', 'under 1 lacs']) assert.deepEqual(price(q), [undefined, 100000], q);
+  for (const q of ['30k and above', '30k+', 'min 30k', 'starting 30k']) assert.deepEqual(price(q), [30000, undefined], q);
+  for (const q of ['4k laptop', 'laptop with 4k display', 'latitude 7400', 'i5 1135', '8-16gb']) assert.deepEqual(price(q), [undefined, undefined], q);
+  assert.ok(find('15 inch laptop').length > 5);
+  assert.ok(find('13 inch').length);
+});
+
 test('signs or another script are not a request for everything', () => {
   assert.deepEqual(find('!!!'), []);
   assert.deepEqual(find('लैपटॉप'), []);
@@ -77,6 +91,9 @@ test('asking for a laptop shows laptops, not the things that go with them', () =
   assert.ok(show('laptop under 30k').every((p) => p.category === 'laptop'));
   assert.equal(show('under 30k')[0].category, 'laptop');
   assert.ok(show('laptop bag').some((p) => p.slug === 'laptop-backpack-15'));
+  assert.ok(show('laptop ram').some((p) => p.slug === '16gb-ddr4-ram'));
+  assert.equal(show('laptop ssd')[0].category, 'laptop');
+  assert.ok(show('laptop ssd').some((p) => p.slug === '1tb-nvme-ssd'));
 });
 
 test('long input is cut down and regex characters are harmless', () => {
