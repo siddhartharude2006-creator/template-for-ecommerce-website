@@ -1,5 +1,6 @@
 import { config } from './config.js';
 import { apiClient, isBackendConfigured } from './apiClient.js';
+import { matchesSearch, parseQuery } from './search.js';
 
 const productModules = import.meta.glob('../product-data/*.json', { eager: true });
 const BASE_PRODUCTS = Object.values(productModules).map((mod) => mod.default || mod);
@@ -107,25 +108,8 @@ export const api = {
       );
     }
     if (filters.search) {
-      const q = String(filters.search).trim().toLowerCase();
-      if (q) {
-        list = list.filter((p) => {
-          const haystack = [
-            p.name,
-            p.brand,
-            p.model,
-            p.category,
-            p.description,
-            ...(p.tags || []),
-            ...(p.useCases || []),
-            ...Object.values(p.specifications || {}).flat(),
-          ]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          return haystack.includes(q);
-        });
-      }
+      const parsed = parseQuery(filters.search);
+      list = list.filter((p) => matchesSearch(p, parsed));
     }
 
     return list;

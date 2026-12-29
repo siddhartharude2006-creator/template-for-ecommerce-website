@@ -1,0 +1,58 @@
+/**
+ * Behaviour under test: everyday searches find the laptops the shop has,
+ * prices in words are understood, and a search with no result still offers something.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { closestMatches, matchesSearch, parseQuery } from '../../services/search.js';
+
+const catalog = fs
+  .readdirSync('product-data')
+  .filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(fs.readFileSync(`product-data/${f}`, 'utf8')));
+const find = (q) => catalog.filter((p) => matchesSearch(p, parseQuery(q))).map((p) => p.slug);
+
+test('everyday searches find stock', () => {
+  for (const q of ['dell i5', 'hp laptop', 'dell laptops', 'dell 16gb', '512gb ssd', '16 GB', 'core i5', 'windows 11', 'ryzen 5']) {
+    assert.ok(find(q).length, `"${q}" found nothing`);
+  }
+  assert.ok(find('dell i5').every((slug) => slug.startsWith('dell-')));
+});
+
+test('a size matches whole numbers only, and a short word only at the start of a word', () => {
+  const ram = (value) => ({ name: 'X', price: 1, specifications: { ram: value } });
+  assert.equal(matchesSearch(ram('128 GB'), parseQuery('8gb')), false);
+  assert.equal(matchesSearch(ram('8GB DDR4'), parseQuery('8 gb')), true);
+  assert.equal(matchesSearch({ name: 'Sharp', price: 1 }, parseQuery('hp')), false);
+});
+
+test('a price in words becomes a price limit', () => {
+  assert.deepEqual(parseQuery('laptops under 30k'), { maxPrice: 30000, words: ['laptop'] });
+  assert.deepEqual(parseQuery('dell below ₹25,000'), { maxPrice: 25000, words: ['dell'] });
+  assert.deepEqual(parseQuery('above rs. 40000'), { minPrice: 40000, words: [] });
+  assert.equal(parseQuery('under 15 inch').maxPrice, undefined);
+  assert.equal(parseQuery('over 512 gb').minPrice, undefined);
+  const cheap = find('laptop under 25000');
+  assert.ok(cheap.length);
+  assert.ok(cheap.every((slug) => catalog.find((p) => p.slug === slug).price <= 25000));
+});
+
+test('long input is cut down and regex characters are harmless', () => {
+  assert.equal(parseQuery('one two three four five six seven eight').words.length, 6);
+  assert.doesNotThrow(() => find('(((.*+ [ \\'));
+});
+
+test('a search with no result offers the closest products', () => {
+  assert.deepEqual(find('lenovo i9'), []);
+  assert.ok(closestMatches(catalog, 'lenovo i9').every((p) => p.brand === 'Lenovo'));
+  const none = closestMatches(catalog, 'laptop under 1000');
+  assert.ok(none.length);
+  assert.equal(none[0].price, Math.min(...catalog.filter((p) => p.category === 'laptop').map((p) => p.price)));
+  assert.equal(closestMatches(catalog, 'zzzz').length, 4);
+});
+
+test('the API reads a search the same way as the website', () => {
+  const normalize = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(normalize('server/src/search.js'), normalize('services/search.js'));
+});
