@@ -16,9 +16,11 @@ export function openProductFormModal(existingProduct = null, onSaved) {
   const specs = existingProduct?.specifications || {};
   const isCustomAccessoryType =
     Boolean(specs.type) && !ACCESSORY_TYPES.includes(specs.type);
+  // An existing product without a type keeps none, rather than getting the first in the list.
+  const unset = isEdit && !specs.type;
   const selectedAccessoryOption = isCustomAccessoryType
     ? '__custom__'
-    : specs.type || ACCESSORY_TYPES[0];
+    : specs.type || (unset ? '' : ACCESSORY_TYPES[0]);
   const useCases = new Set(existingProduct?.useCases || []);
 
   const { dialog, close } = openModal({
@@ -111,6 +113,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
             <div class="c-admin-field">
               <label class="c-admin-field__label" for="pf-accessory-type">Accessory Type</label>
               <select id="pf-accessory-type" name="accessoryType" class="c-admin-field__select">
+                ${unset ? '<option value="" selected>Not set</option>' : ''}
                 ${ACCESSORY_TYPES.map((t) => `<option value="${escapeHtml(t)}" ${selectedAccessoryOption === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}
                 <option value="__custom__" ${selectedAccessoryOption === '__custom__' ? 'selected' : ''}>Other (Enter manually)</option>
               </select>
@@ -145,6 +148,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
             <div class="c-admin-field">
               <label class="c-admin-field__label">Service Type</label>
               <select name="serviceType" class="c-admin-field__select">
+                ${unset ? '<option value="" selected>Not set</option>' : ''}
                 ${SERVICE_TYPES.map((t) => `<option value="${escapeHtml(t)}" ${specs.type === t ? 'selected' : ''}>${t}</option>`).join('')}
               </select>
             </div>
@@ -208,6 +212,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
         if (!accTypeSelect || !accCustomInput) return;
         const isCustom = accTypeSelect.value === '__custom__';
         accCustomInput.hidden = !isCustom;
+        if (!isCustom) errors.clear();
         if (isCustom && !accCustomInput.value.trim()) {
           accCustomInput.focus();
         }
@@ -316,6 +321,7 @@ export function openProductFormModal(existingProduct = null, onSaved) {
             currency: 'INR',
             stock: 999,
             specifications: {
+              ...(existingProduct?.specifications || {}),
               type: fd.get('serviceType'),
               duration: String(fd.get('service_duration') || '').trim(),
               description: String(fd.get('description') || '').trim(),

@@ -320,6 +320,8 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   border-radius: var(--radius-full);
   font-size: var(--font-size-sm);
   cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .c-chip:hover { background: var(--color-neutral-100); }

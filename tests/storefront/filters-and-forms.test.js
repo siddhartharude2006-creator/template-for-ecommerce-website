@@ -48,6 +48,12 @@ test('each filter in force has its own label', () => {
   assert.deepEqual(labels.map((l) => [l.key, l.label]), [['brand', 'Dell'], ['maxPrice', 'Under ₹35,000'], ['useCases', 'For Coding']]);
 });
 
+test('a price in the address that is not a number is no limit', (t) => {
+  globalThis.window = { location: { search: '?maxPrice=abc&minPrice=' } };
+  t.after(() => delete globalThis.window);
+  assert.deepEqual(activeFilterLabels(filters.parseUrlParams()), []);
+});
+
 test('form problems say what to change', () => {
   assert.equal(phoneProblem('+91 98765 43210'), null);
   assert.equal(phoneProblem('09876543210'), null);
@@ -151,6 +157,13 @@ test('a problem is shown next to its field, tied to it, and goes once the field 
   assert.equal(phone.attributes['aria-invalid'], undefined);
   assert.equal(phone.attributes['aria-describedby'], undefined);
   assert.equal(errors.check(), true);
+
+  // Putting one field right clears the message another field had because of it.
+  const match = watchFields(form, { name: (v) => (v === phone.value ? null : 'No match.') });
+  match.check();
+  phone.value = name.value;
+  form.listeners.input.forEach((fn) => fn({ target: phone }));
+  assert.equal(name.attributes['aria-invalid'], undefined);
 });
 
 test('messages go into live regions, errors apart, and into an open dialog', (t) => {

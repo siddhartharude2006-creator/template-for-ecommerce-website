@@ -176,8 +176,9 @@ export const filters = {
     const maxRaw = params.get('maxPrice');
     return {
       brand: params.get('brand') || undefined,
-      minPrice: minRaw !== null && minRaw !== '' ? parseFloat(minRaw) : undefined,
-      maxPrice: maxRaw !== null && maxRaw !== '' ? parseFloat(maxRaw) : undefined,
+      // Anything that isn't a number is no limit at all.
+      minPrice: Number.isFinite(parseFloat(minRaw)) ? parseFloat(minRaw) : undefined,
+      maxPrice: Number.isFinite(parseFloat(maxRaw)) ? parseFloat(maxRaw) : undefined,
       condition: params.get('condition') || undefined,
       useCase: params.get('useCase') || undefined,
       useCases: params.getAll('useCase[]'),

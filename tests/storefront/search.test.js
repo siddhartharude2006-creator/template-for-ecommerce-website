@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { closestMatches, matchesSearch, parseQuery } from '../../services/search.js';
+import { closestMatches, matchesSearch, parseQuery, preferLaptops } from '../../services/search.js';
 
 const catalog = fs
   .readdirSync('product-data')
@@ -38,6 +38,47 @@ test('a price in words becomes a price limit', () => {
   assert.ok(cheap.every((slug) => catalog.find((p) => p.slug === slug).price <= 25000));
 });
 
+test('describing words, and words about the sale, do not hide stock', () => {
+  for (const [typed, same] of [['8gb ram', '8gb'], ['ram 8 gb', '8gb'], ['i5 processor', 'i5'], ['used laptop', 'laptop'], ['second hand laptops', 'laptop'], ['best notebook under 30k', 'laptop under 30k']]) {
+    assert.ok(find(typed).length, typed);
+    assert.deepEqual(find(typed), find(same), typed);
+  }
+  assert.ok(find('accessories').length);
+  assert.ok(find('thunderbolt').length);
+  assert.ok(find('14 inch laptop').length > 1);
+  assert.deepEqual(find('14 inch'), find('14"'));
+  assert.ok(find('15.6 inch').length > 1);
+  assert.ok(find('dell i5,16gb').length);
+});
+
+test('the ways prices are written in India', () => {
+  const price = (q) => {
+    const { minPrice, maxPrice } = parseQuery(q);
+    return [minPrice, maxPrice];
+  };
+  assert.deepEqual(price('under 1 lakh'), [undefined, 100000]);
+  assert.deepEqual(price('under 1.5 lakh'), [undefined, 150000]);
+  assert.deepEqual(price('under 1,00,000'), [undefined, 100000]);
+  assert.deepEqual(price('laptop under 30000 rupees'), [undefined, 30000]);
+  assert.deepEqual(price('between 20k and 30k'), [20000, 30000]);
+  assert.deepEqual(price('from 20 to 30k'), [20000, 30000]);
+  assert.deepEqual(price('30k laptop'), [undefined, 30000]);
+  assert.deepEqual(parseQuery('laptop under 30000 rupees').words, ['laptop']);
+});
+
+test('signs or another script are not a request for everything', () => {
+  assert.deepEqual(find('!!!'), []);
+  assert.deepEqual(find('लैपटॉप'), []);
+  assert.equal(find('').length, catalog.length);
+});
+
+test('asking for a laptop shows laptops, not the things that go with them', () => {
+  const show = (q) => preferLaptops(catalog.filter((p) => matchesSearch(p, parseQuery(q))), q);
+  assert.ok(show('laptop under 30k').every((p) => p.category === 'laptop'));
+  assert.equal(show('under 30k')[0].category, 'laptop');
+  assert.ok(show('laptop bag').some((p) => p.slug === 'laptop-backpack-15'));
+});
+
 test('long input is cut down and regex characters are harmless', () => {
   assert.equal(parseQuery('one two three four five six seven eight').words.length, 6);
   assert.doesNotThrow(() => find('(((.*+ [ \\'));
@@ -50,6 +91,7 @@ test('a search with no result offers the closest products', () => {
   assert.ok(none.length);
   assert.equal(none[0].price, Math.min(...catalog.filter((p) => p.category === 'laptop').map((p) => p.price)));
   assert.equal(closestMatches(catalog, 'zzzz').length, 4);
+  assert.equal(closestMatches(catalog, 'leather laptop bag')[0].slug, 'laptop-backpack-15');
 });
 
 test('the API reads a search the same way as the website', () => {

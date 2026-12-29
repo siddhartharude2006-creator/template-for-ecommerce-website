@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { config } from './config.js';
 import { activeFilterLabels, filters, laptopFilterOptions } from './filters.js';
-import { closestMatches } from './search.js';
+import { closestMatches, preferLaptops } from './search.js';
 import { watchFields } from './formErrors.js';
 import { phoneProblem, required } from './fieldChecks.js';
 import { reportProblem } from './problemReporter.js';
@@ -624,25 +624,6 @@ async function initServicesPage() {
   const servicesGrid = document.getElementById('services-grid');
   if (!servicesGrid) return;
 
-  const services = await api.getProducts({ category: 'service' });
-  servicesGrid.innerHTML = services.map(renderServiceCard).join('');
-
-  const bookService = (serviceName, focus) => {
-    const issueField = document.querySelector('#service-booking-form textarea[name="issue"]');
-    if (issueField) {
-      issueField.value = `Interested in: ${serviceName}`;
-      if (focus) issueField.focus({ preventScroll: true });
-    }
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('booking')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
-  };
-
-  servicesGrid.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-book-service]');
-    if (!btn) return;
-    bookService(btn.dataset.bookService, true);
-  });
-
   const bookingForm = document.getElementById('service-booking-form');
   if (bookingForm && bookingForm.dataset.bound !== 'true') {
     bookingForm.dataset.bound = 'true';
@@ -671,6 +652,25 @@ async function initServicesPage() {
     });
   }
 
+  const services = await api.getProducts({ category: 'service' });
+  servicesGrid.innerHTML = services.map(renderServiceCard).join('');
+
+  const bookService = (serviceName, focus) => {
+    const issueField = document.querySelector('#service-booking-form textarea[name="issue"]');
+    if (issueField) {
+      issueField.value = `Interested in: ${serviceName}`;
+      if (focus) issueField.focus({ preventScroll: true });
+    }
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById('booking')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+  };
+
+  servicesGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-book-service]');
+    if (!btn) return;
+    bookService(btn.dataset.bookService, true);
+  });
+
   const wanted = services.find((item) => item.slug === new URLSearchParams(window.location.search).get('service'));
   if (wanted) bookService(wanted.name, false);
 }
@@ -690,7 +690,7 @@ async function initSearchPage() {
     input.value = query;
   });
 
-  const results = await api.getProducts({ search: query });
+  const results = preferLaptops(await api.getProducts({ search: query }), query);
   const countEl = document.getElementById('search-count');
   if (countEl) countEl.textContent = `${results.length} ${results.length === 1 ? 'result' : 'results'}`;
   if (results.length) {

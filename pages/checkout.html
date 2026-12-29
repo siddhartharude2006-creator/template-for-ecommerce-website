@@ -405,6 +405,7 @@
       let address = null;
       if (delivering) {
         if (!(await checkPin())) {
+          pinStatus.hidden = true; // said once, by the field's own message
           return void errors.show({ pinCode: 'We do not deliver to this PIN code. Choose Store Pickup.' });
         }
         address = { pinCode, city, street };

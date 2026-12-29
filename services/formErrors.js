@@ -49,9 +49,9 @@ export function watchFields(form, checks, { errorClass = 'form-error' } = {}) {
 
   const problem = (name) => checks[name]?.(field(name).value) || null;
 
-  const recheck = (e) => {
-    const name = e.target.name;
-    if (shown.has(name)) set(name, checks[name] ? problem(name) : null);
+  // All shown ones: putting one field right can clear another's problem.
+  const recheck = () => {
+    [...shown].forEach((name) => set(name, checks[name] ? problem(name) : null));
   };
   form.addEventListener('input', recheck);
   form.addEventListener('change', recheck);
