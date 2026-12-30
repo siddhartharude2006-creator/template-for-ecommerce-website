@@ -567,3 +567,16 @@
   .c-iso-hero__rig { transform: perspective(2200px); }
   .c-iso-hero__copy { opacity: 1; transform: none; }
 }
+
+/* The warranty and discount words (services/claims.js) arrive with the stock
+   and add a line; its room is kept from the start so the banner doesn't jump. */
+.c-iso-hero__text:has([data-claim]) { min-height: 4lh; }
+@media (max-width: 359px) {
+  .c-iso-hero__text:has([data-claim]) { min-height: 5lh; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .c-iso-hero__text:has([data-claim]) { min-height: 3lh; }
+}
+@media (min-width: 1280px) {
+  .c-iso-hero__text:has([data-claim]) { min-height: 0; }
+}

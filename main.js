@@ -19,7 +19,7 @@ import './components/motion/motion.css';
 import './components/toast/toast.css';
 
 import { initComponents } from './services/components.js';
-import { initCatalog } from './services/catalog.js';
+import { initCatalog, preloadCatalog } from './services/catalog.js';
 import { formatCurrency } from './services/utils.js';
 import { whatsapp } from './services/whatsapp.js';
 import { cart } from './services/cart.js';
@@ -31,9 +31,11 @@ import { initMotion } from './services/motion.js';
 import { applySettings } from './services/config.js';
 import { applyShopBindings } from './services/shopBinding.js';
 import { apiClient, isBackendConfigured } from './services/apiClient.js';
+import { rememberPosition, restorePosition } from './services/returnPosition.js';
 import { initProblemReporter, reportProblem } from './services/problemReporter.js';
 
 initProblemReporter();
+rememberPosition();
 
 // Make utilities globally available
 window.formatCurrency = formatCurrency;
@@ -65,6 +67,8 @@ async function initApp() {
   try {
     initToasts();
 
+    // Ask for the products while the settings load, not after.
+    preloadCatalog();
     await loadLiveSettings();
     applyShopBindings();
 
@@ -80,6 +84,7 @@ async function initApp() {
 
     // Render product, accessory, service, and detail views
     await initCatalog();
+    restorePosition();
   } catch (error) {
     console.error('Failed to initialize app:', error);
     reportProblem({ error });

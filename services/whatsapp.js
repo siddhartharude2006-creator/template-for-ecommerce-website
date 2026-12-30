@@ -62,6 +62,11 @@ export const whatsapp = {
     return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
   },
 
+  /** No number: the customer picks who gets it. */
+  buildShareUrl({ text, url }) {
+    return `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
+  },
+
   // For a search the website could not answer
   buildSearchRequestUrl(query) {
     const message = `Hi, I searched your website for "${String(query).slice(0, 100)}" and did not find it. Can you help?`;

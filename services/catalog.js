@@ -148,7 +148,9 @@ function renderSpecRows(product) {
     </dl>`;
 }
 
-export function renderProductCard(product) {
+export function renderProductCard(product, index) {
+  // The first photos are on screen at once: waiting to load them delays the page.
+  const loading = index < 2 ? `loading="eager"${index === 0 ? ' fetchpriority="high"' : ''}` : 'loading="lazy"';
   const detailUrl = getDetailHref(product);
   const imgSrc = resolveProductImage(product, 'thumbnail');
   const stockBadge =
@@ -188,7 +190,7 @@ export function renderProductCard(product) {
             src="${escapeHtml(imgSrc)}"
             alt="${escapeHtml(product.name)}"
             class="c-product-card__image"
-            loading="lazy"
+            ${loading}
             width="300"
             height="225"
           >
@@ -327,7 +329,8 @@ async function initHomePage() {
       laptops = allLaptops;
     }
     const shown = laptops.slice(0, 8);
-    featuredGrid.innerHTML = shown.map(renderProductCard).join('');
+    // Below the hero, so these photos can wait.
+    featuredGrid.innerHTML = shown.map((p) => renderProductCard(p)).join('');
 
     const sectionContainer = featuredGrid.parentElement;
     if (allLaptops.length > shown.length && sectionContainer && !sectionContainer.querySelector('#view-all-laptops-cta')) {
@@ -590,6 +593,14 @@ async function initAccessoriesPage() {
     accessoryGrid.innerHTML = filtered.map(renderProductCard).join('');
   };
 
+  // Kept in the address, so Back from a product shows the same list.
+  const choose = (key, value) => {
+    filterState[key] = value || undefined;
+    const qs = filters.stringifyParams(filterState);
+    window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname);
+    render();
+  };
+
   if (filterBar) {
     const brands = [...new Set(accessories.map((a) => a.brand).filter(Boolean))].sort();
     filterBar.innerHTML = `
@@ -608,13 +619,14 @@ async function initAccessoriesPage() {
         </div>
       </div>`;
     document.getElementById('acc-filter-brand')?.addEventListener('change', (e) => {
-      filterState.brand = e.target.value || undefined;
-      render();
+      choose('brand', e.target.value);
     });
     document.getElementById('acc-sort')?.addEventListener('change', (e) => {
-      filterState.sort = e.target.value || undefined;
-      render();
+      choose('sort', e.target.value);
     });
+    const brandSelect = document.getElementById('acc-filter-brand');
+    brandSelect.value = brands.find((b) => b.toLowerCase() === filterState.brand?.toLowerCase()) || '';
+    document.getElementById('acc-sort').value = filterState.sort?.startsWith('price-') ? filterState.sort : '';
   }
 
   render();
@@ -654,6 +666,8 @@ async function initServicesPage() {
 
   const services = await api.getProducts({ category: 'service' });
   servicesGrid.innerHTML = services.map(renderServiceCard).join('');
+  // Give up the reserved room before scrolling to the form, or the target moves mid-scroll.
+  servicesGrid.removeAttribute('aria-busy');
 
   const bookService = (serviceName, focus) => {
     const issueField = document.querySelector('#service-booking-form textarea[name="issue"]');
@@ -676,6 +690,10 @@ async function initServicesPage() {
   const wanted = services.find((item) => item.slug === new URLSearchParams(window.location.search).get('service'));
   // Not while someone is filling in the form: the page must not jump under them.
   if (wanted && !bookingForm?.contains(document.activeElement)) bookService(wanted.name, false);
+  // Opened at #booking: the cards have just pushed the form further down.
+  else if (window.location.hash === '#booking' && !bookingForm?.contains(document.activeElement)) {
+    document.getElementById('booking')?.scrollIntoView({ behavior: 'instant' });
+  }
 }
 
 async function initSearchPage() {
@@ -712,7 +730,7 @@ async function initSearchPage() {
       </div>
     </div>
     ${closest.length ? '<h2 class="heading-3 m-0" style="grid-column: 1 / -1;">Closest matches</h2>' : ''}
-    ${closest.map(renderProductCard).join('')}`;
+    ${closest.map((p) => renderProductCard(p)).join('')}`;
 }
 
 function renderProductStructuredData(product, imageSrc, isLaptopDetail) {
@@ -735,16 +753,14 @@ function renderProductStructuredData(product, imageSrc, isLaptopDetail) {
 }
 
 async function initDetailPage() {
-  const isLaptopDetail = window.location.pathname.endsWith('laptop-detail.html');
-  const isAccessoryDetail = window.location.pathname.endsWith('accessory-detail.html');
-  if (!isLaptopDetail && !isAccessoryDetail) return;
+  const detail = detailRequest();
+  if (!detail) return;
+  const { isLaptop: isLaptopDetail, slug } = detail;
 
-  const params = new URLSearchParams(window.location.search);
   const mainEl = document.getElementById('main-content');
-  const slug = params.get('slug') || (isLaptopDetail ? 'hp-15s-eq2144au' : 'laptop-backpack-15');
   let product;
   try {
-    product = await api.getProduct(slug);
+    product = await (earlyProduct || api.getProduct(slug));
   } catch (err) {
     mainEl.innerHTML = `
       <section class="py-16">
@@ -787,6 +803,7 @@ async function initDetailPage() {
 
   const mainImg = document.querySelector('#product-gallery img');
   if (mainImg) {
+    mainImg.fetchPriority = 'high'; // the largest thing on the page
     mainImg.src = primarySrc;
     mainImg.alt = product.name;
   }
@@ -910,6 +927,24 @@ function promisesHtml(product, grade) {
     .join('');
 }
 
+/** Send this laptop to family or a friend: the phone's share sheet, else WhatsApp. */
+async function shareProduct(product) {
+  const share = {
+    title: product.name,
+    text: `${product.name}, ${formatInr(product.price)} at ${config.shop.name}`,
+    url: window.location.href,
+  };
+  if (navigator.share) {
+    try {
+      await navigator.share(share);
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') return; // they closed the share sheet
+    }
+  }
+  window.open(whatsapp.buildShareUrl(share), '_blank', 'noopener');
+}
+
 /**
  * Buy buttons under the price, and on phones and tablets a bar at the bottom
  * of the screen while those are scrolled away. Clicks on [data-add-to-cart],
@@ -925,8 +960,10 @@ function renderBuyButtons(product, isOutOfStock) {
     ${add('btn-lg')}
     <button type="button" class="btn btn-secondary btn-lg" data-buy-now ${isOutOfStock ? 'disabled' : ''}>Buy Now</button>
     <button type="button" class="btn btn-whatsapp" data-whatsapp-enquire="${enquiryAttr(product)}">Ask on WhatsApp</button>
-    <button type="button" class="btn btn-outline ${saved ? 'is-wishlisted' : ''}" data-wishlist-toggle="${slug}" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>`;
+    <button type="button" class="btn btn-outline ${saved ? 'is-wishlisted' : ''}" data-wishlist-toggle="${slug}" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>
+    <button type="button" class="btn btn-ghost" data-share>Share</button>`;
   buyEl.hidden = false;
+  buyEl.querySelector('[data-share]').addEventListener('click', () => shareProduct(product));
 
   buyEl.querySelector('[data-buy-now]').addEventListener('click', async () => {
     if (await cart.add(product.slug, 1)) window.location.href = '/checkout.html';
@@ -964,6 +1001,33 @@ function showLoadError(gridId) {
     </div>`;
 }
 
+/** The product the detail page shows, taken from the address. */
+function detailRequest() {
+  const path = window.location.pathname;
+  const isLaptop = path.endsWith('laptop-detail.html');
+  if (!isLaptop && !path.endsWith('accessory-detail.html')) return null;
+  const slug = new URLSearchParams(window.location.search).get('slug') || (isLaptop ? 'hp-15s-eq2144au' : 'laptop-backpack-15');
+  return { isLaptop, slug };
+}
+
+let earlyProduct;
+
+/** Start this page's product request before anything else needs waiting for. */
+export function preloadCatalog() {
+  const detail = detailRequest();
+  if (detail) {
+    earlyProduct = api.getProduct(detail.slug);
+    earlyProduct.catch(() => {}); // initDetailPage shows the error
+    return;
+  }
+  const category = document.getElementById('featured-laptops') || document.getElementById('laptop-grid')
+    ? 'laptop'
+    : document.getElementById('accessory-grid')
+      ? 'accessory'
+      : document.getElementById('services-grid') && 'service';
+  if (category) api.getProducts({ category }).catch(() => {}); // the page asks again and reports it
+}
+
 export async function initCatalog() {
   // Each part on its own: one failed request must not blank the others.
   const parts = [
@@ -973,13 +1037,21 @@ export async function initCatalog() {
     [initAccessoriesPage, 'accessory-grid'],
     [initServicesPage, 'services-grid'],
     [initSearchPage, 'search-results-grid'],
-    [initDetailPage],
+    [initDetailPage, 'product-gallery'],
   ];
-  const results = await Promise.allSettled(parts.map(([init]) => init()));
+  // aria-busy holds room for what is coming, so the page doesn't jump (global.css).
+  const results = await Promise.allSettled(
+    parts.map(([init, areaId]) =>
+      init().finally(() => {
+        if (!areaId) return;
+        for (const id of [areaId, areaId.replace(/-grid$/, '-filter-bar')]) document.getElementById(id)?.removeAttribute('aria-busy');
+      })
+    )
+  );
   results.forEach((result, i) => {
     if (result.status !== 'rejected') return;
     console.error('Could not set up part of the page:', result.reason);
     reportProblem({ error: result.reason });
-    if (parts[i][1]) showLoadError(parts[i][1]);
+    if (parts[i][1] && parts[i][1] !== 'product-gallery') showLoadError(parts[i][1]);
   });
 }

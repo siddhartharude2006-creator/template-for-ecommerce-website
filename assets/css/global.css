@@ -851,3 +851,30 @@ input, select, textarea, button {
 @media print {
   .no-print { display: none !important; }
 }
+/* Room for what JavaScript is about to add (services/catalog.js removes
+   aria-busy), so the footer and the page below don't jump as it arrives. */
+[id$='-grid'][aria-busy='true'],
+#featured-laptops[aria-busy='true'],
+#product-gallery[aria-busy='true'] { min-height: 100vh; }
+
+[id$='-grid'][aria-busy='true']::before,
+#featured-laptops[aria-busy='true']::before {
+  content: 'Loading\2026';
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-neutral-600, #4b5563);
+}
+
+/* The details column is still empty: shown once, in place, when it is filled. */
+#product-gallery[aria-busy='true'] .grid > div:last-child { visibility: hidden; }
+
+/* The filters appear above the list: their height, measured per width. */
+#laptop-filter-bar[aria-busy='true'] { min-height: 145px; }
+#accessory-filter-bar[aria-busy='true'] { min-height: 97px; }
+@media (min-width: 640px) {
+  #laptop-filter-bar[aria-busy='true'] { min-height: 100px; }
+  #accessory-filter-bar[aria-busy='true'] { min-height: 48px; }
+}
+@media (min-width: 1024px) {
+  #laptop-filter-bar[aria-busy='true'] { min-height: 246px; }
+}
