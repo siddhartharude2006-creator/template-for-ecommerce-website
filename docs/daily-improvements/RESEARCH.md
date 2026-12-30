@@ -2,6 +2,29 @@
 
 What each daily run learned, newest first: finding, source, what the shop does today, and the decision.
 
+## Day 6 — 31 December 2026 — speed
+
+Only web search worked in this run: web.dev, Baymard and the Netlify documentation could not be opened from the cloud session, so those findings rest on search summaries. Allowing `web.dev`, `docs.netlify.com` and `baymard.com` in the environment's network settings would let a later run read them.
+
+| Finding | Source | The shop before today | Verdict |
+|---|---|---|---|
+| Netlify keeps no function response unless it sends `Netlify-CDN-Cache-Control`; a redeploy clears kept copies | [Netlify: control CDN caching](https://www.netlify.com/knowledge-base/how-to-control-cdn-caching-on-netlify/) | Every photo and product list ran the function and read MongoDB (`server/src/routes/uploads.js:77`, `products.js:100`) | Done: photos for a year, lists for a minute. Not tried on a real deploy |
+| The main image should not be lazy-loaded and may be marked high priority | [Chrome: image priority](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/optimize-image-priority) | Every card photo was lazy (`services/catalog.js:174`) | Done |
+| Phone shoppers are often sent back to the top of a list after viewing a product | [Baymard: return to the same place](https://baymard.com/research-articles/return-same-place) | Confirmed in Chromium: Back from a laptop went to the top (from 5951 px to 0) | Done |
+| Buyers who pay on delivery like to ask family first; a share button makes that easy (a tool vendor's claim, not measured) | [Zoko](https://www.zoko.io/post/add-whatsapp-share-button-shopify) | No way to send a laptop to someone from its page | Done: Share |
+| Chrome can fetch the next page before the tap (speculation rules) | [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API) | Not used | Later: needs a Content-Security-Policy change for a gain of about one round trip |
+
+Measured on the production build, simulated slow 4G and a 4× slower processor, 390 px wide, median of 5 first visits. The API stand-in waits 250 ms per request; that number is an assumption, not the live site's.
+
+| Page | Layout shift | Content shown (ms) | Largest paint (ms) | Transferred (KB) |
+|---|---|---|---|---|
+| Home | 0.187 → 0.022 | 2431 → 1670 | 920 → 888 | 226 → 217 |
+| Laptop list | 0.786 → 0.000 | 1596 → 1389 | 1544 → 1232 | 155 → 146 |
+| Laptop page | 0.480 → 0.000 | 1443 → 1275 | 572 → 564 | 139 → 131 |
+
+- Preloading the two fonts on list and product pages (the plan from the backlog) made first paint about 0.24 s later, so it was left out.
+- Splitting the code further by page (checklist point 3) was not done: the main script is now 40.7 KB compressed (was 49.2 KB) and is downloaded once. Page code is mostly one file, `services/catalog.js`, so splitting it would save a few KB on a first visit.
+
 ## Day 5 — 30 December 2026 — messages, forms, filters and search
 
 Line numbers are those before today's change.

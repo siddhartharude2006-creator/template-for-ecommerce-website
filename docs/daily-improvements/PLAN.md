@@ -68,6 +68,26 @@ Bigger ideas that need a decision, money, an account or real shop facts.
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
 
+### Day 6 — 31 December 2026 — speed
+
+**From the checklist**
+- Point 1, CDN: the server now lets Netlify's CDN keep uploaded photos for a year and product lists for a minute, so fewer visits wait for the database. A price or stock change can take a minute to show in lists; product pages, cart checks, orders and the admin stay live.
+- Point 3, code split by page: the built-in catalogue is no longer downloaded by the live site (main script 49.2 → 40.7 KB compressed). Splitting page by page was not worth it (see `RESEARCH.md`).
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- Back from a laptop, or a reload, returns to the same place in the list; accessory sorting and brand are kept too.
+- "Share" on each product page, to send a laptop to family or a friend.
+
+**From the backlog:** the homepage asks for the laptops once instead of four times; space is kept while products load, so pages no longer jump; the first photos in a list load first.
+
+**Measured** (simulated slow phone, stand-in server): layout shift on the laptop list 0.79 → 0, on a laptop page 0.48 → 0, homepage 0.19 → 0.02; homepage products appear about 0.75 s sooner.
+
+**Checked:** 113 root and 137 server tests (20 more need a database and were skipped); lint; both builds; the function bundle; Chromium at 375, 768 and 1440 px, with and without the API. Independent QA found that "Book Service" scrolled past the booking form, plus smaller problems. These were fixed and replayed in the browser; QA did not review the fixes.
+
+**Not checked:** the live site; the CDN headers on a real Netlify deploy (please open a deploy preview and check that laptops and accessories show their own lists); the phone's own share sheet; Safari and Firefox. Netlify's documentation could not be opened from the cloud session. In the site without the API only, an empty filter result or a missing product now shifts the footer once.
+
+**Owner:** nothing is required.
+
 ### Day 5 — 30 December 2026 — messages, forms, filters and search
 
 **From the checklist**
