@@ -13,8 +13,8 @@ Today, adding a product means: fill in the admin form → a JSON file is
 saved locally or downloaded → you (the developer) copy it into
 `product-data/` → rebuild → redeploy. With this backend running and
 configured, the same admin form instead writes straight into MongoDB, and
-the change is live immediately — no rebuild, no redeploy, no developer in
-the loop.
+the change is live within a minute (see Caching) — no rebuild, no redeploy,
+no developer in the loop.
 
 ## Setup
 
@@ -175,6 +175,14 @@ Set these in Netlify (Site configuration → Environment variables), never in th
 | `ADMIN_TOTP_SECRET` | optional: turns on two-step sign-in (see above) |
 
 Then set `VITE_API_BASE_URL` to the site's own address (for example `https://your-site.netlify.app`) and redeploy. Login and order limits are stored in MongoDB (`ratelimits`, auto-expiring), as is the 30-day sign-in history (`signins`), because serverless instances don't share memory. `npm start` here still works for running the API on any normal Node host.
+
+## Caching
+
+Netlify's CDN keeps a response from the function only when it sends `Netlify-CDN-Cache-Control`:
+
+- Uploaded photos: a year. A new photo gets a new address.
+- `GET /api/products`: a minute, one copy per query string. So a price or stock change can take a minute to show in lists. Product pages, cart checks and orders are never kept, and the admin asks with `?fresh=1`.
+- Everything else is not kept. A deploy clears the kept copies.
 
 ## Orders
 

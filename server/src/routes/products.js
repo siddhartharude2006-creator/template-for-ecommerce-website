@@ -115,7 +115,14 @@ export function createProductsRouter(repository, { requireAdmin }) {
   // GET /api/products?category=laptop&brand=Dell&minPrice=...&search=...
   router.get('/', async (req, res, next) => {
     try {
-      const products = await repository.list(parseListFilters(req.query));
+      // `fresh` is how the admin panel asks for a list the CDN has not kept.
+      const { fresh, ...query } = req.query;
+      const products = await repository.list(parseListFilters(query));
+      // Netlify's CDN may answer the next visitors for a minute; browsers always
+      // ask. Orders re-check price and stock, so a minute-old list can't oversell.
+      // Not for other origins: their CORS header must not be served to others.
+      res.set('Cache-Control', 'public, max-age=0, must-revalidate');
+      if (fresh === undefined && !req.get('Origin')) res.set({ 'Netlify-CDN-Cache-Control': 'public, max-age=60', 'Netlify-Vary': 'query,header=Origin' }); // one copy per filter and origin
       res.json(products);
     } catch (err) {
       if (err.status === 400) return res.status(400).json({ error: err.message });

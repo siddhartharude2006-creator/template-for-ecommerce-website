@@ -48,6 +48,9 @@ export function createUploadsRouter(uploadRepository, { requireAdmin }) {
       res.set({
         'Content-Type': file.contentType,
         'Cache-Control': 'public, max-age=31536000, immutable',
+        // Without this Netlify runs the function and reads the database for
+        // every new visitor. "durable" shares one copy between its regions.
+        'Netlify-CDN-Cache-Control': 'public, durable, max-age=31536000, immutable',
         'Cross-Origin-Resource-Policy': 'cross-origin',
         'X-Content-Type-Options': 'nosniff',
       });
