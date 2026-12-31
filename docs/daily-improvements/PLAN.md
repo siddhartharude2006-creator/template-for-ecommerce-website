@@ -68,6 +68,25 @@ Bigger ideas that need a decision, money, an account or real shop facts.
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
 
+### Day 7 — 1 January 2027 — keyboard, screen readers, dark mode
+
+**From the checklist**
+- Point 5, dark mode: the storefront follows the phone's setting, with a "Colour theme" switch (Phone setting, Light, Dark) in the footer and the phone menu. Admin screens keep their light design.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- Windows contrast themes: focus outlines, button edges and the selected item stay visible.
+- The WhatsApp button and other fixed bars no longer sit over the control the keyboard is on.
+
+**From the backlog:** all six accessibility items: the phone menu keeps the keyboard inside and no longer freezes the page after rotating; the cart keeps your place and says the new total; a Pause button for moving slides and ticker; product cards are clickable as a whole and their buttons say which laptop; filter results are announced.
+
+**Also:** form field borders are darker (admin forms too), so fields are easier to see; the search hint text is readable.
+
+**Checked:** 133 root and 137 server tests (20 more need a database and were skipped); lint; both builds; the function bundle. Chromium with the built site and a stand-in API: contrast of text on 20 pages in both themes, keyboard flows, ordering. Independent QA found four problems, one of them new text printing over the phone number on receipts; all four were fixed and replayed in the browser. QA did not review the fixes.
+
+**Not checked:** the live site, real phones, Safari, Firefox, a real screen reader, real Windows contrast themes, and a paper printout.
+
+**Owner:** nothing is required.
+
 ### Day 6 — 31 December 2026 — speed
 
 **From the checklist**
