@@ -15,7 +15,7 @@
   <main id="main-content" class="py-12">
     <div class="container max-w-4xl space-y-8">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="heading-2 m-0">Customer Account &amp; Orders</h1>
+        <h1 class="heading-2 m-0" tabindex="-1">Customer Account &amp; Orders</h1>
         <button type="button" id="acc-logout-btn" class="btn btn-outline btn-sm" hidden>Sign Out</button>
       </div>
 
@@ -199,6 +199,7 @@
         showToast('Signed in successfully!', 'success');
         e.target.reset();
         render();
+        document.querySelector('h1').focus(); // the form or button used is now hidden
       } catch (err) {
         errEl.textContent = err.message;
         errEl.hidden = false;
@@ -221,6 +222,7 @@
         showToast('Account created & signed in!', 'success');
         e.target.reset();
         render();
+        document.querySelector('h1').focus(); // the form or button used is now hidden
       } catch (err) {
         errEl.textContent = err.message;
         errEl.hidden = false;
@@ -249,6 +251,7 @@
       customerAuth.logout();
       showToast('Signed out.', 'info');
       render();
+      document.querySelector('h1').focus(); // the form or button used is now hidden
     });
 
     render();

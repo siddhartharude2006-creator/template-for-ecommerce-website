@@ -54,8 +54,7 @@
   object-fit: cover;
 }
 
-.c-product-card__badges,
-.c-product-card__price-wrapper { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.c-product-card__badges { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* Touch screens: no pointer tilt, so no 3D layer per card, and cards below
    the fold are not laid out or painted until they come near the screen */
@@ -70,10 +69,9 @@
 /* Real depth for mouse users: layers separate while the card tilts */
 @media (hover: hover) and (pointer: fine) {
   /* Only the hovered card gets a 3D context: idle cards stay flat, crisp and cheap */
+  /* Not the content below: a 3D context there would trap the title link's cover */
   .c-product-card:hover,
-  .c-product-card:hover .c-product-card__image-wrapper,
-  .c-product-card:hover .c-product-card__content,
-  .c-product-card:hover .c-product-card__footer { transform-style: preserve-3d; }
+  .c-product-card:hover .c-product-card__image-wrapper { transform-style: preserve-3d; }
 
   .c-product-card:hover {
     z-index: 2;
@@ -82,7 +80,6 @@
   .c-product-card:hover::before { opacity: 1; }
   .c-product-card.is-tilting .c-product-card__image-link { transform: translateZ(46px) translateY(-4px); }
   .c-product-card.is-tilting .c-product-card__badges { transform: translateZ(62px); }
-  .c-product-card.is-tilting .c-product-card__price-wrapper { transform: translateZ(26px); }
 }
 
 /* Badges */
@@ -95,6 +92,7 @@
   flex-wrap: wrap;
   gap: var(--space-1);
   z-index: 1;
+  pointer-events: none;
 }
 
 .c-product-card__badges .c-badge { box-shadow: 0 2px 0 rgb(11 29 58 / 0.35); }
@@ -201,6 +199,17 @@
 .c-product-card__title-link:hover {
   text-decoration: underline;
 }
+
+/* The title link covers the whole card; the buttons sit above it. */
+.c-product-card__title-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+}
+.c-product-card__title-link:focus-visible { outline: none; }
+/* Inside the card: cards off-screen clip whatever is drawn outside them */
+.c-product-card__title-link:focus-visible::after { outline: 3px solid var(--color-primary); outline-offset: -3px; }
 
 .c-product-card__description {
   margin-bottom: var(--space-3);
@@ -326,6 +335,8 @@
   gap: var(--space-2);
 }
 
+.c-product-card__actions { position: relative; z-index: 1; }
+
 .c-product-card__actions .c-btn {
   width: 100%;
   padding: var(--space-2) var(--space-2);
@@ -353,19 +364,12 @@
   .c-product-card__details { display: none; } /* the photo and the name open the same page */
 }
 
-/* Focus state for keyboard navigation */
-.c-product-card:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .c-product-card,
   .c-product-card::before,
   .c-product-card__image-link,
-  .c-product-card__badges,
-  .c-product-card__price-wrapper {
+  .c-product-card__badges {
     transition: none;
   }
   .c-product-card:hover {

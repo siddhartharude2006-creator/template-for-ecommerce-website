@@ -15,7 +15,7 @@
   <main id="main-content" class="py-12 c-page hue-people">
     <div class="container">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 class="heading-2 m-0">Saved Wishlist (<span id="wishlist-count">0</span>)</h1>
+        <h1 class="heading-2 m-0" tabindex="-1">Saved Wishlist (<span id="wishlist-count">0</span>)</h1>
         <button type="button" id="wishlist-clear-btn" class="btn btn-outline btn-sm" hidden>Clear Wishlist</button>
       </div>
 
@@ -45,6 +45,15 @@
     const clearBtn = document.getElementById('wishlist-clear-btn');
 
     async function renderWishlist() {
+      // Where the keyboard was, before the cards are replaced.
+      const focused = document.activeElement;
+      const at = [...grid.children].findIndex((card) => card.contains(focused));
+      const hadFocus = at >= 0 || focused === clearBtn;
+      const restoreFocus = () => {
+        if (!hadFocus) return;
+        const next = grid.children[Math.min(Math.max(at, 0), grid.children.length - 1)];
+        (next?.querySelector('[data-wishlist-toggle]') || document.querySelector('h1')).focus();
+      };
       const slugs = wishlist.getAll();
       const all = await api.getProducts();
       const items = slugs.map((s) => all.find((p) => p.slug === s)).filter(Boolean);
@@ -55,11 +64,13 @@
       if (!items.length) {
         emptyEl.hidden = false;
         grid.innerHTML = '';
+        restoreFocus();
         return;
       }
 
       emptyEl.hidden = true;
       grid.innerHTML = items.map(renderProductCard).join('');
+      restoreFocus();
     }
 
     clearBtn?.addEventListener('click', () => {

@@ -455,14 +455,36 @@
 }
 
 /* ---------- Slide dots ---------- */
-.c-iso-hero__dots {
+.c-iso-hero__controls {
   position: relative;
   z-index: 3;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 1.25rem;
   padding: 0.75rem 0 1.5rem;
 }
+.c-iso-hero__dots { display: flex; gap: 1.25rem; }
+.c-iso-hero__pause {
+  min-width: 4.5rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primary);
+  border: 2px solid #fff;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.c-iso-hero__pause:focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; }
+
+/* Paused by the visitor: nothing keeps moving */
+.is-motion-paused [data-fx-loop],
+.is-motion-paused [data-fx-loop] *,
+.is-motion-paused .c-ticker__track,
+.is-motion-paused .c-iso-hero__bob { animation-play-state: paused !important; }
 .c-iso-hero__dot {
   width: 44px;
   height: 44px;
@@ -537,7 +559,7 @@
     margin: 1rem 0 2.5rem;
   }
   .c-iso-hero__wash { background: linear-gradient(105deg, #0B1D3A 0%, #0B1D3A 44%, var(--w-deep) 64%, var(--w) 90%); }
-  .c-iso-hero__dots {
+  .c-iso-hero__controls {
     position: absolute;
     left: 0;
     right: 0;
@@ -558,6 +580,7 @@
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .c-iso-hero .c-iso-hero__pause { display: none; } /* nothing moves */
   .c-iso-hero *,
   .c-iso-hero *::before,
   .c-iso-hero *::after {

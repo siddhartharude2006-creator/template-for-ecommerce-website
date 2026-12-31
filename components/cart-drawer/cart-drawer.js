@@ -17,6 +17,9 @@ export function initCartDrawer(root = document) {
   const closeEls = drawer.querySelectorAll('[data-cart-close]');
   const list = drawer.querySelector('[data-cart-items]');
   const empty = drawer.querySelector('[data-cart-empty]');
+  const title = drawer.querySelector('#cart-drawer-title');
+  const statusEl = drawer.querySelector('[data-cart-status]');
+  let lastSummary = '';
   const summarySection = drawer.querySelector('[data-cart-summary]');
   const subtotalEl = drawer.querySelector('[data-subtotal]');
   const deliveryEl = drawer.querySelector('[data-delivery]');
@@ -78,14 +81,53 @@ export function initCartDrawer(root = document) {
     document.body.style.overflow = '';
   });
 
+  /** Which row control has the focus, so it can be found again after a rebuild. */
+  function focusedControl() {
+    const el = list.ownerDocument.activeElement;
+    const row = el?.closest?.('.c-cart-drawer__item');
+    if (!row || !list.contains(row)) return null;
+    const index = [...list.querySelectorAll('.c-cart-drawer__item')].indexOf(row);
+    const selector = el.dataset.action
+      ? `[data-action="${el.dataset.action}"]`
+      : el.tagName === 'INPUT' ? '.c-cart-drawer__qty-input' : '.c-cart-drawer__item-remove';
+    return { slug: row.dataset.slug, index, selector };
+  }
+
+  function restoreFocus(was) {
+    if (!was) return;
+    const rows = [...list.querySelectorAll('.c-cart-drawer__item')];
+    const same = rows.find((row) => row.dataset.slug === was.slug);
+    const target = same
+      ? same.querySelector(was.selector)
+      : rows[Math.min(was.index, rows.length - 1)]?.querySelector('.c-cart-drawer__item-remove');
+    (target || title)?.focus();
+  }
+
+  /** Say the new count and total once it changes while the drawer is open. */
+  function announce(items) {
+    const count = items.reduce((sum, item) => sum + (item.qty || item.quantity || 1), 0);
+    const subtotal = items.reduce((sum, item) => sum + Number(item.price || 0) * (item.qty || item.quantity || 1), 0);
+    const summary = count
+      ? `${count} ${count === 1 ? 'item' : 'items'} in cart, subtotal ₹${subtotal.toLocaleString('en-IN')}`
+      : 'Your cart is empty';
+    if (statusEl && drawer.open && lastSummary && summary !== lastSummary) statusEl.textContent = summary;
+    lastSummary = summary;
+  }
+
   function render() {
     if (!list || !empty) return;
     const items = cart.items || [];
+    const focused = focusedControl();
+    announce(items);
+    // A list only while it has rows: the empty message is not a list item.
+    if (items.length) list.setAttribute('role', 'list');
+    else list.removeAttribute('role');
 
     if (items.length === 0) {
       empty.hidden = false;
       if (summarySection) summarySection.hidden = true;
       list.querySelectorAll('.c-cart-drawer__item').forEach((n) => n.remove());
+      restoreFocus(focused);
       return;
     }
 
@@ -103,16 +145,18 @@ export function initCartDrawer(root = document) {
       const li = document.createElement('div');
       li.className = 'c-cart-drawer__item';
       li.dataset.slug = slug;
+      li.setAttribute('role', 'listitem');
+      const name = escapeHtml(item.name || slug);
       const maxAttr = Number(item.maxStock || MAX_QTY_PER_ITEM);
       li.innerHTML = `
-        <img class="c-cart-drawer__item-image" src="${escapeHtml(item.image || '/assets/images/placeholder-laptop.svg')}" alt="${escapeHtml(item.name || slug)}" loading="lazy" width="64" height="48">
+        <img class="c-cart-drawer__item-image" src="${escapeHtml(item.image || '/assets/images/placeholder-laptop.svg')}" alt="" loading="lazy" width="64" height="48">
         <div class="c-cart-drawer__item-info">
           <p class="c-cart-drawer__item-name">${escapeHtml(item.name || slug)}</p>
           <p class="c-cart-drawer__item-price">₹${price.toLocaleString('en-IN')}</p>
           <div class="c-cart-drawer__item-qty">
-            <button type="button" class="c-cart-drawer__qty-btn" data-action="decrease" data-slug="${escapeHtml(slug)}" aria-label="Decrease quantity">−</button>
-            <input type="number" class="c-cart-drawer__qty-input" value="${qty}" min="1" max="${maxAttr}" data-slug="${escapeHtml(slug)}" aria-label="Quantity">
-            <button type="button" class="c-cart-drawer__qty-btn" data-action="increase" data-slug="${escapeHtml(slug)}" aria-label="Increase quantity">+</button>
+            <button type="button" class="c-cart-drawer__qty-btn" data-action="decrease" data-slug="${escapeHtml(slug)}" aria-label="Decrease quantity of ${name}">−</button>
+            <input type="number" class="c-cart-drawer__qty-input" value="${qty}" min="1" max="${maxAttr}" data-slug="${escapeHtml(slug)}" aria-label="Quantity of ${name}">
+            <button type="button" class="c-cart-drawer__qty-btn" data-action="increase" data-slug="${escapeHtml(slug)}" aria-label="Increase quantity of ${name}">+</button>
           </div>
         </div>
         <div class="c-cart-drawer__item-end">
@@ -138,6 +182,7 @@ export function initCartDrawer(root = document) {
     if (whatsappNoticeEl) whatsappNoticeEl.hidden = !requiresHighValueConfirmation(subtotal);
 
     attachItemListeners();
+    restoreFocus(focused);
   }
 
   function attachItemListeners() {
@@ -188,7 +233,6 @@ export function initCartDrawer(root = document) {
   async function runPinCheck() {
     if (!pinMessageEl) return;
     const result = await delivery.checkPinCode(currentPinCode);
-    pinMessageEl.hidden = false;
     if (!result.valid) {
       pinMessageEl.className = 'c-cart-drawer__pin-message c-cart-drawer__pin-message--error';
       pinMessageEl.textContent = result.message;
@@ -208,7 +252,7 @@ export function initCartDrawer(root = document) {
       currentPinCode = pinCodeInput.value.replace(/\D/g, '').slice(0, 6);
       pinCodeInput.value = currentPinCode;
       localStorage.setItem('laptop-shop-delivery-pin', currentPinCode);
-      if (pinMessageEl) pinMessageEl.hidden = true;
+      if (pinMessageEl) pinMessageEl.textContent = '';
     });
     pinCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {

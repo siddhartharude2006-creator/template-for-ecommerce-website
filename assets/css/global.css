@@ -256,9 +256,24 @@ ul, ol {
   outline-offset: 2px;
 }
 
+/* Windows contrast themes drop backgrounds and shadows: give controls an edge
+   and mark what is selected. :root outweighs the component files. */
+@media (forced-colors: active) {
+  :root :is(.btn, .c-btn, .c-button, .c-cart-drawer, .c-cart-drawer__qty-btn, .c-cart-drawer__item-remove,
+    .c-iso-hero__cta, .c-iso-hero__pause, .c-toast, .c-whatsapp-fab, .c-header__cart-count, .c-header__wishlist-count) {
+    border: 1px solid CanvasText;
+  }
+  :root .c-header__nav-link[aria-current='page'],
+  :root .c-header__mobile-nav-link[aria-current='page'],
+  :root .c-iso-hero__nav a.is-current { text-decoration: underline; text-decoration-thickness: 3px; }
+  :root .c-iso-hero__dot[aria-selected='true']::before { background: Highlight; border-color: Highlight; }
+  :root .c-stage .thumb[aria-pressed='true'] { border: 4px solid Highlight; }
+  :root .c-whatsapp-fab__icon { color: LinkText; } /* its white would vanish into the white circle */
+}
+
 /* Skip Link for Keyboard Navigation */
 .skip-link {
-  position: absolute;
+  position: fixed; /* stays on screen however far the page is scrolled */
   top: -100%;
   left: var(--space-4);
   background: var(--color-primary);
@@ -735,7 +750,7 @@ input, select, textarea, button {
 }
 
 .form-input:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in Windows contrast themes, where box-shadow does not */
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-light);
 }

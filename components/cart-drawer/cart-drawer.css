@@ -175,6 +175,9 @@
   color: var(--color-primary);
 }
 
+/* Inside the box, which clips anything drawn around these */
+.c-cart-drawer__item-qty :focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+
 .c-cart-drawer__item-end {
   display: flex;
   flex-direction: column;
@@ -368,7 +371,7 @@
 }
 
 .c-cart-drawer__pin-input-field:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in Windows contrast themes */
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-light);
 }
@@ -378,6 +381,8 @@
   font-size: var(--font-size-xs);
   color: var(--color-error);
 }
+
+.c-cart-drawer__pin-message:empty { margin: 0; }
 
 .c-cart-drawer__pin-message--ok {
   color: #047857;

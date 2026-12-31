@@ -185,7 +185,7 @@ export function renderProductCard(product, index) {
   return `
     <article class="c-product-card ${hueClass(product)}" data-product-slug="${escapeHtml(product.slug)}">
       <div class="c-product-card__image-wrapper">
-        <a href="${detailUrl}" class="c-product-card__image-link" aria-label="View ${escapeHtml(product.name)} details">
+        <a href="${detailUrl}" class="c-product-card__image-link" tabindex="-1" aria-hidden="true">
           <img
             src="${escapeHtml(imgSrc)}"
             alt="${escapeHtml(product.name)}"
@@ -231,10 +231,10 @@ export function renderProductCard(product, index) {
             ${
               isService
                 ? `<a href="${detailUrl}" class="c-btn c-btn--primary c-btn--sm c-btn--full">Book Service</a>`
-                : `<button class="c-btn c-btn--primary c-btn--sm" data-add-to-cart="${escapeHtml(product.slug)}" type="button" ${isOutOfStock ? 'disabled aria-disabled="true"' : ''}>${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</button>
-                   <button class="c-btn c-btn--outline c-btn--sm" data-whatsapp-enquire='${enquirePayload}' type="button">WhatsApp</button>
-                   <button class="c-btn c-btn--ghost c-btn--sm ${isWishlisted ? 'is-wishlisted' : ''}" data-wishlist-toggle="${escapeHtml(product.slug)}" type="button" aria-pressed="${isWishlisted}">${isWishlisted ? '♥ Saved' : '♡ Save'}</button>
-                   <a href="${detailUrl}" class="c-btn c-btn--ghost c-btn--sm c-product-card__details">Details</a>`
+                : `<button class="c-btn c-btn--primary c-btn--sm" data-add-to-cart="${escapeHtml(product.slug)}" type="button" aria-label="${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}: ${escapeHtml(product.name)}" ${isOutOfStock ? 'disabled aria-disabled="true"' : ''}>${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</button>
+                   <button class="c-btn c-btn--outline c-btn--sm" data-whatsapp-enquire='${enquirePayload}' type="button" aria-label="WhatsApp about ${escapeHtml(product.name)}">WhatsApp</button>
+                   <button class="c-btn c-btn--ghost c-btn--sm ${isWishlisted ? 'is-wishlisted' : ''}" data-wishlist-toggle="${escapeHtml(product.slug)}" type="button" aria-label="Save ${escapeHtml(product.name)}" aria-pressed="${isWishlisted}">${isWishlisted ? '♥ Saved' : '♡ Save'}</button>
+                   <a href="${detailUrl}" class="c-btn c-btn--ghost c-btn--sm c-product-card__details" aria-label="Details of ${escapeHtml(product.name)}">Details</a>`
             }
           </div>
         </div>
@@ -455,6 +455,10 @@ async function initLaptopsPage() {
       if (el) el.value = '';
     });
     render();
+    // The Clear Filters button that was pressed is now gone.
+    const heading = filterBar?.querySelector('h1');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus();
   };
 
   if (filterBar) {
@@ -586,6 +590,8 @@ async function initAccessoriesPage() {
     const filtered = filters.apply(accessories, filterState);
     const countEl = document.getElementById('accessory-count');
     if (countEl) countEl.textContent = String(filtered.length);
+    const announce = document.getElementById('accessory-count-status');
+    if (announce) announce.textContent = `${filtered.length} ${filtered.length === 1 ? 'accessory' : 'accessories'} shown`;
     if (!filtered.length) {
       accessoryGrid.innerHTML = '<div class="card p-4 text-center" style="grid-column: 1 / -1;"><p class="text-gray-600 m-0">No accessories match your filter.</p></div>';
       return;
@@ -617,7 +623,8 @@ async function initAccessoriesPage() {
             <option value="price-desc">Price: High to Low</option>
           </select>
         </div>
-      </div>`;
+      </div>
+      <p id="accessory-count-status" class="visually-hidden" role="status"></p>`;
     document.getElementById('acc-filter-brand')?.addEventListener('change', (e) => {
       choose('brand', e.target.value);
     });
@@ -960,7 +967,7 @@ function renderBuyButtons(product, isOutOfStock) {
     ${add('btn-lg')}
     <button type="button" class="btn btn-secondary btn-lg" data-buy-now ${isOutOfStock ? 'disabled' : ''}>Buy Now</button>
     <button type="button" class="btn btn-whatsapp" data-whatsapp-enquire="${enquiryAttr(product)}">Ask on WhatsApp</button>
-    <button type="button" class="btn btn-outline ${saved ? 'is-wishlisted' : ''}" data-wishlist-toggle="${slug}" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>
+    <button type="button" class="btn btn-outline ${saved ? 'is-wishlisted' : ''}" data-wishlist-toggle="${slug}" aria-label="Save ${escapeHtml(product.name)}" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>
     <button type="button" class="btn btn-ghost" data-share>Share</button>`;
   buyEl.hidden = false;
   buyEl.querySelector('[data-share]').addEventListener('click', () => shareProduct(product));

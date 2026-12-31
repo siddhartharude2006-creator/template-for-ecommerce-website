@@ -13,49 +13,35 @@ export function initHeader(root = document) {
   const menuToggle = header.querySelector('[data-component="mobile-menu-toggle"]');
   const mobileMenu = header.querySelector('.c-header__mobile-menu');
   const mobileMenuClose = header.querySelector('[data-component="mobile-menu-close"]');
-  const overlay = header.querySelector('.c-header__overlay') || createOverlay();
-
+  // A native modal dialog: the page behind is inert and Escape closes it.
   function openMenu() {
-    mobileMenu.hidden = false;
-    header.classList.add('is-menu-open'); // lifts the menu above the page overlay
-    overlay.hidden = false;
+    mobileMenu.showModal();
     document.body.style.overflow = 'hidden';
     menuToggle.setAttribute('aria-expanded', 'true');
-    const closeBtn = mobileMenu.querySelector('[data-component="mobile-menu-close"]');
-    closeBtn.focus();
   }
 
-  function closeMenu() {
-    mobileMenu.hidden = true;
-    header.classList.remove('is-menu-open');
-    overlay.hidden = true;
-    document.body.style.overflow = '';
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.focus();
-  }
-
-  function createOverlay() {
-    const overlay = document.createElement('div');
-    overlay.className = 'c-header__overlay';
-    overlay.hidden = true;
-    document.body.appendChild(overlay);
-    return overlay;
-  }
+  const closeMenu = () => mobileMenu.close();
 
   if (menuToggle && mobileMenu) {
     menuToggle.addEventListener('click', openMenu);
     mobileMenuClose?.addEventListener('click', closeMenu);
-    overlay.addEventListener('click', closeMenu);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !mobileMenu.hidden) {
-        closeMenu();
-      }
+    // A press on the dimmed page beside the panel.
+    mobileMenu.addEventListener('click', (e) => {
+      if (e.target === mobileMenu && e.clientX < mobileMenu.getBoundingClientRect().left) closeMenu();
+    });
+    mobileMenu.addEventListener('close', () => {
+      document.body.style.overflow = '';
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.focus();
+    });
+    // Wider screens have no menu to show: don't leave the page locked behind it.
+    window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+      if (e.matches && mobileMenu.open) closeMenu();
     });
   }
 
   // Mark the current section so its nav key lights up
-  header.querySelectorAll('.c-header__nav-link').forEach((link) => {
+  header.querySelectorAll('.c-header__nav-link, .c-header__mobile-nav-link:not(.btn)').forEach((link) => {
     if (link.pathname === window.location.pathname) link.setAttribute('aria-current', 'page');
   });
 

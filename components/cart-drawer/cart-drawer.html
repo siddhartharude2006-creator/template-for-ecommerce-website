@@ -5,7 +5,7 @@
 <dialog class="c-cart-drawer" data-component="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
   <div class="c-cart-drawer__panel">
     <header class="c-cart-drawer__header">
-      <h2 id="cart-drawer-title" class="c-cart-drawer__title">Shopping Cart</h2>
+      <h2 id="cart-drawer-title" class="c-cart-drawer__title" tabindex="-1">Shopping Cart</h2>
       <button class="c-btn c-btn--ghost c-btn--sm c-cart-drawer__close" data-cart-close aria-label="Close cart">
         <svg class="c-btn__icon" aria-hidden="true" width="24" height="24" viewBox="0 0 24 24">
           <path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/>
@@ -15,7 +15,7 @@
 
     <div class="c-cart-drawer__content">
       <!-- Cart Items -->
-      <div class="c-cart-drawer__items" data-cart-items role="list" aria-label="Cart items">
+      <div class="c-cart-drawer__items" data-cart-items aria-label="Cart items">
         <!-- Items injected by JS -->
         <div class="c-cart-drawer__empty" data-cart-empty>
           <svg class="c-cart-drawer__empty-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
@@ -27,6 +27,8 @@
           <a href="/laptops.html" class="c-btn c-btn--primary c-cart-drawer__continue">Continue Shopping</a>
         </div>
       </div>
+
+      <p class="visually-hidden" role="status" data-cart-status></p>
 
       <!-- Cart Summary -->
       <div class="c-cart-drawer__summary" data-cart-summary hidden>
@@ -71,7 +73,7 @@
               <input type="text" inputmode="numeric" id="delivery-pin" class="c-cart-drawer__pin-input-field" placeholder="Enter 6-digit PIN" maxlength="6" pattern="\d{6}" data-pin-code>
               <button class="c-btn c-btn--secondary c-btn--sm" data-pin-check>Check</button>
             </div>
-            <p class="c-cart-drawer__pin-message" data-pin-message hidden></p>
+            <p class="c-cart-drawer__pin-message" data-pin-message role="status"></p>
           </div>
         </div>
 

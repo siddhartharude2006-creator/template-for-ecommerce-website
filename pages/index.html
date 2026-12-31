@@ -69,6 +69,7 @@
         </div>
 
         <div class="c-iso-hero__copy">
+          <h1 class="visually-hidden">Refurbished laptops, accessories and repairs in <span data-shop="city">{{shop.city}}</span></h1>
           <nav class="c-iso-hero__nav" aria-label="Quick links" style="--i:0">
             <ul>
               <li><a href="/laptops.html" data-iso-nav="laptops">Laptops</a></li>
@@ -81,7 +82,7 @@
 
           <div class="c-iso-hero__slides" style="--i:1">
             <div class="c-iso-hero__slide is-active" id="iso-slide-1" role="tabpanel" aria-roledescription="slide" aria-label="1 of 3" data-iso-slide data-focus="laptops">
-              <h1 class="c-iso-hero__title">Refurbished<span>Laptops That Last</span></h1>
+              <h2 class="c-iso-hero__title">Refurbished<span>Laptops That Last</span></h2>
               <p class="c-iso-hero__text">Tested &amp; graded, <strong data-claim="discount">at refurbished prices</strong>, with <span data-claim="warranty">the shop warranty shown on each laptop</span>. Store pickup or local delivery.</p>
               <a href="/laptops.html" class="c-iso-hero__cta">Shop Laptops</a>
             </div>
@@ -169,10 +170,13 @@
           </div>
         </div>
 
-        <div class="c-iso-hero__dots" role="tablist" aria-label="Choose a highlight">
-          <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="true" aria-controls="iso-slide-1" aria-label="Refurbished laptops" data-iso-dot></button>
-          <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="false" aria-controls="iso-slide-2" aria-label="Accessories" tabindex="-1" data-iso-dot></button>
-          <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="false" aria-controls="iso-slide-3" aria-label="Repairs and upgrades" tabindex="-1" data-iso-dot></button>
+        <div class="c-iso-hero__controls">
+          <div class="c-iso-hero__dots" role="tablist" aria-label="Choose a highlight">
+            <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="true" aria-controls="iso-slide-1" aria-label="Refurbished laptops" data-iso-dot></button>
+            <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="false" aria-controls="iso-slide-2" aria-label="Accessories" tabindex="-1" data-iso-dot></button>
+            <button type="button" class="c-iso-hero__dot" role="tab" aria-selected="false" aria-controls="iso-slide-3" aria-label="Repairs and upgrades" tabindex="-1" data-iso-dot></button>
+          </div>
+          <button type="button" class="c-iso-hero__pause" data-iso-pause hidden>Pause</button>
         </div>
       </div>
     </section>
