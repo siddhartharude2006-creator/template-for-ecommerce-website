@@ -36,7 +36,10 @@ export function initHeader(root = document) {
     });
     // Wider screens have no menu to show: don't leave the page locked behind it.
     window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
-      if (e.matches && mobileMenu.open) closeMenu();
+      if (!e.matches || !mobileMenu.open) return;
+      closeMenu();
+      // The menu button is hidden at this width, so it can't take focus back.
+      header.querySelector('.c-header__logo')?.focus();
     });
   }
 

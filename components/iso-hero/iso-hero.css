@@ -603,3 +603,7 @@
 @media (min-width: 1280px) {
   .c-iso-hero__text:has([data-claim]) { min-height: 0; }
 }
+
+/* They sit low on the first screen, clear of the WhatsApp button: tabbing to
+   them must not scroll the page (cancels the root's scroll padding). */
+.c-iso-hero__dot, .c-iso-hero__pause { scroll-margin-bottom: -6rem; }

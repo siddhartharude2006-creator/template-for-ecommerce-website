@@ -49,9 +49,10 @@ test('the mobile menu is a modal dialog that closes when the screen gets wide', 
     close() { this.open = false; this.listeners.close(); },
     querySelector: () => close,
   });
+  const logo = element();
   const header = element({
     querySelector: (s) =>
-      ({ '[data-component="mobile-menu-toggle"]': toggle, '.c-header__mobile-menu': menu, '[data-component="mobile-menu-close"]': close })[s] || null,
+      ({ '.c-header__logo': logo, '[data-component="mobile-menu-toggle"]': toggle, '.c-header__mobile-menu': menu, '[data-component="mobile-menu-close"]': close })[s] || null,
   });
   const body = { style: {}, appendChild() {} };
   globalThis.window = { matchMedia: () => media, addEventListener() {}, location: { pathname: '/' } };
@@ -74,6 +75,7 @@ test('the mobile menu is a modal dialog that closes when the screen gets wide', 
   assert.equal(menu.open, false);
   assert.equal(body.style.overflow, '', 'the page scrolls again after rotating');
   assert.equal(toggle.attrs['aria-expanded'], 'false');
+  assert.equal(logo.focused, 1, 'focus lands on something still visible');
 
   const markup = read('components/header/header.html');
   assert.match(markup, /<dialog id="mobile-menu"/);
@@ -149,7 +151,7 @@ test('both PIN messages are live regions that are never hidden', () => {
 test('a product card has one link in the tab order for the photo and name, and named buttons', () => {
   const src = read('services/catalog.js');
   assert.match(src, /c-product-card__image-link" tabindex="-1" aria-hidden="true"/);
-  assert.match(src, /aria-label="Save \$\{escapeHtml\(product\.name\)\}" aria-pressed="\$\{isWishlisted\}"/);
+  assert.match(src, /aria-label="\$\{isWishlisted \? 'Saved' : 'Save'\} \$\{escapeHtml\(product\.name\)\}" aria-pressed="\$\{isWishlisted\}"/);
   assert.match(src, /'Add to Cart'\}: \$\{escapeHtml\(product\.name\)\}"/);
   assert.match(src, /aria-label="WhatsApp about \$\{escapeHtml\(product\.name\)\}"/);
   const css = read('components/product-card/product-card.css');
@@ -181,4 +183,11 @@ test('contrast themes still show focus, button edges and what is selected', () =
   for (const part of ['.btn,', '.c-cart-drawer__qty-btn', "[aria-current='page']", "[aria-selected='true']", "[aria-pressed='true']", '.c-whatsapp-fab__icon']) {
     assert.ok(forced.includes(part), part);
   }
+});
+
+test('the skip link never prints, and the saved button is named as it reads', () => {
+  const css = read('assets/css/global.css');
+  assert.match(css, /@media print \{\s*\.no-print, \.skip-link \{ display: none/);
+  assert.match(read('main.js'), /label\.replace\(\/\^Saved\? \/, added \? 'Saved ' : 'Save '\)/);
+  assert.match(read('components/iso-hero/iso-hero.css'), /\.c-iso-hero__dot, \.c-iso-hero__pause \{ scroll-margin-bottom: -6rem/);
 });

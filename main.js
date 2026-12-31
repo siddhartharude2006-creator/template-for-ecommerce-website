@@ -124,6 +124,9 @@ function setupGlobalListeners() {
       const slug = btn.dataset.wishlistToggle;
       const added = wishlist.toggle(slug);
       btn.setAttribute('aria-pressed', String(added));
+      // The spoken name has to contain the words on the button.
+      const label = btn.getAttribute('aria-label');
+      if (label) btn.setAttribute('aria-label', label.replace(/^Saved? /, added ? 'Saved ' : 'Save '));
       btn.classList.toggle('is-wishlisted', added);
       btn.textContent = added ? '♥ Saved' : '♡ Save';
       showToast(added ? 'Added to wishlist.' : 'Removed from wishlist.', 'info');

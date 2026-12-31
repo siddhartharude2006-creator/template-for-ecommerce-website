@@ -325,6 +325,10 @@ ul, ol {
   top: var(--space-4);
 }
 
+.skip-link:hover {
+  color: var(--color-secondary);
+}
+
 /* Selection */
 ::selection {
   background-color: var(--color-accent-light);
@@ -899,7 +903,7 @@ input, select, textarea, button {
 
 /* Print Styles */
 @media print {
-  .no-print { display: none !important; }
+  .no-print, .skip-link { display: none !important; } /* a fixed link would print over the page */
 }
 /* Room for what JavaScript is about to add (services/catalog.js removes
    aria-busy), so the footer and the page below don't jump as it arrives. */

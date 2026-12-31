@@ -233,7 +233,7 @@ export function renderProductCard(product, index) {
                 ? `<a href="${detailUrl}" class="c-btn c-btn--primary c-btn--sm c-btn--full">Book Service</a>`
                 : `<button class="c-btn c-btn--primary c-btn--sm" data-add-to-cart="${escapeHtml(product.slug)}" type="button" aria-label="${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}: ${escapeHtml(product.name)}" ${isOutOfStock ? 'disabled aria-disabled="true"' : ''}>${isOutOfStock ? 'Out of Stock' : 'Add to Cart'}</button>
                    <button class="c-btn c-btn--outline c-btn--sm" data-whatsapp-enquire='${enquirePayload}' type="button" aria-label="WhatsApp about ${escapeHtml(product.name)}">WhatsApp</button>
-                   <button class="c-btn c-btn--ghost c-btn--sm ${isWishlisted ? 'is-wishlisted' : ''}" data-wishlist-toggle="${escapeHtml(product.slug)}" type="button" aria-label="Save ${escapeHtml(product.name)}" aria-pressed="${isWishlisted}">${isWishlisted ? '♥ Saved' : '♡ Save'}</button>
+                   <button class="c-btn c-btn--ghost c-btn--sm ${isWishlisted ? 'is-wishlisted' : ''}" data-wishlist-toggle="${escapeHtml(product.slug)}" type="button" aria-label="${isWishlisted ? 'Saved' : 'Save'} ${escapeHtml(product.name)}" aria-pressed="${isWishlisted}">${isWishlisted ? '♥ Saved' : '♡ Save'}</button>
                    <a href="${detailUrl}" class="c-btn c-btn--ghost c-btn--sm c-product-card__details" aria-label="Details of ${escapeHtml(product.name)}">Details</a>`
             }
           </div>
@@ -967,7 +967,7 @@ function renderBuyButtons(product, isOutOfStock) {
     ${add('btn-lg')}
     <button type="button" class="btn btn-secondary btn-lg" data-buy-now ${isOutOfStock ? 'disabled' : ''}>Buy Now</button>
     <button type="button" class="btn btn-whatsapp" data-whatsapp-enquire="${enquiryAttr(product)}">Ask on WhatsApp</button>
-    <button type="button" class="btn btn-outline ${saved ? 'is-wishlisted' : ''}" data-wishlist-toggle="${slug}" aria-label="Save ${escapeHtml(product.name)}" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>
+    <button type="button" class="btn btn-outline ${saved ? 'is-wishlisted' : ''}" data-wishlist-toggle="${slug}" aria-label="${saved ? 'Saved' : 'Save'} ${escapeHtml(product.name)}" aria-pressed="${saved}">${saved ? '♥ Saved' : '♡ Save'}</button>
     <button type="button" class="btn btn-ghost" data-share>Share</button>`;
   buyEl.hidden = false;
   buyEl.querySelector('[data-share]').addEventListener('click', () => shareProduct(product));
