@@ -2,6 +2,18 @@
 
 What each daily run learned, newest first: finding, source, what the shop does today, and the decision.
 
+## Day 7 — 1 January 2027 — keyboard, screen readers, dark mode
+
+Searched three directions. w3.org and developer.chrome.com are outside the cloud session's allowed network domains, so findings rest on search-result summaries, not on reading those pages.
+
+| Finding | Source | Shop today | Worth doing? |
+|---|---|---|---|
+| WCAG 2.2 adds "focus not obscured": a focused control must not be hidden behind sticky bars. | [allaccessible guide](https://allaccessible.org/blog/ecommerce-accessibility-complete-guide-wcag); [WCAG 2.2 overview](https://news.designrush.com/wcag-2-2-enterprise-web-accessibility-2026) | The header is sticky (`components/header/header.css:4`); room is reserved only at the bottom, for the buy bar (`components/surface/surface.css:248`). | Yes, today. |
+| Windows contrast themes remove box-shadows and backgrounds, so focus rings and button edges made of them vanish. | [MDN forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/%40media/forced-colors); [Harvard, contrast themes](https://accessibility.huit.harvard.edu/news/2026/05/deep-dive-contrast-themes) | No `forced-colors` rule anywhere. | Yes, today. |
+| A theme switch should offer phone setting, light and dark, apply the saved choice before the page paints, and set `color-scheme` and `theme-color`. | [Chrome guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-components/dark-mode-toggle); [web.dev color-scheme](https://web.dev/color-scheme/) | No dark theme. Scripts must be files, not inline (`netlify.toml:40`). | Yes (checklist point 5). |
+| Keyboard users struggle most with menus, filters and product lists. | [Baymard](https://baymard.com/guidelines/1703-accessible-product-list-items) | Already in the backlog for today. | Yes, backlog. |
+| Refurbished buyers complain about weak batteries, loose hinges and undisclosed damage, and are told to ask for the battery cycle count. | [edify.club](https://edify.club/blog/refurbished-laptop-scams-india) (a seller's blog) | No battery information. | Already listed under Ideas for the owner (day 3). |
+
 ## Day 6 — 31 December 2026 — speed
 
 Only web search worked in this run: web.dev, Baymard and the Netlify documentation could not be opened from the cloud session, so those findings rest on search summaries. Allowing `web.dev`, `docs.netlify.com` and `baymard.com` in the environment's network settings would let a later run read them.

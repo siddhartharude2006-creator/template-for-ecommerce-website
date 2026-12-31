@@ -65,6 +65,7 @@ const EDGES = [
   ['ink', [...PAGE, ...TINTS], 3],
   ['accent-ink', [...PAGE, ...TINTS], 3],
   ['neutral-500', PAGE, 3], // theme switch in the phone menu
+  ['control-edge', PAGE, 3], // form fields
   ['#94A3B8', ['primary'], 3], // theme switch in the footer
   ['#FFC533', ['primary'], 3], // its focus ring there
 ];
@@ -80,11 +81,6 @@ for (const [theme, tokens] of [['light', lightTokens], ['dark', darkTokens]]) {
     assert.deepEqual(failures(tokens(), [...TEXT, ...EDGES]), []);
   });
 }
-
-test('dark theme: form field edges are at least 3:1', () => {
-  // The light field edge is the long-standing pale grey and is not checked here.
-  assert.deepEqual(failures(darkTokens(), [['control-edge', PAGE, 3]]), []);
-});
 
 test('the header search placeholder is readable on the field', () => {
   assert.match(read('components/header/header.css'), /\.c-header__search-input::placeholder \{ color: var\(--color-neutral-500\)/);

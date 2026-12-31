@@ -70,7 +70,7 @@
   --color-ink: var(--color-primary);            /* words and outlines on a surface */
   --color-fill: var(--color-primary);           /* navy fill under white words */
   --color-fill-hover: var(--color-primary-light);
-  --color-control-edge: #CBD5E1;
+  --color-control-edge: #64748B;
   --color-hairline-soft: rgb(11 29 58 / 0.08);
   --color-hairline: rgb(11 29 58 / 0.1);
   --color-hairline-strong: rgb(11 29 58 / 0.12);
