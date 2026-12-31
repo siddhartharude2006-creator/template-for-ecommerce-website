@@ -1,0 +1,146 @@
+/**
+ * Storefront dark theme and the theme switch (c-theme)
+ * Loaded by main.js only, so the admin panel (which shares global.css) stays
+ * light. public/theme.js sets data-theme on <html>.
+ */
+
+/* Screen only: receipts and pages print with the light colours. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-bg: #0A1120;
+    --color-surface: #131C31;
+    --color-ink: #E8EEF9;
+    --color-fill: #34508C;
+    --color-fill-hover: #3F5FA3;
+    --color-control-edge: #6F7F9F;
+    --color-hairline-soft: rgb(148 163 184 / 0.18);
+    --color-hairline: rgb(148 163 184 / 0.22);
+    --color-hairline-strong: rgb(148 163 184 / 0.28);
+
+    /* Greys run the other way: low numbers are dark fills, high are light words */
+    --color-neutral-50: #172138;
+    --color-neutral-100: #1E2942;
+    --color-neutral-200: #2A3754;
+    --color-neutral-300: #3C4A6B;
+    --color-neutral-400: #8E9DBB;
+    --color-neutral-500: #9AA8C3;
+    --color-neutral-600: #B3BFD6;
+    --color-neutral-700: #CBD5E6;
+    --color-neutral-800: #E2E8F0;
+    --color-neutral-900: #F1F5F9;
+
+    /* Green still means buying: the fill stays, words and outlines lighten */
+    --color-accent-light: #0F3B30;
+    --color-accent-ink: #34D399;
+    --color-accent-ink-hover: #6EE7B7;
+    --color-success-ink: #34D399;
+    --color-warning-ink: #FBBF24;
+    --color-error-ink: #FCA5A5;
+    --color-danger-ink: #FCA5A5;
+    --color-wa-ink: #4ADE80;
+
+    /* The four hues stay as they are; their tints darken, their words lighten.
+       The -deep shades remain the walls under the keys. */
+    --color-coral-soft: #321B1D;
+    --color-aqua-soft: #0D2A36;
+    --color-marigold-soft: #2D240F;
+    --color-pink-soft: #331828;
+    --color-coral-ink: #FF9C83;
+    --color-aqua-ink: #5FD8E8;
+    --color-marigold-ink: #FFCF55;
+    --color-pink-ink: #FF9BC0;
+
+    --color-warn-bg: #33280C;
+    --color-warn-text: #FDE68A;
+    --color-warn-edge: #B45309;
+    --color-alert-bg: #3B181C;
+    --color-alert-text: #FECACA;
+    --color-alert-edge: #B91C1C;
+    --color-ok-bg: #0F3B30;
+    --color-ok-text: #A7F3D0;
+    --color-wa-bg: #10341F;
+    --color-wa-text: #BBF7D0;
+  }
+}
+
+/* ---------- The switch: three keys, in the footer and the phone menu ---------- */
+.c-theme {
+  --theme-edge: var(--color-neutral-500);
+  --theme-text: var(--color-ink);
+  --theme-focus: var(--color-accent-ink);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.c-footer .c-theme {
+  --theme-edge: #94A3B8;
+  --theme-text: #fff;
+  --theme-focus: var(--color-marigold);
+}
+/* Without the script the choice would do nothing */
+:root:not([data-theme]) .c-theme { display: none; }
+
+.c-theme__legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--theme-text);
+}
+.c-theme__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.c-theme__option {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+}
+/* The radio covers its key: a tap, the arrow keys and screen readers all use it */
+.c-theme__option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.c-theme__option span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--theme-text);
+  border: 2px solid var(--theme-edge);
+  border-radius: 0.7rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.c-theme__option input:checked + span {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+  background: var(--color-marigold);
+  border-color: var(--color-marigold-deep);
+  box-shadow: 0 3px 0 var(--color-marigold-deep);
+}
+.c-theme__option input:focus-visible + span {
+  outline: 3px solid var(--theme-focus);
+  outline-offset: 3px;
+}
+
+/* Windows contrast themes drop backgrounds: mark the chosen key */
+@media (forced-colors: active) {
+  :root .c-theme__option input:checked + span { border: 4px solid Highlight; text-decoration: underline; }
+}
+
+@media print {
+  .c-theme { display: none; }
+}

@@ -64,4 +64,5 @@ export async function initComponents() {
   initHeader(document);
   initFooter(document);
   initCartDrawer(document);
+  window.shopTheme?.sync(); // the switches have just been (re)written
 }

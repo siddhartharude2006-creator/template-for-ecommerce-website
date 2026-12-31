@@ -135,6 +135,7 @@
 .c-footer__bottom-content {
   display: flex;
   flex-direction: column;
+  flex-wrap: wrap; /* copyright, theme switch, payment */
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);

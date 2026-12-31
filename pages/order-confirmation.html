@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
   <title>Order Confirmation — {{shop.name}}</title>
   <meta name="description" content="Your order summary and confirmation details.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -30,7 +32,7 @@
           <p class="text-sm text-gray-600 m-0">Order ID: <strong id="ord-id"></strong> · Placed on <span id="ord-date"></span></p>
         </div>
 
-        <p id="ord-earlier" class="p-4 rounded-lg text-sm m-0" style="background:#FEF3C7;color:#78350F;" role="status" hidden>Your order had already reached the shop the first time, so it was not placed again. It has the details shown here. If you changed any since, please tell the shop.</p>
+        <p id="ord-earlier" class="p-4 rounded-lg text-sm m-0" style="background:var(--color-warn-bg);color:var(--color-warn-text);" role="status" hidden>Your order had already reached the shop the first time, so it was not placed again. It has the details shown here. If you changed any since, please tell the shop.</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div class="p-4 bg-gray-50 rounded-lg">

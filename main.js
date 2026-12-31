@@ -17,6 +17,7 @@ import './components/surface/surface.css';
 import './components/keycap/keycap.css';
 import './components/motion/motion.css';
 import './components/toast/toast.css';
+import './components/theme/theme.css';
 
 import { initComponents } from './services/components.js';
 import { initCatalog, preloadCatalog } from './services/catalog.js';

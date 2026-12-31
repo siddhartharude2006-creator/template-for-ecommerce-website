@@ -50,7 +50,7 @@
 
   position: relative;
   padding: clamp(0.75rem, 2.5vw, 2.25rem) clamp(0.75rem, 3vw, 3rem) clamp(2rem, 4vw, 4rem);
-  background: linear-gradient(180deg, #fff 0%, var(--color-marigold-soft) 38%, var(--color-coral-soft) 62%, #0B1D3A 62.1%, #0B1D3A 100%);
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-marigold-soft) 38%, var(--color-coral-soft) 62%, #0B1D3A 62.1%, #0B1D3A 100%);
   overflow: hidden;
   isolation: isolate;
 }

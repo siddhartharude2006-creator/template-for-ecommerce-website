@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
   <title>Checkout — {{shop.name}}</title>
   <meta name="description" content="Complete your laptop or accessory order with Store Pickup or Local Delivery.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -16,7 +18,7 @@
     <div class="container">
       <h1 class="heading-2 mb-6">Checkout</h1>
 
-      <div id="co-notice" class="card p-4 mb-6 text-sm" style="background:#FEF3C7;color:#78350F;border-color:#F59E0B;" role="alert" hidden></div>
+      <div id="co-notice" class="card p-4 mb-6 text-sm" style="background:var(--color-warn-bg);color:var(--color-warn-text);border-color:var(--color-warn-edge);" role="alert" hidden></div>
 
       <div id="checkout-empty" class="card p-6 text-center" hidden>
         <p class="text-lg text-gray-600 mb-4">Your cart is empty. Add a laptop or accessory before checking out.</p>
@@ -92,7 +94,7 @@
             <div id="co-payment-methods" class="space-y-3"></div>
           </section>
 
-          <div id="co-error-box" class="p-4 border rounded-lg text-sm" style="background:#FEE2E2;color:#991B1B;border-color:#FCA5A5;" role="alert" hidden></div>
+          <div id="co-error-box" class="p-4 border rounded-lg text-sm" style="background:var(--color-alert-bg);color:var(--color-alert-text);border-color:var(--color-alert-edge);" role="alert" hidden></div>
 
           <p class="c-checkout-total"><span>Total to pay</span> <strong id="co-total-inline">₹0</strong></p>
 
@@ -118,7 +120,7 @@
               <strong id="co-total" class="text-primary">₹0</strong>
             </div>
           </div>
-          <div id="co-high-value-note" class="mt-4 p-3 rounded-lg text-xs" style="background:#D1FAE5;color:#065F46;" hidden>
+          <div id="co-high-value-note" class="mt-4 p-3 rounded-lg text-xs" style="background:var(--color-ok-bg);color:var(--color-ok-text);" hidden>
             High-value order: our team will confirm via WhatsApp/call prior to dispatch.
           </div>
         </aside>
@@ -313,7 +315,7 @@
       paymentMethodsEl.innerHTML = methods
         .map(
           (m) => `
-          <label class="border rounded-lg p-3 flex items-start gap-3 ${m.enabled ? 'cursor-pointer' : 'opacity-50'}" style="${m.enabled ? '' : 'background:#F8FAFC;'}">
+          <label class="border rounded-lg p-3 flex items-start gap-3 ${m.enabled ? 'cursor-pointer' : 'opacity-50'}" style="${m.enabled ? '' : 'background:var(--color-neutral-50);'}">
             <input type="radio" name="paymentMethod" value="${escapeHtml(m.id)}" ${m.id === selectedPayment ? 'checked' : ''} ${m.enabled ? '' : 'disabled'}>
             <div class="flex-1">
               <strong class="block text-sm text-primary">${escapeHtml(m.name)}</strong>
@@ -329,16 +331,16 @@
       pinInput.value = val;
       const res = await delivery.checkPinCode(val);
       if (!res.valid) {
-        pinStatus.style.color = '#B91C1C';
+        pinStatus.style.color = 'var(--color-danger-ink)';
         pinStatus.textContent = res.message;
         return false;
       }
       if (!res.available) {
-        pinStatus.style.color = '#B91C1C';
+        pinStatus.style.color = 'var(--color-danger-ink)';
         pinStatus.textContent = `Delivery is not available for PIN ${val}. Please choose Store Pickup.`;
         return false;
       }
-      pinStatus.style.color = '#047857';
+      pinStatus.style.color = 'var(--color-accent-ink)';
       pinStatus.textContent = `Local delivery available for ${val} (within ${res.eta} hrs).`;
       await renderSummaryAndPayments();
       return true;
