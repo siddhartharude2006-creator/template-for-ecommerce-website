@@ -101,6 +101,10 @@ the admin to be signed in:
 | POST | `/api/uploads` | **admin** | `{ "dataUrl": "data:image/webp;base64,..." }` → `{ url }`. WebP/PNG/JPEG only, ≤ 400 KB, file contents checked against the declared type. |
 | GET  | `/api/uploads/:id` | public | The photo, cached for a year. |
 | POST | `/api/problems` | public | A browser reports a script error. Scrubbed; 20 an hour per visitor, 300 in total. |
+| POST | `/api/orders/track` | public | `{ id, phone }` → status, dates, items and totals of one order, nothing personal. One answer for a wrong number or phone; 20 wrong tries an hour per visitor. |
+| GET | `/api/orders/summary` | **admin** | `{ open, newest }`, for the new-order alert. |
+| PATCH | `/api/orders/:id/ready` | **admin** | `{ ready }`: an open order can be collected, or is on its way. |
+| POST | `/api/orders/:id/uncancel` | **admin** | Opens a cancelled order again and takes its stock, or changes nothing (409). |
 | GET / DELETE | `/api/problems` | **admin** | List or clear the problems of the last 30 days. |
 | GET | `/api/reviews` | public | The 12 newest customer reviews that are not hidden. |
 | GET | `/api/reviews/all` | **admin** | Every review, hidden ones too. |

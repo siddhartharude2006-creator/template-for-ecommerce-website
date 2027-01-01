@@ -41,7 +41,7 @@ export function createFakeOrderRepository() {
       if (order.idempotencyKey && orders.some((o) => o.idempotencyKey === order.idempotencyKey)) {
         throw Object.assign(new Error('An order with this key already exists.'), { name: 'DuplicateOrderError' });
       }
-      const saved = { createdAt: new Date().toISOString(), completedAt: null, cancelledAt: null, erasedAt: null, ...structuredClone(order) };
+      const saved = { createdAt: new Date().toISOString(), readyAt: null, completedAt: null, cancelledAt: null, erasedAt: null, ...structuredClone(order) };
       orders.push(saved);
       return structuredClone(saved);
     },
@@ -88,12 +88,12 @@ export function createFakeOrderRepository() {
       Object.assign(found, { customer: { name: 'Removed', phone: '', email: '' }, address: null, note: '', erasedAt: new Date().toISOString() });
       return structuredClone(found);
     },
-    async setFulfilment(id, fulfilment) {
+    async setFulfilment(id, fulfilment, { completedAt = new Date() } = {}) {
       const found = orders.find((o) => o.id === id && o.fulfilment !== 'cancelled' && !(fulfilment === 'open' && o.erasedAt));
       if (!found) return null;
       if (fulfilment === 'done' && found.fulfilment === 'done') return structuredClone(found);
       found.fulfilment = fulfilment;
-      found.completedAt = fulfilment === 'done' ? new Date().toISOString() : null;
+      found.completedAt = fulfilment === 'done' ? completedAt.toISOString() : null;
       return structuredClone(found);
     },
     async cancel(id) {
@@ -102,6 +102,23 @@ export function createFakeOrderRepository() {
       found.fulfilment = 'cancelled';
       found.cancelledAt = new Date().toISOString();
       return structuredClone(found);
+    },
+    async uncancel(id) {
+      const found = orders.find((o) => o.id === id && o.fulfilment === 'cancelled' && !o.erasedAt);
+      if (!found) return null;
+      Object.assign(found, { fulfilment: 'open', cancelledAt: null });
+      return structuredClone(found);
+    },
+    async setReady(id, ready) {
+      const found = orders.find((o) => o.id === id && o.fulfilment === 'open');
+      if (!found) return null;
+      found.readyAt = ready ? found.readyAt || new Date().toISOString() : null;
+      return structuredClone(found);
+    },
+    async summary() {
+      const open = orders.filter((o) => o.fulfilment === 'open');
+      const last = open.at(-1);
+      return { open: open.length, newest: last ? { id: last.id, createdAt: last.createdAt } : null };
     },
   };
 }

@@ -18,6 +18,7 @@ const PUBLIC = [
   'GET /api/uploads/:id',
   'POST /api/orders/',
   'POST /api/orders/check',
+  'POST /api/orders/track',
   'POST /api/problems/',
   'GET /api/reviews/',
 ];
@@ -33,6 +34,9 @@ const ADMIN = [
   'PUT /api/settings/',
   'POST /api/uploads/',
   'GET /api/orders/',
+  'GET /api/orders/summary',
+  'PATCH /api/orders/:id/ready',
+  'POST /api/orders/:id/uncancel',
   'PATCH /api/orders/:id/fulfilment',
   'PATCH /api/orders/:id/details',
   'POST /api/orders/:id/erase-customer',

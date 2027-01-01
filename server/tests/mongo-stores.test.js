@@ -324,3 +324,40 @@ test('cancelling: if the stock cannot be returned nothing is cancelled, so the o
     await t.close();
   }
 });
+
+test('bringing a cancelled order back: once, with its stock, or not at all', options, async () => {
+  await newProduct('back-a', 0);
+  await newProduct('back-b', 0);
+  const id = `T-${crypto.randomUUID()}`;
+  await orders.create(newOrder({ id, items: ['back-a', 'back-b'].map((slug) => ({ slug, name: slug, category: 'laptop', qty: 1 })) }));
+  const t = await startTestServer({ wrapProductRepository: () => products, wrapOrderRepository: () => orders, atomically: mongoAtomically });
+  try {
+    await t.login();
+    const cancel = () => t.api('PATCH', `/api/orders/${id}/fulfilment`, { fulfilment: 'cancelled' });
+    const back = () => t.api('POST', `/api/orders/${id}/uncancel`);
+    await cancel();
+    const answers = await Promise.all(Array.from({ length: 6 }, back));
+    assert.deepEqual(answers.map((r) => r.status).sort(), [200, 409, 409, 409, 409, 409]);
+    assert.deepEqual([(await orders.get(id)).cancelledAt, await stockOf('back-a'), await stockOf('back-b')], [null, 0, 0]);
+    await cancel();
+    await products.decrementStock('back-b', 1); // sold to someone else
+    assert.equal((await back()).body.code, 'stock_changed');
+    assert.deepEqual([(await orders.get(id)).fulfilment, await stockOf('back-a'), await stockOf('back-b')], ['cancelled', 1, 0]);
+  } finally {
+    await t.close();
+  }
+});
+
+test('ready keeps its first time, ends with the order, and the summary counts what is open', options, async () => {
+  const before = (await orders.summary()).open;
+  const { id, createdAt } = await orders.create(newOrder());
+  assert.deepEqual(await orders.summary(), { open: before + 1, newest: { id, createdAt } });
+  const [first, second] = await Promise.all([orders.setReady(id, true), orders.setReady(id, true)]);
+  assert.ok(first.readyAt);
+  assert.equal(first.readyAt, second.readyAt);
+  assert.equal((await orders.setReady(id, false)).readyAt, null);
+  const day = new Date('2026-12-01T10:00:00Z');
+  assert.equal((await orders.setFulfilment(id, 'done', { completedAt: day })).completedAt, day.toISOString());
+  assert.equal(await orders.setReady(id, true), null);
+  assert.equal((await orders.summary()).open, before);
+});
