@@ -138,7 +138,7 @@
     import { delivery } from '../services/delivery.js';
     import { payments } from '../services/payments.js';
     import { orders } from '../services/orders.js';
-    import { customerAuth } from '../services/customerAuth.js';
+    import { checkoutPrefill, customerDetails } from '../services/customerDetails.js';
     import { showToast } from '../services/forms.js';
     import { watchFields } from '../services/formErrors.js';
     import { emailProblem, phoneProblem, pinProblem, required } from '../services/fieldChecks.js';
@@ -203,7 +203,7 @@
       if (!rest.length) showConfirmation(order, true);
       else {
         showNotice([
-          `Your earlier order ${order.id} did reach the shop, so we took its items out of your cart. You can see it under Account.`,
+          `Your earlier order ${order.id} did reach the shop, so we took its items out of your cart. You can see it under My Orders.`,
           'What is left in your cart has not been ordered yet. Please check it and press Place Order.',
         ]);
       }
@@ -232,14 +232,14 @@
       const pickupEl = document.getElementById('co-pickup-info');
       if (pickupEl) pickupEl.textContent = `${config.shop.address}, ${config.shop.city}`;
 
-      const user = customerAuth.getCurrentUser();
       const savedDraft = JSON.parse(sessionStorage.getItem('laptop-shop-checkout-draft') || '{}');
-      form.elements.name.value = savedDraft.name || user?.name || '';
-      form.elements.email.value = savedDraft.email || user?.email || '';
-      form.elements.phone.value = savedDraft.phone || user?.phone || '';
-      form.elements.pinCode.value = savedDraft.pinCode || localStorage.getItem('laptop-shop-delivery-pin') || user?.pinCode || '';
-      form.elements.city.value = savedDraft.city || '';
-      form.elements.street.value = savedDraft.street || user?.address || '';
+      const prefill = checkoutPrefill({
+        inForm: Object.fromEntries(new FormData(form)),
+        draft: savedDraft,
+        checkedPin: localStorage.getItem('laptop-shop-delivery-pin'),
+        details: customerDetails.get(),
+      });
+      for (const [name, value] of Object.entries(prefill)) form.elements[name].value = value;
       if (savedDraft.deliveryMethod) deliveryMethod = savedDraft.deliveryMethod;
 
       form.querySelectorAll('input[name="deliveryMethod"]').forEach((r) => {
