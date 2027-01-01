@@ -2,6 +2,21 @@
 
 What each daily run learned, newest first: finding, source, what the shop does today, and the decision.
 
+## Day 8 — 2 January 2027 — undo, order tracking, admin
+
+Searched customers, shop owners, and primary guidance. Findings rest on search-result summaries, not on reading the full pages.
+
+| Finding | Source | Shop today | Worth doing? |
+|---|---|---|---|
+| Following an open order is the self-service feature customers want most. | [Baymard, accounts and self-service](https://baymard.com/research-articles/new-research-accounts-self-service) | The browser kept a copy from the day of the order, and nothing else (`pages/order-confirmation.html`, `services/orders.js`). | Yes, today (also in the backlog). |
+| Look an order up by order number plus one contact detail, show no personal data, and limit wrong tries. | [Salesforce guest order lookup](https://developer.salesforce.com/docs/commerce/sfnext/guide/sfnext-guest-order.html); [Microsoft order lookup](https://learn.microsoft.com/en-us/dynamics365/commerce/order-lookup-module); [MDN on IDOR](https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/IDOR) | Nothing. | Yes, today: `POST /api/orders/track`. |
+| Shops mark a pickup order "ready" before "picked up", and the customer is told at that moment. | [Shopify, pickup in store](https://help.shopify.com/en/manual/fulfillment/setup/delivery-methods/pickup-in-store) | Only "to do" and "done": customers could travel for nothing. | **Yes, today, from research:** "Mark Ready" / "On Its Way" with a WhatsApp message. |
+| After cancelling, 42% of test users were confused by the message. Say what the state is and whether anything was paid. Refurbished buyers in India complain that they can't cancel. | [Baymard, cancellation](https://baymard.com/research-articles/cancellation-requested-order-state); [Cashify reviews](https://ca.trustpilot.com/review/cashify.in) | A cancelled order kept saying "Confirmed" to its customer. | **Yes, today, from research:** a clear cancelled state, and "Cancel or Change (WhatsApp)" on open orders. Cancelling by the customer alone is left out: guests should only read. |
+| Prefer Undo to "are you sure?", and don't put the only Undo in a message that disappears. | [Smashing Magazine](https://smashingmagazine.com/2024/09/how-manage-dangerous-actions-user-interfaces); [Scott O'Hara on toasts](https://www.scottohara.me/blog/2019/07/08/a-toast-to-a11y-toasts.html) | Undo only for reviews. Cancelling an order was final. | Yes, today (checklist point 8): Undo stays on the page, or a button does the same. |
+| A web page can't show notifications on phones without a service worker; the call fails. | [MDN Notification()](https://developer.mozilla.org/en-US/docs/Web/API/Notification/Notification) | Nothing tells the owner about a new order. | Yes, today: a number in the menu everywhere, notifications on computers only, and the admin says so. |
+| A spreadsheet can run a cell that starts with = + - @. | [OWASP CSV injection](https://owasp.org/www-community/attacks/CSV_Injection) | No export of orders. | Yes, today, in the new orders file of the backup. |
+| Online sellers in India must name a grievance officer, and answer complaints within 48 hours. | [Mondaq on the 2020 rules](https://www.mondaq.com/india/dodd-frank-consumer-protection-act/985606/the-consumer-protection-e-commerce-rules-2020) | No page names one. | Owner decision, see Ideas in `PLAN.md`. |
+
 ## Day 7 — 1 January 2027 — keyboard, screen readers, dark mode
 
 Searched three directions. w3.org and developer.chrome.com are outside the cloud session's allowed network domains, so findings rest on search-result summaries, not on reading those pages.
