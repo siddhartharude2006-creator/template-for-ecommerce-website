@@ -7,6 +7,7 @@ import { config, getDeliveryCharge, requiresHighValueConfirmation } from '../../
 import { cart } from '../../services/cart.js';
 import { delivery } from '../../services/delivery.js';
 import { escapeHtml } from '../../services/utils.js';
+import { showToast } from '../../services/forms.js';
 import { MAX_QTY_PER_ITEM } from '../../services/orderLimits.js';
 
 export function initCartDrawer(root = document) {
@@ -20,6 +21,10 @@ export function initCartDrawer(root = document) {
   const title = drawer.querySelector('#cart-drawer-title');
   const statusEl = drawer.querySelector('[data-cart-status]');
   let lastSummary = '';
+  const undoBar = drawer.querySelector('[data-cart-undo]');
+  const undoText = drawer.querySelector('[data-cart-undo-text]');
+  const undoBtn = drawer.querySelector('[data-cart-undo-btn]');
+  let removed = null; // the last line taken out, until the cart is closed or Undo is pressed
   const summarySection = drawer.querySelector('[data-cart-summary]');
   const subtotalEl = drawer.querySelector('[data-subtotal]');
   const deliveryEl = drawer.querySelector('[data-delivery]');
@@ -79,6 +84,25 @@ export function initCartDrawer(root = document) {
   });
   drawer.addEventListener('close', () => {
     document.body.style.overflow = '';
+    offerUndo(null);
+  });
+
+  function offerUndo(line) {
+    removed = line;
+    undoBar.hidden = !line;
+    if (!line) return;
+    undoText.textContent = `Removed ${line.item.name || 'the item'}.`;
+    statusEl.textContent = `${undoText.textContent} ${statusEl.textContent}. An Undo button is above the list.`;
+  }
+
+  undoBtn.addEventListener('click', async () => {
+    const line = removed;
+    if (!line) return;
+    offerUndo(null);
+    const changes = await cart.restore(line);
+    changes.forEach((message) => showToast(message, 'warning'));
+    const row = [...list.querySelectorAll('.c-cart-drawer__item')].find((el) => el.dataset.slug === (line.item.slug || line.item.productId));
+    (row?.querySelector('.c-cart-drawer__item-remove') || title).focus(); // the Undo button is gone
   });
 
   /** Which row control has the focus, so it can be found again after a rebuild. */
@@ -212,7 +236,7 @@ export function initCartDrawer(root = document) {
 
     list.querySelectorAll('.c-cart-drawer__item-remove').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        await cart.remove(btn.dataset.slug);
+        offerUndo(await cart.remove(btn.dataset.slug));
       });
     });
   }

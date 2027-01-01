@@ -62,6 +62,17 @@ export const whatsapp = {
     return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`;
   },
 
+  buildOrderStatusUrl(orderId) {
+    const message = `Hi ${config.shop.name}, is my order ${orderId ? `${String(orderId).slice(0, 40)} ` : ''}ready?`;
+    return `https://wa.me/${this.getNumber()}?text=${encodeURIComponent(message)}`;
+  },
+
+  /** A customer asks to cancel or change an order that is not finished. */
+  buildOrderHelpUrl(order) {
+    const message = `Hi ${config.shop.name}, about my order ${order.id}: I would like to cancel or change it. `;
+    return `https://wa.me/${this.getNumber()}?text=${encodeURIComponent(message)}`;
+  },
+
   /** No number: the customer picks who gets it. */
   buildShareUrl({ text, url }) {
     return `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;

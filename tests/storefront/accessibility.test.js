@@ -166,7 +166,8 @@ test('accessory results are announced, and focus is not lost when a control goes
   assert.match(src, /id="accessory-count-status" class="visually-hidden" role="status"/);
   assert.match(src, /const resetFilters = [\s\S]{0,400}heading\?\.focus\(\)/);
   assert.match(read('pages/wishlist.html'), /restoreFocus\(\);/);
-  assert.equal(read('pages/account.html').match(/querySelector\('h1'\)\.focus\(\)/g).length, 3);
+  // Remove hides itself and goes to Undo; Undo hides itself and goes to the heading.
+  assert.match(read('pages/account.html'), /undoBtn\.focus\(\);[\s\S]*querySelector\('h1'\)\.focus\(\)/);
 });
 
 test('focus is not left under the WhatsApp button, off screen or clipped', () => {

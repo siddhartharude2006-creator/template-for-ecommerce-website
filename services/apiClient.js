@@ -28,9 +28,13 @@ const TOKEN_EXPIRES_KEY = 'admin_api_token_expires';
 
 /** Admin API token (backend mode). Null when missing or expired. */
 export function getAuthToken() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  const expires = Number(localStorage.getItem(TOKEN_EXPIRES_KEY) || 0);
-  return token && expires > Date.now() ? token : null;
+  try {
+    const token = localStorage.getItem(TOKEN_KEY);
+    const expires = Number(localStorage.getItem(TOKEN_EXPIRES_KEY) || 0);
+    return token && expires > Date.now() ? token : null;
+  } catch {
+    return null; // the browser blocks storage: a customer can still ask about an order
+  }
 }
 
 export function getAuthTokenExpiry() {
@@ -199,6 +203,22 @@ export const apiClient = {
   async findOrder(idempotencyKey) {
     return (await request('/api/orders/check', { method: 'POST', body: JSON.stringify({ idempotencyKey }) })).order;
   },
+  /** Public: where an order is now. 404 (code order_not_found) unless number and phone belong together. */
+  trackOrder(id, phone) {
+    return request('/api/orders/track', { method: 'POST', body: JSON.stringify({ id, phone }) });
+  },
+  /** Admin: { open, newest: { id, createdAt } | null }. */
+  getOrderSummary() {
+    return request('/api/orders/summary', { auth: true });
+  },
+  /** Admin: an open order can be collected (or is on its way), or not after all. */
+  setOrderReady(id, ready) {
+    return request(`/api/orders/${encodeURIComponent(id)}/ready`, { method: 'PATCH', body: JSON.stringify({ ready }), auth: true });
+  },
+  /** Admin: open a cancelled order again; takes its stock. */
+  uncancelOrder(id) {
+    return request(`/api/orders/${encodeURIComponent(id)}/uncancel`, { method: 'POST', auth: true });
+  },
   /**
    * Admin: one page of orders, newest first: { orders, next, counts, openContacts }.
    * fulfilment: 'open' | 'done' | 'cancelled' | undefined (all); cursor: `next` of the page before.
@@ -214,11 +234,11 @@ export const apiClient = {
   eraseOrderCustomer(id) {
     return request(`/api/orders/${encodeURIComponent(id)}/erase-customer`, { method: 'POST', auth: true });
   },
-  /** Admin: 'done', back to 'open', or 'cancelled' (puts the stock back; final). */
-  setOrderFulfilment(id, fulfilment) {
+  /** Admin: 'done', back to 'open', or 'cancelled' (puts the stock back). `completedAt`: the day it was done before. */
+  setOrderFulfilment(id, fulfilment, { completedAt } = {}) {
     return request(`/api/orders/${encodeURIComponent(id)}/fulfilment`, {
       method: 'PATCH',
-      body: JSON.stringify({ fulfilment }),
+      body: JSON.stringify({ fulfilment, completedAt }),
       auth: true,
     });
   },

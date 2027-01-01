@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
+  <title>Track Your Order — {{shop.name}}</title>
+  <meta name="description" content="See whether your order is ready to collect or on its way, with your order number and phone number.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/global.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <header-component></header-component>
+
+  <main id="main-content" class="py-12">
+    <div class="container max-w-3xl space-y-6">
+      <h1 class="heading-2 m-0">Track Your Order</h1>
+
+      <section class="card p-6">
+        <p class="text-sm text-gray-600 mb-4">See whether your order is ready. No account is needed.</p>
+        <form id="track-form" class="space-y-4" novalidate>
+          <div>
+            <label for="track-id" class="form-label">Order number <span class="text-error">*</span></label>
+            <input id="track-id" name="id" type="text" class="form-input" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="track-id-help" required>
+            <p id="track-id-help" class="form-help">It starts with ORD and is on your receipt page and in the shop's WhatsApp message.</p>
+          </div>
+          <div>
+            <label for="track-phone" class="form-label">Phone number you ordered with <span class="text-error">*</span></label>
+            <input id="track-phone" name="phone" type="tel" class="form-input" maxlength="30" autocomplete="tel" required>
+          </div>
+          <p id="track-error" class="form-error" role="alert" hidden></p>
+          <div class="flex flex-wrap gap-3">
+            <button type="submit" class="btn btn-primary" id="track-submit">Show My Order</button>
+            <button type="button" class="btn btn-outline" id="track-ask">Ask on WhatsApp</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="track-result" class="card p-6 space-y-4" aria-labelledby="track-result-title" hidden>
+        <div>
+          <span class="badge mb-2" id="track-badge"></span>
+          <h2 class="heading-3 m-0" id="track-result-title" tabindex="-1"></h2>
+          <p class="text-sm text-gray-600 m-0" id="track-date"></p>
+        </div>
+        <div id="track-progress"></div>
+        <div class="border-t pt-3">
+          <h3 class="font-semibold text-primary mb-2 text-base">Items</h3>
+          <div id="track-items" class="space-y-2 text-sm"></div>
+          <div class="border-t mt-3 pt-3 space-y-1 text-sm" id="track-totals"></div>
+        </div>
+        <button type="button" class="btn btn-outline" id="track-help" hidden>Cancel or Change (WhatsApp)</button>
+      </section>
+
+      <p class="text-sm text-gray-600">Ordered in this browser? <a href="/account.html#orders">See all your orders</a>.</p>
+    </div>
+  </main>
+
+  <footer-component></footer-component>
+  <cart-drawer-component></cart-drawer-component>
+
+  <script type="module" src="../main.js"></script>
+  <script type="module">
+    import { apiClient, isBackendConfigured } from '../services/apiClient.js';
+    import { orders } from '../services/orders.js';
+    import { watchFields } from '../services/formErrors.js';
+    import { phoneProblem, required } from '../services/fieldChecks.js';
+    import { describeOrder, progressHtml, warrantyText } from '../services/orderStatus.js';
+    import { whatsapp } from '../services/whatsapp.js';
+    import { escapeHtml, formatCurrency } from '../services/utils.js';
+
+    const el = (id) => document.getElementById(id);
+    const form = el('track-form');
+    const errors = watchFields(form, { id: required('Enter your order number.'), phone: phoneProblem });
+    let shown = null;
+
+    // From a link in a message, or the receipt page. The phone number is never put in the address.
+    form.elements.id.value = (new URLSearchParams(window.location.search).get('id') || '').slice(0, 40);
+
+    function show(order) {
+      shown = order;
+      const { key, label, tone } = describeOrder(order);
+      el('track-badge').textContent = label;
+      el('track-badge').className = `badge ${tone} mb-2`;
+      el('track-result-title').textContent = `Order ${order.id}`;
+      el('track-date').textContent = `Placed on ${new Date(order.createdAt).toLocaleString('en-IN')} · ${order.deliveryMethod === 'delivery' ? 'Local delivery' : 'Store pickup'}`;
+      el('track-progress').innerHTML = progressHtml(order);
+      el('track-items').innerHTML = order.items
+        .map((i) => {
+          const warranty = warrantyText(order, i);
+          return `<div class="flex justify-between gap-3"><span>${escapeHtml(i.name)} × ${Number(i.qty)}${warranty ? `<br><span class="text-gray-600">${escapeHtml(warranty)}</span>` : ''}</span><strong>${formatCurrency(i.price * i.qty)}</strong></div>`;
+        })
+        .join('');
+      el('track-totals').innerHTML = `
+        <div class="flex justify-between"><span>Delivery</span><span>${order.deliveryCharge ? formatCurrency(order.deliveryCharge) : 'Free'}</span></div>
+        <div class="flex justify-between text-base"><strong>Total</strong><strong>${formatCurrency(order.total)}</strong></div>`;
+      el('track-help').hidden = !['received', 'ready'].includes(key);
+      el('track-result').hidden = false;
+      el('track-result-title').focus();
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const button = el('track-submit');
+      if (!isBackendConfigured() || button.disabled || !errors.check()) return;
+      const note = el('track-error');
+      note.hidden = true;
+      button.disabled = true;
+      button.textContent = 'Looking…';
+      try {
+        show(await apiClient.trackOrder(form.elements.id.value, form.elements.phone.value));
+      } catch (err) {
+        el('track-result').hidden = true; // never leave another order beside an error
+        note.textContent = err.message;
+        note.hidden = false;
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Show My Order';
+      }
+    });
+
+    el('track-ask').addEventListener('click', () => whatsapp.open(whatsapp.buildOrderStatusUrl(form.elements.id.value.trim())));
+    el('track-help').addEventListener('click', () => whatsapp.open(whatsapp.buildOrderHelpUrl(shown)));
+
+    if (!isBackendConfigured()) {
+      // Without the live shop, orders exist only in the browser that placed them.
+      el('track-submit').hidden = true;
+      el('track-error').textContent = orders.getAll().length
+        ? 'The status can\'t be shown here. Please ask the shop on WhatsApp; your receipts are under "See all your orders".'
+        : 'The status can\'t be shown here. Please ask the shop on WhatsApp.';
+      el('track-error').hidden = false;
+    }
+  </script>
+</body>
+</html>

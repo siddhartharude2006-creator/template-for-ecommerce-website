@@ -2,6 +2,7 @@ import { api } from './api.js';
 import { getDeliveryCharge, requiresHighValueConfirmation } from './config.js';
 import { cart } from './cart.js';
 import { apiClient, isBackendConfigured } from './apiClient.js';
+import { latestStatus } from './orderRefresh.js';
 
 const ORDERS_KEY = 'laptop-shop-orders';
 const PRODUCTS_OVERRIDES_KEY = 'admin_products_map';
@@ -35,10 +36,20 @@ export const orders = {
     return readOrders().find((o) => o.id === orderId) || null;
   },
 
-  getByCustomerEmail(email) {
-    const target = String(email || '').trim().toLowerCase();
-    if (!target) return [];
-    return this.getAll().filter((o) => (o.customer?.email || '').toLowerCase() === target);
+  /**
+   * Ask the shop where these orders are now. Returns the ones it knows, up to
+   * date, and keeps them in this browser if there is room.
+   */
+  async refreshStatus(list) {
+    if (!isBackendConfigured()) return [];
+    const fresh = await latestStatus(list, (key) => apiClient.findOrder(key));
+    const byId = new Map(fresh.map((o) => [o.id, o]));
+    try {
+      if (fresh.length) writeOrders(readOrders().map((o) => byId.get(o.id) || o));
+    } catch {
+      // Storage is full: the page still shows the answer.
+    }
+    return fresh;
   },
 
   /** Keep a copy in this browser for the confirmation and My Orders pages. */

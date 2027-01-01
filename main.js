@@ -18,6 +18,7 @@ import './components/keycap/keycap.css';
 import './components/motion/motion.css';
 import './components/toast/toast.css';
 import './components/theme/theme.css';
+import './components/order-progress/order-progress.css';
 
 import { initComponents } from './services/components.js';
 import { initCatalog, preloadCatalog } from './services/catalog.js';
@@ -33,10 +34,12 @@ import { applySettings } from './services/config.js';
 import { applyShopBindings } from './services/shopBinding.js';
 import { apiClient, isBackendConfigured } from './services/apiClient.js';
 import { rememberPosition, restorePosition } from './services/returnPosition.js';
+import { customerDetails } from './services/customerDetails.js';
 import { initProblemReporter, reportProblem } from './services/problemReporter.js';
 
 initProblemReporter();
 rememberPosition();
+customerDetails.migrate(); // deletes the password hashes of the old browser-only accounts
 
 // Make utilities globally available
 window.formatCurrency = formatCurrency;
