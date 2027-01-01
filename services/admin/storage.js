@@ -168,43 +168,61 @@ export function createZipBlob(files) {
   return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
 }
 
+const DAMAGED_ZIP = 'This ZIP file is damaged or incomplete. Try another copy of it.';
+
+/** Where the list of files at the end of a ZIP starts, and how many it has. */
+function findZipIndex(view) {
+  const last = view.byteLength - 22;
+  for (let pos = last; pos >= 0 && pos >= last - 0xffff; pos--) {
+    if (view.getUint32(pos, true) === 0x06054b50) {
+      return { count: view.getUint16(pos + 10, true), pos: view.getUint32(pos + 16, true) };
+    }
+  }
+  throw new Error(DAMAGED_ZIP);
+}
+
+async function inflate(bytes) {
+  if (typeof DecompressionStream === 'undefined') {
+    throw new Error('This browser cannot open this ZIP file. Please use an up-to-date Chrome, Edge, Firefox or Safari.');
+  }
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer().catch(() => Promise.reject(new Error(DAMAGED_ZIP))));
+}
+
 /**
- * Parse a STORE/DEFLATE ZIP ArrayBuffer into [{ name, text }]
+ * Parse a STORE/DEFLATE ZIP ArrayBuffer into [{ name, text }]. Throws when the
+ * file is cut off or changed, so half a backup is never taken for a whole one.
+ * Reads the list at the end: ZIPs made by other programs may leave the sizes
+ * out of the header in front of each file.
  */
 export async function parseZipArrayBuffer(buffer) {
   const bytes = new Uint8Array(buffer);
   const view = new DataView(buffer);
   const decoder = new TextDecoder();
   const entries = [];
-  let pos = 0;
+  const index = findZipIndex(view);
+  let pos = index.pos;
 
-  while (pos + 30 <= bytes.length) {
-    const sig = view.getUint32(pos, true);
-    if (sig !== 0x04034b50) break;
+  for (let n = 0; n < index.count; n++) {
+    if (pos + 46 > bytes.length || view.getUint32(pos, true) !== 0x02014b50) throw new Error(DAMAGED_ZIP);
+    const method = view.getUint16(pos + 10, true);
+    const crc = view.getUint32(pos + 16, true);
+    const compSize = view.getUint32(pos + 20, true);
+    const nameLen = view.getUint16(pos + 28, true);
+    const start = view.getUint32(pos + 42, true);
+    const name = decoder.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+    pos += 46 + nameLen + view.getUint16(pos + 30, true) + view.getUint16(pos + 32, true);
+    if (name.endsWith('/')) continue;
 
-    const method = view.getUint16(pos + 8, true);
-    const compSize = view.getUint32(pos + 18, true);
-    const nameLen = view.getUint16(pos + 26, true);
-    const extraLen = view.getUint16(pos + 28, true);
-    const nameStart = pos + 30;
-    const name = decoder.decode(bytes.slice(nameStart, nameStart + nameLen));
-    const dataStart = nameStart + nameLen + extraLen;
-    const dataEnd = dataStart + compSize;
-    const slice = bytes.slice(dataStart, dataEnd);
+    if (start + 30 > bytes.length || view.getUint32(start, true) !== 0x04034b50) throw new Error(DAMAGED_ZIP);
+    const dataStart = start + 30 + view.getUint16(start + 26, true) + view.getUint16(start + 28, true);
+    const packed = bytes.slice(dataStart, dataStart + compSize);
+    if (method !== 0 && method !== 8) throw new Error(`"${name}" in this ZIP file is packed in a way we cannot open.`);
+    const data = method === 8 ? await inflate(packed) : packed;
+    if (crc32(data) !== crc) throw new Error(DAMAGED_ZIP);
 
-    let text = '';
-    if (method === 0) {
-      text = decoder.decode(slice);
-    } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
-      const ds = new DecompressionStream('deflate-raw');
-      const stream = new Blob([slice]).stream().pipeThrough(ds);
-      text = await new Response(stream).text();
-    }
-
-    if (!name.endsWith('/') && text) {
-      entries.push({ name, text });
-    }
-    pos = dataEnd;
+    const text = decoder.decode(data);
+    if (text) entries.push({ name, text });
   }
 
   return entries;

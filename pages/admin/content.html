@@ -13,10 +13,16 @@
   <div id="admin-page-content" hidden>
     <div class="c-admin-page-head">
       <div>
-        <h1 class="c-admin-page-title">Website Text Editor</h1>
-        <p class="c-admin-page-desc">Update your homepage headlines, About Us story, and Frequently Asked Questions.</p>
+        <h1 class="c-admin-page-title">Website Text Drafts</h1>
+        <p class="c-admin-page-desc">Write new text for your homepage banner, About Us page and FAQ page. Saving keeps a draft; it does not change your website yet.</p>
       </div>
-      <button type="button" class="c-admin-btn c-admin-btn--primary" id="content-save-btn">Save Changes</button>
+      <button type="button" class="c-admin-btn c-admin-btn--primary" id="content-save-btn">Save Draft</button>
+    </div>
+
+    <div class="c-admin-notice">
+      <p class="m-0"><strong>Saving here does not change your live website.</strong> The text below can also be different from what your website shows today.</p>
+      <p class="m-0 mt-2" id="content-save-note"></p>
+      <p class="m-0 mt-2">To get new text onto the website, send the saved file to whoever looks after your website. Your shop name, address, phone and opening hours are different: change those in <a href="/admin/settings.html">Settings &amp; Backup</a>.</p>
     </div>
 
     <div class="c-admin-tabs" role="tablist" aria-label="Content sections">
@@ -28,11 +34,11 @@
     <div class="c-admin-panel">
       <div class="c-admin-form-grid c-admin-form-grid--2">
         <div class="c-admin-field">
-          <label class="c-admin-field__label" for="content-textarea">Edit Text</label>
+          <label class="c-admin-field__label" for="content-textarea">Edit Draft</label>
           <textarea id="content-textarea" class="c-admin-field__textarea" style="min-height: 360px;"></textarea>
         </div>
         <div class="c-admin-field">
-          <span class="c-admin-field__label">Live Preview</span>
+          <span class="c-admin-field__label">Preview of Draft</span>
           <div id="content-preview" class="c-admin-preview"></div>
         </div>
       </div>
