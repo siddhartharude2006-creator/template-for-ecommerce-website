@@ -192,8 +192,12 @@ export async function save(product, { exportFile = true } = {}) {
   return { product: normalized, saveResult };
 }
 
+/** Returns the product as it was just before, for restoreProduct(). */
 export async function deleteProduct(slug) {
+  let removed = getBySlug(slug);
   if (isBackendConfigured()) {
+    // The copy here may be older than the last sale.
+    removed = await apiClient.getProduct(slug);
     await apiClient.deleteProduct(slug);
   }
 
@@ -204,6 +208,24 @@ export async function deleteProduct(slug) {
   const deleted = readDeleted();
   deleted.add(slug);
   localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify([...deleted]));
+  return removed;
+}
+
+/** Undo deleteProduct(): the same product, at a new address if another product uses the old one by now. */
+export async function restoreProduct(product) {
+  const again = () => ({ ...product, slug: ensureUniqueSlug(product.slug) });
+  let back = again();
+  if (isBackendConfigured()) {
+    try {
+      back = await apiClient.createProduct(back);
+    } catch (err) {
+      if (err.status !== 409) throw err;
+      await syncFromBackend(); // added on another device
+      back = await apiClient.createProduct(again());
+    }
+  }
+  saveToLocalStore(back);
+  return back;
 }
 
 /**

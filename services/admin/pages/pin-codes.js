@@ -23,6 +23,32 @@ if (initAdminShell('pin-codes')) {
         ? 'You have unpublished changes. Click "Publish to Website File", then redeploy the site.'
         : 'Saved. Changes reach customers after you publish and redeploy.';
 
+  const undoBar = document.getElementById('pin-undo');
+  const undoText = document.getElementById('pin-undo-text');
+  const undoBtn = document.getElementById('pin-undo-btn');
+  const removed = []; // newest last, until the page is left
+  const renderUndo = () => {
+    undoBar.hidden = !removed.length;
+    if (removed.length) undoText.textContent = `Removed ${removed.at(-1)}${removed.length > 1 ? ` and ${removed.length - 1} more` : ''}.`;
+  };
+  undoBtn.addEventListener('click', async () => {
+    const pin = removed.at(-1);
+    if (!pin || undoBtn.disabled) return;
+    undoBtn.disabled = true;
+    try {
+      if (!load().includes(pin)) await addPin(pin, { exportFile: false });
+      removed.pop();
+      render();
+      renderUndo();
+      showToast(`${pin} is back.`, 'success');
+      if (undoBar.hidden) listEl.querySelector(`[data-remove-pin="${CSS.escape(pin)}"]`)?.focus();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      undoBtn.disabled = false;
+    }
+  });
+
   const render = () => {
     const pins = load();
     const note = document.getElementById('pin-publish-note');
@@ -89,8 +115,10 @@ if (initAdminShell('pin-codes')) {
       showToast(err.message, 'error');
       return;
     }
+    removed.push(btn.dataset.removePin);
     render();
-    showToast(`Removed ${btn.dataset.removePin}.`, 'info');
+    renderUndo();
+    undoBtn.focus(); // the button used is gone
   });
 
   downloadBtn?.addEventListener('click', async () => {

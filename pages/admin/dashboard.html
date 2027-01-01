@@ -22,6 +22,19 @@
       </div>
     </div>
 
+    <section class="c-admin-panel" id="dash-orders" aria-labelledby="dash-orders-title" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 id="dash-orders-title" class="c-admin-panel__title m-0">Orders</h2>
+          <p class="m-0" id="dash-orders-text" role="status">Checking…</p>
+        </div>
+        <a href="/admin/orders.html" class="c-admin-btn c-admin-btn--primary">Open Orders</a>
+      </div>
+      <p class="c-admin-page-desc mt-3">Checked every minute while the admin is open. When it is closed, nothing can tell you about a new order, so look in now and then.</p>
+      <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" id="dash-notify-btn" aria-describedby="dash-notify-note"></button>
+      <p class="text-sm mt-2 mb-0" id="dash-notify-note" role="status"></p>
+    </section>
+
     <section class="c-admin-stats" aria-label="Catalog counts">
       <div class="c-admin-stat">
         <p class="c-admin-stat__label">Laptops Listed</p>
@@ -62,7 +75,7 @@
       <div class="flex flex-wrap gap-3">
         <a href="/admin/products.html" class="c-admin-btn c-admin-btn--secondary">Manage All Products</a>
         <a href="/admin/pin-codes.html" class="c-admin-btn c-admin-btn--outline">Delivery PIN Codes</a>
-        <a href="/admin/content.html" class="c-admin-btn c-admin-btn--outline">Edit Homepage &amp; FAQ</a>
+        <a href="/admin/content.html" class="c-admin-btn c-admin-btn--outline">Website Text Drafts</a>
         <a href="/admin/settings.html" class="c-admin-btn c-admin-btn--outline">Backup Shop Data</a>
       </div>
     </section>

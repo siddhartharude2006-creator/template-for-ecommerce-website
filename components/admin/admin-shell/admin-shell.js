@@ -6,7 +6,8 @@ import {
   pickWorkspaceDirectory,
 } from '../../../services/admin/storage.js';
 import { showToast } from '../toast/toast.js';
-import { isBackendConfigured } from '../../../services/apiClient.js';
+import { apiClient, isBackendConfigured } from '../../../services/apiClient.js';
+import { watchOrders } from '../../../services/admin/orderAlerts.js';
 import { initProblemReporter } from '../../../services/problemReporter.js';
 
 initProblemReporter();
@@ -18,7 +19,7 @@ const NAV_ITEMS = [
   { id: 'quick-stock', label: 'Quick Stock', href: '/admin/quick-stock.html' },
   { id: 'reviews', label: 'Reviews', href: '/admin/reviews.html' },
   { id: 'pin-codes', label: 'Delivery PIN Codes', href: '/admin/pin-codes.html' },
-  { id: 'content', label: 'Website Text', href: '/admin/content.html' },
+  { id: 'content', label: 'Website Text Drafts', href: '/admin/content.html' },
   { id: 'settings', label: 'Settings & Backup', href: '/admin/settings.html' },
 ];
 
@@ -30,6 +31,26 @@ function getShopName() {
     // ignore
   }
   return 'Laptop Shop';
+}
+
+/** The number next to Orders, and "New order" in the top bar and tab title. */
+function startOrderAlerts() {
+  const count = document.getElementById('admin-orders-count');
+  const fresh = document.getElementById('admin-new-order');
+  const title = document.title;
+  const alerts = watchOrders({
+    getSummary: () => apiClient.getOrderSummary(),
+    onError: (err) => window.dispatchEvent(new CustomEvent('admin:orders-failed', { detail: err })),
+    onChange: (summary) => {
+      count.hidden = !summary.open;
+      count.className = `c-admin-badge c-admin-nav__count c-admin-badge--${summary.isNew ? 'danger' : 'warn'}`;
+      count.innerHTML = `${Number(summary.open)}<span class="visually-hidden"> to do${summary.isNew ? ', new order' : ''}</span>`;
+      fresh.hidden = !summary.isNew;
+      document.title = `${summary.isNew ? '(New order) ' : ''}${title}`;
+      window.dispatchEvent(new CustomEvent('admin:orders', { detail: summary }));
+    },
+  });
+  window.addEventListener('admin:orders-changed', alerts.check); // the Orders page changed or showed some
 }
 
 export function initAdminShell(activeId) {
@@ -46,7 +67,7 @@ export function initAdminShell(activeId) {
         class="c-admin-nav__link"
         ${item.id === activeId ? 'aria-current="page"' : ''}
       >
-        <span>${item.label}</span>
+        <span>${item.label}</span>${item.id === 'orders' ? '<span id="admin-orders-count" class="c-admin-badge c-admin-nav__count" hidden></span>' : ''}
       </a>`
   ).join('');
 
@@ -71,6 +92,7 @@ export function initAdminShell(activeId) {
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
             </button>
+            <a href="/admin/orders.html" class="c-admin-badge c-admin-badge--warn" id="admin-new-order" hidden>New order</a>
             <a href="/admin/dashboard.html" class="c-admin-header__brand">
               <span>${escapeHtml(shopName)} Admin</span>
             </a>
@@ -128,6 +150,8 @@ export function initAdminShell(activeId) {
     logout();
     window.location.replace('/admin/index.html');
   });
+
+  if (isBackendConfigured()) startOrderAlerts();
 
   const folderBtn = document.getElementById('admin-connect-folder');
   folderBtn?.addEventListener('click', async () => {

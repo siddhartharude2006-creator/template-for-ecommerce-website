@@ -14,7 +14,7 @@
     <div class="c-admin-page-head">
       <div>
         <h1 class="c-admin-page-title">Orders</h1>
-        <p class="c-admin-page-desc">Every order customers place. When an order has been picked up or delivered, click "Mark as Done". If a customer never comes, cancel the order to put its items back in stock.</p>
+        <p class="c-admin-page-desc">Every order customers place. Press "Mark Ready" when a laptop can be collected (or "On Its Way" when it leaves), and "Mark as Done" when the customer has it. Customers see this under Track Your Order. If a customer never comes, cancel the order to put its items back in stock.</p>
       </div>
       <button type="button" class="c-admin-btn c-admin-btn--outline" id="orders-refresh-btn">Refresh</button>
     </div>
@@ -31,6 +31,10 @@
       <button type="button" class="c-admin-tab" role="tab" aria-selected="false" data-filter="all">All <span id="count-all"></span></button>
     </div>
 
+    <div class="c-admin-undo" id="orders-new" hidden>
+      <p class="m-0" role="status" id="orders-new-text"></p>
+      <button type="button" class="c-admin-btn c-admin-btn--primary c-admin-btn--sm" id="orders-new-btn">Show New Orders</button>
+    </div>
     <div id="orders-note" class="c-admin-page-desc" role="status"></div>
     <div id="orders-list"></div>
     <button type="button" class="c-admin-btn c-admin-btn--outline" id="orders-more-btn" hidden>Load More Orders</button>

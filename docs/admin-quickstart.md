@@ -28,6 +28,8 @@ Keep a copy of that value somewhere safe. **Lost your phone?** Delete `ADMIN_TOT
 4. Drag and drop product photos (photos are automatically resized and optimized).
 5. Click **Save Product**.
 
+**Delete** removes a product. **Undo** at the top of the list brings it back, until you leave the page.
+
 ---
 
 ## 3. Quick Stock Update
@@ -39,14 +41,25 @@ If something was sold while you were typing, your number is not saved and the ro
 
 ---
 
+## Orders: know when one arrives
+While the admin is open, it looks for new orders every minute. **Orders** in the menu shows how many are to do, and **New order** appears at the top. On a computer you can also press **Turn On Computer Notifications** on the Dashboard; phones do not allow this from a web page. When the admin is closed nothing can tell you, so look in now and then.
+
+### Tell customers when it is ready
+1. Press **Mark Ready** when a laptop can be collected, or **On Its Way** when a delivery leaves.
+2. Press **Tell Customer It Is Ready**. WhatsApp opens with the shop's address, hours and the amount already typed.
+
+Customers see the same under **Track Your Order** on the website, with their order number and phone number. It never shows a name or address.
+
+---
+
 ## Orders: check before you set a laptop aside, cancel if nobody comes
 Click **Confirm on WhatsApp** on an order to open a chat with the customer, with the order details and a request to reply YES already typed. A label such as **3 open orders from this phone** points out possible duplicate or fake orders.
 
-If a customer never comes or changes their mind, click **Cancel Order**. The items go back in stock and the order moves to the **Cancelled** tab, where **Tell Customer on WhatsApp** opens a chat with the message typed. A cancelled order cannot be reopened.
+If a customer never comes or changes their mind, click **Cancel Order**. The items go back in stock and the order moves to the **Cancelled** tab, where **Tell Customer on WhatsApp** opens a chat with the message typed. Cancelled by mistake? Press **Undo**, or **Bring Order Back** in the Cancelled tab. That works while its items are still in stock.
 
 ### When you hand over a laptop
 1. Click **Serial Number & Note** and type the serial number from the sticker under the laptop. The note is only for you, for example "paid ₹5,000 advance".
-2. Click **Mark as Done**. The warranty starts that day and runs for the months shown on the product when it was ordered. If you reopen the order and mark it as done again, the warranty starts again from that day.
+2. Click **Mark as Done**. The warranty starts that day and runs for the months shown on the product when it was ordered. Pressed it by mistake? **Undo** or **Reopen**. If you press **Reopen** and later mark it as done again, the warranty starts again from that day.
 3. In the **Done** tab, click **Send Warranty on WhatsApp**. The customer gets the serial number and the last day of the warranty.
 
 When someone comes back with a laptop, type the serial number, phone number or name in **Find an order**, and compare the serial number with the laptop. Orders placed before this was added show no warranty date.
@@ -77,18 +90,26 @@ Only add what real customers told you, and ask them first. Reviews are not part 
 ## 4. Manage Delivery PIN Codes
 1. Open **Delivery PIN Codes**.
 2. Add a single 6-digit PIN code, or paste multiple comma-separated PIN codes and click **Add All Valid PIN Codes**.
-3. Click **×** next to any PIN code to remove it.
+3. Click **×** next to any PIN code to remove it. **Undo** brings it back, until you leave the page.
 
 ---
 
-## 5. Edit Website Text
-1. Open **Website Text**.
-2. Choose **Homepage Banner**, **About Us Page**, or **FAQ Page**.
-3. Edit the text on the left, check the live preview on the right, and click **Save Changes**.
+## 5. Website Text Drafts
+Open **Website Text Drafts**, choose a page, edit the text and click **Save Draft**. This does not change your live website: send the saved file to whoever looks after your website.
 
 ---
 
 ## 6. Backup & Restore
-1. Open **Settings & Backup**.
-2. Click **Download All Data (ZIP)** to save a full backup of your products, website text, and delivery settings.
-3. Use **Restore from Backup (ZIP / JSON)** anytime to bring back a previous backup.
+**Download a backup:** open **Settings & Backup** and click **Download Backup (ZIP)**. It has your products, shop details, delivery areas and Website Text drafts. If anything cannot be read, no file is made and the page says why.
+
+On a live website (database mode) the file also has every order, as `orders.csv` (opens in Excel) and `orders.json`:
+- **Keep the file private.** It holds customers' names, phone numbers, emails and addresses. Delete old copies you no longer need; they still have the details of customers you removed later.
+- Uploaded photos (only links to them) and reviews are **not** in the file.
+
+**Restore a backup:** click **Restore from Backup (ZIP / JSON)** and choose the file. Older backup files work too. On a live website:
+1. The page first shows how many products will be added or overwritten, and whether your shop details are replaced. Nothing changes until you click **Restore Now**.
+2. Products you still have keep **today's stock number**, so sales made since the backup are not undone. Products you had deleted come back with the stock number from the backup; check it.
+3. Nothing is deleted, and orders are never restored or changed.
+4. Anything that could not be restored is listed by name on the page. You can restore the same file again.
+
+There is no undo button, so download a new backup before you restore an old one. In file mode, a restore only changes this browser, and you publish it as usual.
