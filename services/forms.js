@@ -1,6 +1,7 @@
 /**
  * Form validation and submission module
  */
+import { emailProblem, phoneProblem } from './fieldChecks.js';
 
 // Validation rules
 const rules = {
@@ -11,16 +12,10 @@ const rules = {
     return null;
   },
   email: (value) => {
-    if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-      return 'Invalid email format';
-    }
-    return null;
+    return value ? emailProblem(value) : null;
   },
   phone: (value) => {
-    if (value && !/^\+?(00)?(91)?0?[6-9]\d{9}$/.test(value.replace(/[\s()-]/g, ''))) {
-      return 'Invalid Indian phone number';
-    }
-    return null;
+    return value ? phoneProblem(value) : null;
   },
   minLength: (min) => (value) => {
     if (value && value.length < min) {
@@ -88,38 +83,64 @@ export async function submitForm(endpoint, data, options = {}) {
   }
 }
 
-// Show toast notification
-export function showToast(message, type = 'info', duration = 3000) {
-  // Create toast element
+// Messages that appear for a few seconds. Errors and warnings stay longer and
+// are read out at once; the rest wait for the screen reader to finish.
+const MAX_TOASTS = 3;
+let region = null;
+
+/** Build the live regions early: screen readers only announce changes to ones that already exist. */
+export function initToasts() {
+  if (region?.isConnected) return region;
+  region = document.createElement('div');
+  region.className = 'c-toast-region';
+  for (const role of ['alert', 'status']) {
+    const list = document.createElement('div');
+    list.className = 'c-toast-region__list';
+    list.setAttribute('role', role);
+    // Without this a screen reader repeats every message still on screen.
+    list.setAttribute('aria-atomic', 'false');
+    region.appendChild(list);
+  }
+  document.body.appendChild(region);
+  return region;
+}
+
+/** An open dialog (the cart) covers the page, so messages have to be inside it. */
+function placeRegion() {
+  const host = initToasts();
+  const dialog = document.querySelector('dialog[open]');
+  const parent = dialog || document.body;
+  if (host.parentElement !== parent) {
+    parent.appendChild(host);
+    dialog?.addEventListener('close', () => document.body.appendChild(host), { once: true });
+  }
+  return host;
+}
+
+export function showToast(message, type = 'info', duration) {
+  const urgent = type === 'error' || type === 'warning';
+  const host = placeRegion();
+  const list = host.querySelector(`[role="${urgent ? 'alert' : 'status'}"]`);
+
   const toast = document.createElement('div');
-  toast.className = `fixed bottom-4 right-4 px-4 py-2 rounded-lg shadow-lg text-white z-50 transition-opacity duration-300`;
-  
-  const bgColors = {
-    success: '#10B981',
-    error: '#EF4444',
-    warning: '#F59E0B',
-    info: '#3B82F6',
-  };
-  
-  toast.style.backgroundColor = bgColors[type] || bgColors.info;
-  toast.textContent = message;
-  toast.style.opacity = '0';
-  toast.style.transform = 'translateY(20px)';
-  
-  document.body.appendChild(toast);
-  
-  // Animate in
-  requestAnimationFrame(() => {
-    toast.style.opacity = '1';
-    toast.style.transform = 'translateY(0)';
-  });
-  
-  // Animate out and remove
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(20px)';
-    setTimeout(() => toast.remove(), 300);
-  }, duration);
+  toast.className = `c-toast c-toast--${type}`;
+  const text = document.createElement('span');
+  text.textContent = message;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'c-toast__close';
+  close.setAttribute('aria-label', 'Dismiss message');
+  close.textContent = '×';
+  close.addEventListener('click', () => toast.remove());
+  toast.append(text, close);
+
+  // Pressing "+" again should not stack the same sentence.
+  [...host.querySelectorAll('.c-toast')].find((t) => t.firstChild.textContent === message)?.remove();
+  const open = host.querySelectorAll('.c-toast');
+  if (open.length >= MAX_TOASTS) open[0].remove();
+  list.appendChild(toast);
+
+  setTimeout(() => toast.remove(), duration ?? (urgent ? 7000 : 4000));
 }
 
 // Validation helpers

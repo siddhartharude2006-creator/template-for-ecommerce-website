@@ -1,10 +1,26 @@
 import { config } from './config.js';
 import { apiClient, isBackendConfigured } from './apiClient.js';
+import { matchesSearch, parseQuery } from './search.js';
 
-const productModules = import.meta.glob('../product-data/*.json', { eager: true });
-const BASE_PRODUCTS = Object.values(productModules).map((mod) => mod.default || mod);
+// Read only without the API, so live visitors don't download the built-in catalogue.
+const loadBaseProducts = () => import('./staticCatalog.js').then((mod) => mod.default);
 
-function getMergedProducts() {
+// Product lists already asked for on this page. Several parts of a page want the
+// same list; single products are never kept, so stock checks stay live.
+const lists = new Map();
+
+function sharedList(filters) {
+  const key = JSON.stringify(filters);
+  if (!lists.has(key)) {
+    const request = apiClient.listProducts(filters);
+    lists.set(key, request);
+    request.catch(() => lists.delete(key)); // a failed request is asked again
+  }
+  return lists.get(key).then((list) => [...list]);
+}
+
+async function getMergedProducts() {
+  const BASE_PRODUCTS = await loadBaseProducts();
   try {
     const overrides = JSON.parse(localStorage.getItem('admin_products_map') || '{}');
     const deleted = new Set(JSON.parse(localStorage.getItem('admin_products_deleted') || '[]'));
@@ -49,10 +65,10 @@ export const api = {
     // read the live catalog from it instead of the static product-data/*.json
     // files; the API implements the same filters, so nothing below changes.
     if (isBackendConfigured()) {
-      return apiClient.listProducts(filters);
+      return sharedList(filters);
     }
 
-    let list = getMergedProducts();
+    let list = await getMergedProducts();
 
     if (filters.category) {
       list = list.filter((p) => p.category === filters.category);
@@ -107,25 +123,8 @@ export const api = {
       );
     }
     if (filters.search) {
-      const q = String(filters.search).trim().toLowerCase();
-      if (q) {
-        list = list.filter((p) => {
-          const haystack = [
-            p.name,
-            p.brand,
-            p.model,
-            p.category,
-            p.description,
-            ...(p.tags || []),
-            ...(p.useCases || []),
-            ...Object.values(p.specifications || {}).flat(),
-          ]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          return haystack.includes(q);
-        });
-      }
+      const parsed = parseQuery(filters.search);
+      list = list.filter((p) => matchesSearch(p, parsed));
     }
 
     return list;
@@ -141,7 +140,7 @@ export const api = {
       }
     }
 
-    const found = getMergedProducts().find((p) => p.slug === slug);
+    const found = (await getMergedProducts()).find((p) => p.slug === slug);
     if (found) return found;
     return null;
   },

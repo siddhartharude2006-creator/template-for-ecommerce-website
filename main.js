@@ -16,23 +16,30 @@ import './components/whatsapp-fab/whatsapp-fab.css';
 import './components/surface/surface.css';
 import './components/keycap/keycap.css';
 import './components/motion/motion.css';
+import './components/toast/toast.css';
+import './components/theme/theme.css';
+import './components/order-progress/order-progress.css';
 
 import { initComponents } from './services/components.js';
-import { initCatalog } from './services/catalog.js';
+import { initCatalog, preloadCatalog } from './services/catalog.js';
 import { formatCurrency } from './services/utils.js';
 import { whatsapp } from './services/whatsapp.js';
 import { cart } from './services/cart.js';
 import { wishlist } from './services/wishlist.js';
 import { filters } from './services/filters.js';
 import { delivery } from './services/delivery.js';
-import { showToast } from './services/forms.js';
+import { initToasts, showToast } from './services/forms.js';
 import { initMotion } from './services/motion.js';
 import { applySettings } from './services/config.js';
 import { applyShopBindings } from './services/shopBinding.js';
 import { apiClient, isBackendConfigured } from './services/apiClient.js';
+import { rememberPosition, restorePosition } from './services/returnPosition.js';
+import { customerDetails } from './services/customerDetails.js';
 import { initProblemReporter, reportProblem } from './services/problemReporter.js';
 
 initProblemReporter();
+rememberPosition();
+customerDetails.migrate(); // deletes the password hashes of the old browser-only accounts
 
 // Make utilities globally available
 window.formatCurrency = formatCurrency;
@@ -62,6 +69,10 @@ async function loadLiveSettings() {
  */
 async function initApp() {
   try {
+    initToasts();
+
+    // Ask for the products while the settings load, not after.
+    preloadCatalog();
     await loadLiveSettings();
     applyShopBindings();
 
@@ -71,14 +82,13 @@ async function initApp() {
     // Initialize components
     await initComponents();
 
+    // Cart and buttons first, so they work even if the products can't be loaded
+    await cart.init();
+    setupGlobalListeners();
+
     // Render product, accessory, service, and detail views
     await initCatalog();
-
-    // Initialize cart
-    await cart.init();
-
-    // Set up global event listeners
-    setupGlobalListeners();
+    restorePosition();
   } catch (error) {
     console.error('Failed to initialize app:', error);
     reportProblem({ error });
@@ -117,6 +127,9 @@ function setupGlobalListeners() {
       const slug = btn.dataset.wishlistToggle;
       const added = wishlist.toggle(slug);
       btn.setAttribute('aria-pressed', String(added));
+      // The spoken name has to contain the words on the button.
+      const label = btn.getAttribute('aria-label');
+      if (label) btn.setAttribute('aria-label', label.replace(/^Saved? /, added ? 'Saved ' : 'Save '));
       btn.classList.toggle('is-wishlisted', added);
       btn.textContent = added ? '♥ Saved' : '♡ Save';
       showToast(added ? 'Added to wishlist.' : 'Removed from wishlist.', 'info');

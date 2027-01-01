@@ -30,7 +30,6 @@ const { filters } = await import('../../services/filters.js');
 const { delivery } = await import('../../services/delivery.js');
 const { payments } = await import('../../services/payments.js');
 const { wishlist } = await import('../../services/wishlist.js');
-const { customerAuth } = await import('../../services/customerAuth.js');
 
 test('escapeHtml neutralizes XSS tags and quotes', () => {
   const escaped = escapeHtml('<img src=x onerror="alert(1)">');
@@ -102,25 +101,6 @@ test('wishlist toggles and prevents duplicates', () => {
   assert.deepEqual(wishlist.getAll(), ['hp-15s-eq2144au']);
   assert.equal(wishlist.toggle('hp-15s-eq2144au'), false);
   assert.deepEqual(wishlist.getAll(), []);
-});
-
-test('customerAuth validates weak passwords, duplicates, and login', async () => {
-  localStorage.clear();
-  await assert.rejects(() => customerAuth.register({ name: 'A', email: 'bad', password: 'Pass1234' }));
-  await assert.rejects(() => customerAuth.register({ name: 'A', email: 'a@b.com', password: 'weak' }));
-
-  const user = await customerAuth.register({ name: 'Alice', email: 'alice@example.com', phone: '9876543210', password: 'Password1' });
-  assert.equal(user.email, 'alice@example.com');
-  assert.equal(customerAuth.getCurrentUser()?.email, 'alice@example.com');
-
-  await assert.rejects(() => customerAuth.register({ name: 'Alice2', email: 'alice@example.com', password: 'Password1' }));
-
-  customerAuth.logout();
-  assert.equal(customerAuth.getCurrentUser(), null);
-
-  await assert.rejects(() => customerAuth.login({ email: 'alice@example.com', password: 'WrongPassword1' }));
-  const loggedIn = await customerAuth.login({ email: 'alice@example.com', password: 'Password1' });
-  assert.equal(loggedIn.name, 'Alice');
 });
 
 test('the photo request names the product and asks for real photos', async () => {

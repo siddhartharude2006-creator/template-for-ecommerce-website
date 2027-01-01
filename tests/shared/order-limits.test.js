@@ -36,7 +36,7 @@ test('checkout and server accept the same ways of writing an Indian mobile numbe
     const line = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').split('\n').find((l) => l.includes('[6-9]\\d{9}$/.test'));
     return new RegExp(/\/(\^.*?\$)\//.exec(line)[1]);
   };
-  const client = pattern('services/forms.js');
+  const client = pattern('services/fieldChecks.js');
   const server = pattern('server/src/routes/orders.js');
   const good = ['9876543210', '09876543210', '+91 98765 43210', '98765-43210', '+91 (0) 98765 43210', '0091 98765 43210'];
   const bad = ['1234567890', '987654321', '98765432101', '020 2612 3456'];

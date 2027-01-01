@@ -81,11 +81,23 @@ export const cart = {
     return true;
   },
 
+  /** Returns what restore() needs to put the line back, or null when it wasn't there. */
   async remove(productId) {
+    const index = this.items.findIndex((item) => (item.slug || item.productId) === productId);
+    const removed = index < 0 ? null : { item: this.items[index], index };
     this.items = this.items.filter((item) => (item.slug || item.productId) !== productId);
     await this.save();
     this.total = this.calculateTotal();
     this.notifyListeners();
+    return removed;
+  },
+
+  /** Undo remove(): same place and quantity, but with today's price and stock. Returns what changed, in words. */
+  async restore({ item, index }) {
+    const slug = item.slug || item.productId;
+    if (this.items.some((i) => (i.slug || i.productId) === slug)) return []; // added again meanwhile
+    await this.replace([...this.items.slice(0, index), item, ...this.items.slice(index)]);
+    return this.refresh();
   },
 
   async updateQuantity(productId, quantity) {

@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Account &amp; Order History — {{shop.name}}</title>
-  <meta name="description" content="Sign in, register, manage your profile, and view order history.">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
+  <title>My Orders &amp; Details — {{shop.name}}</title>
+  <meta name="description" content="See the orders placed on this device and save your details for a faster checkout.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="../assets/css/global.css">
 </head>
@@ -14,93 +16,50 @@
 
   <main id="main-content" class="py-12">
     <div class="container max-w-4xl space-y-8">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <h1 class="heading-2 m-0">Customer Account &amp; Orders</h1>
-        <button type="button" id="acc-logout-btn" class="btn btn-outline btn-sm" hidden>Sign Out</button>
-      </div>
+      <h1 class="heading-2 m-0" tabindex="-1">My Orders &amp; Details</h1>
 
-      <!-- Auth Forms (Logged Out) -->
-      <div id="acc-auth-section" class="grid grid-cols-1 md:grid-cols-2 gap-6" hidden>
-        <section class="card p-6">
-          <h2 class="heading-3 mb-4">Sign In</h2>
-          <form id="customer-login-form" class="space-y-4" novalidate>
-            <div>
-              <label for="login-email" class="form-label">Email <span class="text-error">*</span></label>
-              <input id="login-email" name="email" type="email" class="form-input" autocomplete="email" required>
-            </div>
-            <div>
-              <label for="login-password" class="form-label">Password <span class="text-error">*</span></label>
-              <div class="flex gap-2">
-                <input id="login-password" name="password" type="password" class="form-input" autocomplete="current-password" required>
-                <button type="button" class="btn btn-outline btn-sm" data-toggle-pw="login-password">Show</button>
-              </div>
-            </div>
-            <p id="login-err" class="form-error" role="alert" hidden></p>
-            <button type="submit" class="btn btn-primary w-full">Sign In</button>
-          </form>
-        </section>
-
-        <section class="card p-6">
-          <h2 class="heading-3 mb-4">Create Account</h2>
-          <form id="customer-register-form" class="space-y-4" novalidate>
-            <div>
-              <label for="reg-name" class="form-label">Full Name <span class="text-error">*</span></label>
-              <input id="reg-name" name="name" type="text" class="form-input" autocomplete="name" required>
-            </div>
-            <div>
-              <label for="reg-email" class="form-label">Email <span class="text-error">*</span></label>
-              <input id="reg-email" name="email" type="email" class="form-input" autocomplete="email" required>
-            </div>
-            <div>
-              <label for="reg-phone" class="form-label">Phone Number</label>
-              <input id="reg-phone" name="phone" type="tel" class="form-input" autocomplete="tel" placeholder="+91 98765 43210">
-            </div>
-            <div>
-              <label for="reg-password" class="form-label">Password (8+ chars, letters &amp; numbers) <span class="text-error">*</span></label>
-              <div class="flex gap-2">
-                <input id="reg-password" name="password" type="password" class="form-input" autocomplete="new-password" required>
-                <button type="button" class="btn btn-outline btn-sm" data-toggle-pw="reg-password">Show</button>
-              </div>
-            </div>
-            <p id="reg-err" class="form-error" role="alert" hidden></p>
-            <button type="submit" class="btn btn-secondary w-full">Create Account</button>
-          </form>
-        </section>
-      </div>
-
-      <!-- Profile Section (Logged In) -->
-      <section id="acc-profile-section" class="card p-6" hidden>
-        <h2 class="heading-3 mb-4">My Profile</h2>
-        <form id="customer-profile-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <section id="my-details" class="card p-6">
+        <h2 class="heading-3 mb-2">My details on this device</h2>
+        <p class="text-sm text-gray-600 mb-4">Save your details once and we fill them in for you at checkout. No password needed. They are kept only in this browser, so you will not see them on another phone or computer, and anyone who uses this browser can see them.</p>
+        <form id="my-details-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
           <div>
-            <label for="prof-name" class="form-label">Full Name</label>
-            <input id="prof-name" name="name" type="text" class="form-input" required>
+            <label for="det-name" class="form-label">Full Name <span class="text-error">*</span></label>
+            <input id="det-name" name="name" type="text" class="form-input" autocomplete="name" required>
           </div>
           <div>
-            <label for="prof-email" class="form-label">Email</label>
-            <input id="prof-email" name="email" type="email" class="form-input" disabled>
+            <label for="det-phone" class="form-label">Phone Number</label>
+            <input id="det-phone" name="phone" type="tel" class="form-input" autocomplete="tel" placeholder="+91 98765 43210">
           </div>
           <div>
-            <label for="prof-phone" class="form-label">Phone Number</label>
-            <input id="prof-phone" name="phone" type="tel" class="form-input">
+            <label for="det-email" class="form-label">Email Address</label>
+            <input id="det-email" name="email" type="email" class="form-input" autocomplete="email">
           </div>
           <div>
-            <label for="prof-pin" class="form-label">Default PIN Code</label>
-            <input id="prof-pin" name="pinCode" type="text" maxlength="6" class="form-input">
+            <label for="det-pin" class="form-label">PIN Code</label>
+            <input id="det-pin" name="pinCode" type="text" inputmode="numeric" maxlength="6" class="form-input" autocomplete="postal-code" placeholder="e.g., 411001">
           </div>
-          <div class="sm:col-span-2" style="grid-column: 1 / -1;">
-            <label for="prof-address" class="form-label">Saved Delivery Address</label>
-            <input id="prof-address" name="address" type="text" class="form-input">
+          <div style="grid-column: 1 / -1;">
+            <label for="det-address" class="form-label">Street Address &amp; Landmark</label>
+            <textarea id="det-address" name="address" class="form-input" rows="2" autocomplete="street-address" placeholder="House/Flat No., Building, Road, Landmark"></textarea>
           </div>
-          <div class="sm:col-span-2" style="grid-column: 1 / -1;">
-            <button type="submit" class="btn btn-primary">Save Profile</button>
+          <div style="grid-column: 1 / -1;">
+            <p id="det-err" class="form-error mb-4" role="alert" hidden></p>
+            <div class="flex flex-wrap gap-3">
+              <button type="submit" class="btn btn-primary">Save my details</button>
+              <button type="button" id="det-remove" class="btn btn-outline" hidden>Remove my details from this device</button>
+            </div>
           </div>
         </form>
+        <div id="det-removed" class="border rounded-lg p-4 mt-4 flex flex-wrap items-center justify-between gap-3" hidden>
+          <p id="det-removed-text" class="text-sm m-0">Your details have been removed from this device. The orders listed below stay, with the details you gave for them. You can undo this until you leave the page.</p>
+          <button type="button" id="det-undo" class="btn btn-outline btn-sm" aria-describedby="det-removed-text">Undo</button>
+        </div>
       </section>
 
       <!-- Order History -->
       <section id="orders" class="card p-6">
-        <h2 class="heading-3 mb-4">Order History</h2>
+        <h2 class="heading-3 mb-2">Order History</h2>
+        <p class="text-sm text-gray-600 mb-4">Every order placed in this browser. For one placed on another phone or computer, use <a href="/track-order.html">Track Your Order</a>.</p>
         <div id="order-history-list" class="space-y-4"></div>
       </section>
     </div>
@@ -111,42 +70,92 @@
 
   <script type="module" src="../main.js"></script>
   <script type="module">
-    import { customerAuth } from '../services/customerAuth.js';
+    import { customerDetails } from '../services/customerDetails.js';
     import { orders } from '../services/orders.js';
+    import { describeOrder } from '../services/orderStatus.js';
     import { showToast } from '../services/forms.js';
+    import { watchFields } from '../services/formErrors.js';
+    import { emailProblem, optional, phoneProblem, pinProblem, required } from '../services/fieldChecks.js';
     import { escapeHtml } from '../services/utils.js';
 
-    const authSection = document.getElementById('acc-auth-section');
-    const profileSection = document.getElementById('acc-profile-section');
-    const logoutBtn = document.getElementById('acc-logout-btn');
+    const form = document.getElementById('my-details-form');
+    const errorEl = document.getElementById('det-err');
+    const removeBtn = document.getElementById('det-remove');
+    const removedPanel = document.getElementById('det-removed');
+    const undoBtn = document.getElementById('det-undo');
     const ordersList = document.getElementById('order-history-list');
 
-    document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.dataset.togglePw);
-        if (!input) return;
-        const show = input.type === 'password';
-        input.type = show ? 'text' : 'password';
-        btn.textContent = show ? 'Hide' : 'Show';
-      });
+    const errors = watchFields(form, {
+      name: required('Enter your full name.'),
+      phone: optional(phoneProblem),
+      email: optional(emailProblem),
+      pinCode: optional(pinProblem),
     });
 
-    function render() {
-      const user = customerAuth.getCurrentUser();
-      authSection.hidden = Boolean(user);
-      profileSection.hidden = !user;
-      logoutBtn.hidden = !user;
+    let removed = null; // what Undo puts back
 
-      if (user) {
-        const pf = document.getElementById('customer-profile-form');
-        pf.elements.name.value = user.name || '';
-        pf.elements.email.value = user.email || '';
-        pf.elements.phone.value = user.phone || '';
-        pf.elements.pinCode.value = user.pinCode || '';
-        pf.elements.address.value = user.address || '';
+    const typedDetails = () => Object.fromEntries(new FormData(form));
+
+    function fillForm(details) {
+      for (const name of ['name', 'phone', 'email', 'pinCode', 'address']) form.elements[name].value = details?.[name] || '';
+    }
+
+    function showButtons() {
+      removeBtn.hidden = !customerDetails.get();
+      removedPanel.hidden = !removed;
+    }
+
+    /** Runs a change to the saved details; a browser that refuses says so beside the buttons. */
+    function change(action) {
+      errorEl.hidden = true;
+      try {
+        action();
+        showButtons();
+        return true;
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.hidden = false;
+        return false;
       }
+    }
 
-      const list = user ? orders.getByCustomerEmail(user.email) : orders.getAll();
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!errors.check()) return;
+      const saved = change(() => {
+        customerDetails.save(typedDetails());
+        removed = null;
+      });
+      if (saved) showToast('Your details are saved in this browser.', 'success');
+    });
+
+    removeBtn.addEventListener('click', () => {
+      const typed = typedDetails();
+      const done = change(() => {
+        removed = { ...customerDetails.remove(), typed };
+      });
+      if (!done) return;
+      errors.clear();
+      fillForm(null);
+      undoBtn.focus(); // the button used is now hidden
+    });
+
+    undoBtn.addEventListener('click', () => {
+      const { typed, ...before } = removed;
+      const done = change(() => {
+        customerDetails.restore(before);
+        removed = null;
+      });
+      if (!done) return;
+      errors.clear();
+      fillForm(typed);
+      showToast('Your details are back.', 'success');
+      document.querySelector('h1').focus(); // the button used is now hidden
+    });
+
+    /** Every order saved in this browser, newest first. */
+    function renderOrders(fresh = []) {
+      const list = orders.getAll().map((o) => fresh.find((f) => f.id === o.id) || o);
       if (!list.length) {
         ordersList.innerHTML = `
           <p class="text-sm text-gray-600 m-0">No orders placed yet. <a href="/laptops.html">Browse laptops</a> to place your first order.</p>`;
@@ -154,83 +163,34 @@
       }
 
       ordersList.innerHTML = list
-        .map(
-          (o) => `
+        .map((o) => {
+          const { label, tone, text } = describeOrder(o);
+          return `
           <div class="border rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="font-semibold text-primary m-0">${escapeHtml(o.id)} · <span class="badge badge-success">${escapeHtml(o.status)}</span></p>
-              <p class="text-xs text-gray-500 m-0 mt-1">${new Date(o.createdAt).toLocaleString('en-IN')} · ${o.items.length} item(s) · ${escapeHtml(o.paymentMethod.toUpperCase())}</p>
+              <p class="font-semibold text-primary m-0">${escapeHtml(o.id)} · <span class="badge ${tone}">${escapeHtml(label)}</span></p>
+              <p class="text-sm text-gray-600 m-0 mt-1">${escapeHtml(text)}</p>
+              <p class="text-xs text-gray-500 m-0 mt-1">${new Date(o.createdAt).toLocaleString('en-IN')} · ${o.items.length} item(s)</p>
             </div>
             <div class="flex items-center gap-3">
               <strong>₹${Number(o.total || 0).toLocaleString('en-IN')}</strong>
               <a href="/order-confirmation.html?id=${encodeURIComponent(o.id)}" class="btn btn-outline btn-sm">View Receipt</a>
             </div>
-          </div>`
-        )
+          </div>`;
+        })
         .join('');
     }
 
-    document.getElementById('customer-login-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('login-err');
-      errEl.hidden = true;
-      const fd = new FormData(e.target);
-      try {
-        await customerAuth.login({ email: fd.get('email'), password: fd.get('password') });
-        showToast('Signed in successfully!', 'success');
-        e.target.reset();
-        render();
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.hidden = false;
-      }
+    fillForm(customerDetails.get());
+    showButtons();
+    renderOrders();
+    // The copies here are from the day of the order: ask the shop about the newest ones.
+    orders.refreshStatus(orders.getAll().slice(0, 10)).then((fresh) => {
+      if (!fresh.length) return;
+      const at = [...ordersList.querySelectorAll('a')].indexOf(document.activeElement);
+      renderOrders(fresh);
+      if (at >= 0) ordersList.querySelectorAll('a')[at]?.focus();
     });
-
-    document.getElementById('customer-register-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('reg-err');
-      errEl.hidden = true;
-      const fd = new FormData(e.target);
-      try {
-        await customerAuth.register({
-          name: fd.get('name'),
-          email: fd.get('email'),
-          phone: fd.get('phone'),
-          password: fd.get('password'),
-        });
-        showToast('Account created & signed in!', 'success');
-        e.target.reset();
-        render();
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.hidden = false;
-      }
-    });
-
-    document.getElementById('customer-profile-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      try {
-        customerAuth.updateProfile({
-          name: fd.get('name'),
-          phone: fd.get('phone'),
-          pinCode: fd.get('pinCode'),
-          address: fd.get('address'),
-        });
-        showToast('Profile saved!', 'success');
-        render();
-      } catch (err) {
-        showToast(err.message, 'error');
-      }
-    });
-
-    logoutBtn?.addEventListener('click', () => {
-      customerAuth.logout();
-      showToast('Signed out.', 'info');
-      render();
-    });
-
-    render();
   </script>
 </body>
 </html>

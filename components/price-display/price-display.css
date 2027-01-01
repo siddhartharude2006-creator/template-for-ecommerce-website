@@ -28,7 +28,7 @@
 .c-price-display__current {
   font-family: var(--font-family-base);
   font-weight: var(--font-weight-bold);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .c-price-display--sm .c-price-display__current {

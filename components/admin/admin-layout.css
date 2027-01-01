@@ -480,7 +480,7 @@
 .c-admin-field__input:focus,
 .c-admin-field__select:focus,
 .c-admin-field__textarea:focus {
-  outline: none;
+  outline: 2px solid transparent; /* shows in Windows contrast themes */
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px var(--color-accent-light);
 }
@@ -682,6 +682,39 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.c-admin-toast__action {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.c-admin-toast button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* "Removed …  Undo": stays on the page */
+.c-admin-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.c-admin-undo[hidden] { display: none; }
+
+.c-admin-nav__count {
+  margin-left: auto;
 }
 
 .c-admin-toast--success { background: #047857; }

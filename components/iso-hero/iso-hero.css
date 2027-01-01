@@ -50,7 +50,7 @@
 
   position: relative;
   padding: clamp(0.75rem, 2.5vw, 2.25rem) clamp(0.75rem, 3vw, 3rem) clamp(2rem, 4vw, 4rem);
-  background: linear-gradient(180deg, #fff 0%, var(--color-marigold-soft) 38%, var(--color-coral-soft) 62%, #0B1D3A 62.1%, #0B1D3A 100%);
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-marigold-soft) 38%, var(--color-coral-soft) 62%, #0B1D3A 62.1%, #0B1D3A 100%);
   overflow: hidden;
   isolation: isolate;
 }
@@ -455,14 +455,36 @@
 }
 
 /* ---------- Slide dots ---------- */
-.c-iso-hero__dots {
+.c-iso-hero__controls {
   position: relative;
   z-index: 3;
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 1.25rem;
   padding: 0.75rem 0 1.5rem;
 }
+.c-iso-hero__dots { display: flex; gap: 1.25rem; }
+.c-iso-hero__pause {
+  min-width: 4.5rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-primary);
+  border: 2px solid #fff;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.c-iso-hero__pause:focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; }
+
+/* Paused by the visitor: nothing keeps moving */
+.is-motion-paused [data-fx-loop],
+.is-motion-paused [data-fx-loop] *,
+.is-motion-paused .c-ticker__track,
+.is-motion-paused .c-iso-hero__bob { animation-play-state: paused !important; }
 .c-iso-hero__dot {
   width: 44px;
   height: 44px;
@@ -537,7 +559,7 @@
     margin: 1rem 0 2.5rem;
   }
   .c-iso-hero__wash { background: linear-gradient(105deg, #0B1D3A 0%, #0B1D3A 44%, var(--w-deep) 64%, var(--w) 90%); }
-  .c-iso-hero__dots {
+  .c-iso-hero__controls {
     position: absolute;
     left: 0;
     right: 0;
@@ -558,6 +580,7 @@
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .c-iso-hero .c-iso-hero__pause { display: none; } /* nothing moves */
   .c-iso-hero *,
   .c-iso-hero *::before,
   .c-iso-hero *::after {
@@ -567,3 +590,20 @@
   .c-iso-hero__rig { transform: perspective(2200px); }
   .c-iso-hero__copy { opacity: 1; transform: none; }
 }
+
+/* The warranty and discount words (services/claims.js) arrive with the stock
+   and add a line; its room is kept from the start so the banner doesn't jump. */
+.c-iso-hero__text:has([data-claim]) { min-height: 4lh; }
+@media (max-width: 359px) {
+  .c-iso-hero__text:has([data-claim]) { min-height: 5lh; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .c-iso-hero__text:has([data-claim]) { min-height: 3lh; }
+}
+@media (min-width: 1280px) {
+  .c-iso-hero__text:has([data-claim]) { min-height: 0; }
+}
+
+/* They sit low on the first screen, clear of the WhatsApp button: tabbing to
+   them must not scroll the page (cancels the root's scroll padding). */
+.c-iso-hero__dot, .c-iso-hero__pause { scroll-margin-bottom: -6rem; }

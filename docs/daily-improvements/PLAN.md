@@ -62,11 +62,97 @@ Bigger ideas that need a decision, money, an account or real shop facts.
 - **Measure battery health.** Some refurbishers tie the grade to it. If you test it, a line on each laptop page would set the shop apart. (day 3)
 - **Automatic database backups.** Orders and customer details exist only in the database. MongoDB offers daily backups for free clusters as a paid preview, up to $3 a month according to its documentation. Recommended once real orders come in; a free download of orders is planned for day 8. (day 4)
 - **Get an email when the shop is down.** An outside uptime service can watch `/health?deep=1` every few minutes. It needs an account; several have free plans, but at least one limits its free plan to non-commercial use, so check first. Recommended. (day 2)
+- **Name a grievance officer.** India's e-commerce rules ask online sellers to name a person for complaints, with contact details, and to answer within 48 hours, according to legal summaries read on day 8 (not the official text). No page names one. Recommended: send the name, and a later run adds it to the contact and terms pages. (day 8)
+- **Add two sentences to the privacy policy.** It doesn't say that a customer's details and order copies are kept in their own browser, and its list leaves out the delivery address. It is binding text, so it was left alone. (day 8)
+- **New-order alerts on your phone while the admin is closed.** Possible without a monthly fee, but it needs a key in Netlify and a setup step on your phone. Recommended once orders come in regularly. (day 8)
 
 ## Progress log
 
 Newest first. Each run adds: what was improved, how it was checked, what was not checked,
 and what the owner needs to do.
+
+### Day 8 — 2 January 2027 — undo, order tracking, easier admin
+
+**From the checklist**
+- Point 8, undo: cart and wishlist removals, an order marked ready, done, reopened or cancelled, deleted products and removed PIN codes. Undo stays on the page, or a button on the order does the same. Bringing a cancelled order back takes its stock again, or changes nothing if it was sold.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- "Mark Ready" and "On Its Way" on an order, with a WhatsApp message giving address, hours and amount, so nobody travels for nothing.
+- A cancelled order says so to its customer, and that nothing is to be paid. Open orders have "Cancel or Change (WhatsApp)".
+
+**From the backlog**
+- Track Your Order: order number and phone, on any device, showing nothing personal. Receipts and My Orders show the live state and the warranty's last day.
+- New-order alert in the admin, every minute while it is open; notifications on computers.
+- Backup and restore work with the live shop. Orders are included, also as a spreadsheet. Restoring keeps today's stock.
+- "My details on this device" replaces accounts that never worked on a second device. Old password hashes are deleted from customers' browsers.
+- Website Text is now called drafts and says that saving does not publish. Publishing is still open.
+
+**Checked:** 174 root and 168 server tests on a real MongoDB 9 with transactions, none skipped; the database tests also on one without transactions, before the QA fixes; lint; both builds, with and without the live shop; the function bundle. In Chromium with the built site and a temporary MongoDB, at 375, 768 and 1440 px: ordering, tracking from a second device, every undo, alerts. The backup was checked in the browser with an in-memory database, at 375 px. Independent QA found ten groups of problems and no wrong stock, security hole or leak. The worst: without the live shop, a receipt claimed that the shop had the order. Everything was fixed except the three rare cases below. The main fixes were replayed in the browser; the new address for an undone product has a test only. QA did not review the fixes.
+
+**Not checked:** the live site, a real Netlify deployment, real phones, Safari, Firefox, a screen reader, a real computer notification, the spreadsheet in Excel, and WhatsApp opening.
+
+**Known and left:** if a product is deleted, its order cancelled, and both are undone, its stock can be one too low; two people bringing back the same order at the same moment on a database without transactions can get a wrong message (stock stays right); more than 20 people on one mobile network tracking in the same second can be told to wait.
+
+**Owner:** nothing is required. Press "Mark Ready" on orders from now on, because customers can see it.
+
+### Day 7 — 1 January 2027 — keyboard, screen readers, dark mode
+
+**From the checklist**
+- Point 5, dark mode: the storefront follows the phone's setting, with a "Colour theme" switch (Phone setting, Light, Dark) in the footer and the phone menu. Admin screens keep their light design.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- Windows contrast themes: focus outlines, button edges and the selected item stay visible.
+- The WhatsApp button and other fixed bars no longer sit over the control the keyboard is on.
+
+**From the backlog:** all six accessibility items: the phone menu keeps the keyboard inside and no longer freezes the page after rotating; the cart keeps your place and says the new total; a Pause button for moving slides and ticker; product cards are clickable as a whole and their buttons say which laptop; filter results are announced.
+
+**Also:** form field borders are darker (admin forms too), so fields are easier to see; the search hint text is readable.
+
+**Checked:** 133 root and 137 server tests (20 more need a database and were skipped); lint; both builds; the function bundle. Chromium with the built site and a stand-in API: contrast of text on 20 pages in both themes, keyboard flows, ordering. Independent QA found four problems, one of them new text printing over the phone number on receipts; all four were fixed and replayed in the browser. QA did not review the fixes.
+
+**Not checked:** the live site, real phones, Safari, Firefox, a real screen reader, real Windows contrast themes, and a paper printout.
+
+**Owner:** nothing is required.
+
+### Day 6 — 31 December 2026 — speed
+
+**From the checklist**
+- Point 1, CDN: the server now lets Netlify's CDN keep uploaded photos for a year and product lists for a minute, so fewer visits wait for the database. A price or stock change can take a minute to show in lists; product pages, cart checks, orders and the admin stay live.
+- Point 3, code split by page: the built-in catalogue is no longer downloaded by the live site (main script 49.2 → 40.7 KB compressed). Splitting page by page was not worth it (see `RESEARCH.md`).
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- Back from a laptop, or a reload, returns to the same place in the list; accessory sorting and brand are kept too.
+- "Share" on each product page, to send a laptop to family or a friend.
+
+**From the backlog:** the homepage asks for the laptops once instead of four times; space is kept while products load, so pages no longer jump; the first photos in a list load first.
+
+**Measured** (simulated slow phone, stand-in server): layout shift on the laptop list 0.79 → 0, on a laptop page 0.48 → 0, homepage 0.19 → 0.02; homepage products appear about 0.75 s sooner.
+
+**Checked:** 113 root and 137 server tests (20 more need a database and were skipped); lint; both builds; the function bundle; Chromium at 375, 768 and 1440 px, with and without the API. Independent QA found that "Book Service" scrolled past the booking form, plus smaller problems. These were fixed and replayed in the browser; QA did not review the fixes.
+
+**Not checked:** the live site; the CDN headers on a real Netlify deploy (please open a deploy preview and check that laptops and accessories show their own lists); the phone's own share sheet; Safari and Firefox. Netlify's documentation could not be opened from the cloud session. In the site without the API only, an empty filter result or a missing product now shifts the footer once.
+
+**Owner:** nothing is required.
+
+### Day 5 — 30 December 2026 — messages, forms, filters and search
+
+**From the checklist**
+- Point 6, toast messages: they were never placed on the screen (they appeared under the footer). Now they show above the WhatsApp button and inside the open cart, can be closed, and are announced to screen readers.
+- Point 7, form errors: checkout, booking, contact, account, admin product and admin password forms show each problem under its field, in words that say what to change.
+
+**From today's research** (`RESEARCH.md`), not on the checklist
+- A price in the search words works: "laptop under 30k", "20k-30k", "under 1 lakh".
+- A search with no result shows the closest products and "Ask us on WhatsApp".
+
+**From the backlog:** search matches every word; filter choices come from the stock; removable filter labels; "Try Again" when products fail to load, with the cart still working; "Book Service" keeps the chosen service.
+
+**Also fixed:** the booking form lost the booking if sent before the service list loaded; saving an accessory or service in the admin could give it a type it never had, or drop a service's list of what is included.
+
+**Checked:** 102 root and 133 server tests (20 more need a database and were skipped); lint; both builds; the function bundle. In Chromium at 375, 768 and 1440 px with the built site and a stand-in API: search, filters, toasts, form errors, booking and loading failures. The admin product form was checked at 375 px by the lead and at all three widths by QA. Independent QA tested twice: eight problems, then six; all were fixed. QA did not see the last six fixes; they have tests and a browser replay (not the admin and checkout message fix, which has a test only).
+
+**Not checked:** the live site and database; the new search on a real MongoDB (its download is blocked here, so the query was compared with the website's rule in memory); a screen reader, Safari, Firefox; WhatsApp opening. Tests of how pages are connected only read the source.
+
+**Owner:** nothing is required.
 
 ### Day 4 — 29 December 2026 — database
 

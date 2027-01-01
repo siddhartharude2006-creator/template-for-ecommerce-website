@@ -2,13 +2,41 @@ import { initAdminShell } from '../../../components/admin/admin-shell/admin-shel
 import { openConfirmDialog } from '../../../components/admin/modal/modal.js';
 import { openProductFormModal } from '../../../components/admin/product-form/product-form.js';
 import { showToast } from '../../../components/admin/toast/toast.js';
-import { loadAll, getBySlug, deleteProduct, syncFromBackend } from '../products.js';
+import { loadAll, getBySlug, deleteProduct, restoreProduct, syncFromBackend } from '../products.js';
 import { escapeHtml } from '../../utils.js';
 
 if (initAdminShell('products')) {
   const searchInput = document.getElementById('product-search');
   const typeSelect = document.getElementById('product-type-filter');
   const tbody = document.getElementById('products-table-body');
+
+  const undoBar = document.getElementById('products-undo');
+  const undoText = document.getElementById('products-undo-text');
+  const undoBtn = document.getElementById('products-undo-btn');
+  const removed = []; // deleted products, newest last, until the page is left
+
+  const renderUndo = () => {
+    const last = removed.at(-1);
+    undoBar.hidden = !last;
+    if (last) undoText.textContent = `Removed "${last.name}"${removed.length > 1 ? ` and ${removed.length - 1} more` : ''}. You can undo this until you leave the page.`;
+  };
+
+  undoBtn.addEventListener('click', async () => {
+    if (!removed.length || undoBtn.disabled) return;
+    undoBtn.disabled = true;
+    try {
+      const product = await restoreProduct(removed.at(-1));
+      removed.pop();
+      renderTable();
+      renderUndo();
+      showToast(`"${product.name}" is back in your shop.`, 'success');
+      if (undoBar.hidden) tbody.querySelector(`[data-edit="${CSS.escape(product.slug)}"]`)?.focus();
+    } catch (err) {
+      showToast(err.message || 'Could not bring the product back.', 'error');
+    } finally {
+      undoBtn.disabled = false;
+    }
+  });
 
   const renderTable = () => {
     const query = (searchInput?.value || '').trim().toLowerCase();
@@ -74,13 +102,14 @@ if (initAdminShell('products')) {
       if (!product) return;
       openConfirmDialog({
         title: 'Remove Product?',
-        message: `Are you sure you want to remove "${product.name}" from your shop?`,
+        message: `Are you sure you want to remove "${product.name}" from your shop? You can undo this until you leave the page.`,
         confirmLabel: 'Yes, Remove',
         onConfirm: async () => {
           try {
-            await deleteProduct(product.slug);
-            showToast(`Removed "${product.name}".`, 'info');
+            removed.push(await deleteProduct(product.slug));
             renderTable();
+            renderUndo();
+            setTimeout(() => undoBtn.focus()); // once the dialog has closed
           } catch (err) {
             showToast(err.message || 'Could not remove product.', 'error');
           }

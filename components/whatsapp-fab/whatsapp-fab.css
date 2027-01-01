@@ -26,9 +26,12 @@
 }
 
 .c-whatsapp-fab:focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
+
+/* The page scrolls far enough that focus is not left behind the button. */
+:root:has(.c-whatsapp-fab) { scroll-padding-bottom: 6rem; }
 
 .c-whatsapp-fab__icon {
   display: block;

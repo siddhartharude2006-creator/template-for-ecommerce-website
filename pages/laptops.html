@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
   <title>Refurbished Laptops — Shop Online with Local Pickup & Delivery</title>
 
   <!-- SEO Meta Tags -->
@@ -55,13 +57,13 @@
       <div class="container mx-auto">
         
         <!-- Responsive Filter & Sort Bar -->
-        <div class="filter-bar mb-6" id="laptop-filter-bar">
+        <div class="filter-bar mb-6" id="laptop-filter-bar" aria-busy="true">
           <h1 class="heading-3 m-0">Refurbished Laptops</h1>
         </div>
 
         <!-- Product Grid -->
         <h2 class="visually-hidden">Available laptops</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="laptop-grid">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="laptop-grid" aria-busy="true">
           <!-- Laptops injected by JS -->
         </div>
 

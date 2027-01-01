@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
   <title>Laptop Accessory — {{shop.name}}</title>
 
   <!-- SEO Meta Tags -->
@@ -32,7 +34,7 @@
   <main id="main-content" class="c-page hue-accessory">
 
     <!-- Product Gallery -->
-    <section class="pb-8" id="product-gallery">
+    <section class="pb-8" id="product-gallery" aria-busy="true">
       <div class="container">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 

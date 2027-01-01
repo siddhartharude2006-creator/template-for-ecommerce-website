@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
   <title>Order Confirmation — {{shop.name}}</title>
   <meta name="description" content="Your order summary and confirmation details.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -16,9 +18,10 @@
     <div class="container max-w-3xl">
       <div id="order-missing" class="card p-6 text-center" hidden>
         <h1 class="heading-2 mb-3">Order Not Found</h1>
-        <p class="text-gray-600 mb-6">We couldn't find that order ID in your browser session.</p>
+        <p class="text-gray-600 mb-6">This order is not saved in this browser. If you ordered on another phone or computer, look it up with your order number and phone number.</p>
         <div class="flex flex-wrap gap-3 justify-center">
-          <a href="/account.html#orders" class="btn btn-primary">View Order History</a>
+          <a href="/track-order.html" id="ord-track-link" class="btn btn-primary">Track Your Order</a>
+          <a href="/account.html#orders" class="btn btn-outline">View Order History</a>
           <a href="/laptops.html" class="btn btn-outline">Continue Shopping</a>
         </div>
       </div>
@@ -26,11 +29,13 @@
       <div id="order-details" class="card p-6 space-y-6" hidden>
         <div class="border-b pb-4">
           <span class="badge badge-success mb-2" id="ord-status">Confirmed</span>
-          <h1 class="heading-2 mb-1">Thank You for Your Order!</h1>
+          <h1 class="heading-2 mb-1" id="ord-title">Thank You for Your Order!</h1>
           <p class="text-sm text-gray-600 m-0">Order ID: <strong id="ord-id"></strong> · Placed on <span id="ord-date"></span></p>
         </div>
 
-        <p id="ord-earlier" class="p-4 rounded-lg text-sm m-0" style="background:#FEF3C7;color:#78350F;" role="status" hidden>Your order had already reached the shop the first time, so it was not placed again. It has the details shown here. If you changed any since, please tell the shop.</p>
+        <div id="ord-progress" aria-live="polite"></div>
+
+        <p id="ord-earlier" class="p-4 rounded-lg text-sm m-0" style="background:var(--color-warn-bg);color:var(--color-warn-text);" role="status" hidden>Your order had already reached the shop the first time, so it was not placed again. It has the details shown here. If you changed any since, please tell the shop.</p>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
           <div class="p-4 bg-gray-50 rounded-lg">
@@ -59,6 +64,7 @@
         <div class="flex flex-wrap gap-3 pt-4 border-t no-print">
           <button type="button" id="ord-wa-btn" class="btn btn-whatsapp">Confirm Order on WhatsApp</button>
           <button type="button" id="ord-print-btn" class="btn btn-outline">Print Receipt</button>
+          <button type="button" id="ord-help-btn" class="btn btn-outline" hidden>Cancel or Change (WhatsApp)</button>
           <a href="/account.html#orders" class="btn btn-secondary">View Order History</a>
           <a href="/laptops.html" class="btn btn-ghost">Continue Shopping</a>
         </div>
@@ -76,6 +82,7 @@
     import { whatsapp } from '../services/whatsapp.js';
     import { config } from '../services/config.js';
     import { escapeHtml } from '../services/utils.js';
+    import { describeOrder, progressHtml, warrantyText } from '../services/orderStatus.js';
 
     const params = new URLSearchParams(window.location.search);
     const orderId = params.get('id');
@@ -86,11 +93,53 @@
 
     if (!order) {
       missingEl.hidden = false;
+      if (orderId) document.getElementById('ord-track-link').href = `/track-order.html?id=${encodeURIComponent(orderId)}`;
     } else {
       detailsEl.hidden = false;
       document.getElementById('ord-earlier').hidden = !params.has('earlier');
       document.getElementById('ord-id').textContent = order.id;
-      document.getElementById('ord-status').textContent = order.status;
+      let shownProgress = '';
+      const payLater = order.paymentMethod !== 'contact-owner'
+        ? ''
+        : order.deliveryMethod === 'delivery'
+          ? 'Our team will call/WhatsApp to confirm. Pay cash or UPI on delivery.'
+          : 'Pay cash or UPI when you inspect & collect from our shop.';
+      const showStatus = (now) => {
+        const { key, label, tone } = describeOrder(now);
+        const badge = document.getElementById('ord-status');
+        badge.textContent = label;
+        badge.className = `badge ${tone} mb-2`;
+        document.getElementById('ord-title').textContent = key === 'cancelled' ? 'This Order Was Cancelled' : 'Thank You for Your Order!';
+        // Only when it changed: a screen reader says the new text.
+        if (progressHtml(now) !== shownProgress) {
+          shownProgress = progressHtml(now);
+          document.getElementById('ord-progress').innerHTML = shownProgress;
+        }
+        document.getElementById('ord-wa-btn').hidden = !['received', 'local'].includes(key);
+        const paymentNote = { cancelled: 'Nothing to pay: this order was cancelled.', done: '' }[key];
+        document.getElementById('ord-payment-note').textContent = paymentNote ?? payLater;
+        document.getElementById('ord-help-btn').hidden = !['received', 'ready'].includes(key);
+      };
+      showStatus(order);
+      const showItems = (now) => {
+        document.getElementById('ord-items').innerHTML = now.items
+          .map((i) => {
+            const warranty = warrantyText(now, i);
+            return `
+          <div class="flex justify-between">
+            <span>${escapeHtml(i.name)} × ${i.qty}${warranty ? `<br><span class="text-gray-600">${escapeHtml(warranty)}</span>` : ''}</span>
+            <strong>₹${(i.price * i.qty).toLocaleString('en-IN')}</strong>
+          </div>`;
+          })
+          .join('');
+      };
+      showItems(order);
+      // This browser's copy is from the day it was placed: ask the shop.
+      orders.refreshStatus([order]).then(([now]) => {
+        if (!now) return;
+        showStatus(now);
+        showItems(now);
+      });
       document.getElementById('ord-date').textContent = new Date(order.createdAt).toLocaleString('en-IN');
       document.getElementById('ord-customer').textContent = `${order.customer.name} · ${order.customer.phone}`;
       document.getElementById('ord-fulfillment').textContent =
@@ -104,28 +153,12 @@
         ? 'Contact Owner (Cash/UPI)'
         : `Method: ${order.paymentMethod.toUpperCase()}`;
 
-      const paymentNoteEl = document.getElementById('ord-payment-note');
-      if (isContactOwner) {
-        paymentNoteEl.textContent = order.deliveryMethod === 'delivery'
-          ? 'Our team will call/WhatsApp to confirm. Pay cash or UPI on delivery.'
-          : 'Pay cash or UPI when you inspect & collect from our shop.';
-      }
-
-      document.getElementById('ord-items').innerHTML = order.items
-        .map(
-          (i) => `
-          <div class="flex justify-between">
-            <span>${escapeHtml(i.name)} × ${i.qty}</span>
-            <strong>₹${(i.price * i.qty).toLocaleString('en-IN')}</strong>
-          </div>`
-        )
-        .join('');
-
       document.getElementById('ord-subtotal').textContent = `₹${order.subtotal.toLocaleString('en-IN')}`;
       document.getElementById('ord-delivery').textContent =
         order.deliveryCharge === 0 ? 'Free' : `₹${order.deliveryCharge.toLocaleString('en-IN')}`;
       document.getElementById('ord-total').textContent = `₹${order.total.toLocaleString('en-IN')}`;
 
+      document.getElementById('ord-help-btn').addEventListener('click', () => whatsapp.open(whatsapp.buildOrderHelpUrl(order)));
       document.getElementById('ord-print-btn')?.addEventListener('click', () => window.print());
       document.getElementById('ord-wa-btn')?.addEventListener('click', () => {
         const summary = order.items.map((i) => `${i.name} x${i.qty}`).join(', ');

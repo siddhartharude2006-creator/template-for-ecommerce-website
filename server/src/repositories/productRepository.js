@@ -11,6 +11,7 @@
  * changes on its side (see server/README.md).
  */
 import { Product } from '../models/Product.js';
+import { SPEC_FIELDS, TEXT_FIELDS, parseQuery, wordPattern } from '../search.js';
 
 export class RepositoryValidationError extends Error {
   constructor(message, errors = {}) {
@@ -68,13 +69,15 @@ export function buildQuery(filters = {}) {
   if (filters.ram) query['specifications.ram'] = new RegExp(escapeRegExp(filters.ram), 'i');
   if (filters.storage) query['specifications.storage'] = new RegExp(escapeRegExp(filters.storage), 'i');
   if (filters.search) {
-    const q = new RegExp(escapeRegExp(filters.search), 'i');
-    query.$and = [
-      ...(query.$and || []),
-      {
-        $or: [{ name: q }, { brand: q }, { model: q }, { category: q }, { description: q }, { tags: q }, { useCases: q }],
-      },
-    ];
+    // Every word must be somewhere in the product; "under 30k" is a price limit.
+    const { words, minPrice, maxPrice } = parseQuery(filters.search);
+    if (minPrice !== undefined) query.price = { ...query.price, $gte: Math.max(minPrice, query.price?.$gte ?? 0) };
+    if (maxPrice !== undefined) query.price = { ...query.price, $lte: Math.min(maxPrice, query.price?.$lte ?? Infinity) };
+    const fields = [...TEXT_FIELDS, ...SPEC_FIELDS.map((f) => `specifications.${f}`)];
+    for (const word of words) {
+      const pattern = wordPattern(word);
+      query.$and = [...(query.$and || []), { $or: fields.map((field) => ({ [field]: pattern })) }];
+    }
   }
 
   return query;

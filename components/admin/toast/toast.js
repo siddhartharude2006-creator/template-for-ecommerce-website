@@ -14,7 +14,12 @@ function getContainer() {
   return container;
 }
 
-export function showToast(message, type = 'info', durationMs = 3500) {
+/**
+ * `action`: { label, onClick } adds a button such as Undo. The message then
+ * stays at least 12 seconds, and as long as the pointer or keyboard is on it.
+ * Always offer the same step elsewhere on the page too.
+ */
+export function showToast(message, type = 'info', durationMs = 3500, action = null) {
   const container = getContainer();
   const toast = document.createElement('div');
   toast.className = `c-admin-toast c-admin-toast--${type}`;
@@ -30,10 +35,29 @@ export function showToast(message, type = 'info', durationMs = 3500) {
   closeBtn.style.cssText = 'background:transparent;border:none;color:inherit;font-size:18px;cursor:pointer;line-height:1;';
   closeBtn.addEventListener('click', () => toast.remove());
 
-  toast.append(text, closeBtn);
+  toast.append(text);
+  if (action) {
+    // Only the newest step can be undone: an older Undo could act on an order that has changed again.
+    container.querySelectorAll('.c-admin-toast__action').forEach((btn) => btn.closest('.c-admin-toast').remove());
+    const actionBtn = document.createElement('button');
+    actionBtn.type = 'button';
+    actionBtn.className = 'c-admin-toast__action';
+    actionBtn.textContent = action.label;
+    actionBtn.addEventListener('click', () => {
+      toast.remove();
+      action.onClick();
+    });
+    toast.append(actionBtn);
+  }
+  toast.append(closeBtn);
   container.appendChild(toast);
 
   if (durationMs > 0) {
-    setTimeout(() => toast.remove(), durationMs);
+    const leave = () => {
+      if (action && toast.matches(':hover, :focus-within')) setTimeout(leave, 1000);
+      else toast.remove();
+    };
+    setTimeout(leave, action ? Math.max(durationMs, 12000) : durationMs);
   }
+  return toast;
 }

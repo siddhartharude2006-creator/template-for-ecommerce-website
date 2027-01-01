@@ -39,6 +39,11 @@ export const wishlist = {
     return writeWishlist(readWishlist().filter((s) => s !== slug));
   },
 
+  /** Put an earlier list back (undo), with anything that was saved since. */
+  restore(slugs) {
+    return writeWishlist([...slugs, ...readWishlist()]);
+  },
+
   toggle(slug) {
     if (this.has(slug)) {
       this.remove(slug);

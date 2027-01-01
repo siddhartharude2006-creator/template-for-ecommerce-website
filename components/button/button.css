@@ -29,26 +29,26 @@
 
 .c-button--primary,
 .c-btn--primary {
-  background-color: var(--color-primary);
+  background-color: var(--color-fill);
   color: var(--color-secondary);
 }
 
 .c-button--primary:hover:not(:disabled),
 .c-btn--primary:hover:not(:disabled) {
-  background-color: var(--color-primary-light);
+  background-color: var(--color-fill-hover);
 }
 
 .c-button--secondary,
 .c-btn--secondary {
-  background-color: var(--color-secondary);
-  color: var(--color-primary);
-  border: 2px solid var(--color-primary);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: 2px solid var(--color-ink);
 }
 
 .c-button--secondary:hover:not(:disabled),
 .c-btn--secondary:hover:not(:disabled) {
-  background-color: var(--color-primary);
-  color: var(--color-secondary);
+  background-color: var(--color-ink);
+  color: var(--color-surface);
 }
 
 .c-button--accent,
@@ -65,7 +65,7 @@
 .c-button--ghost,
 .c-btn--ghost {
   background-color: transparent;
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .c-button--ghost:hover:not(:disabled),
@@ -87,14 +87,14 @@
 .c-button--outline,
 .c-btn--outline {
   background-color: transparent;
-  border: 2px solid var(--color-primary);
-  color: var(--color-primary);
+  border: 2px solid var(--color-ink);
+  color: var(--color-ink);
 }
 
 .c-button--outline:hover:not(:disabled),
 .c-btn--outline:hover:not(:disabled) {
-  background-color: var(--color-primary);
-  color: var(--color-secondary);
+  background-color: var(--color-ink);
+  color: var(--color-surface);
 }
 
 .c-button--sm,
@@ -162,7 +162,7 @@
 }
 
 .c-button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-ink);
   outline-offset: 2px;
 }
 
@@ -197,7 +197,7 @@
 .btn.btn-primary, .btn.btn-accent, .btn.btn-secondary, .btn.btn-whatsapp, .btn.btn-outline,
 .c-btn.c-btn--primary, .c-btn.c-btn--accent, .c-btn.c-btn--secondary, .c-btn.c-btn--whatsapp, .c-btn.c-btn--outline {
   --edge: 4px;
-  box-shadow: 0 var(--edge) 0 var(--edge-color, var(--color-primary));
+  box-shadow: 0 var(--edge) 0 var(--edge-color, var(--color-fill));
 }
 
 .btn.btn-primary, .btn.btn-accent,
@@ -213,7 +213,7 @@
 .btn.btn-secondary { --edge-color: #040B1A; }
 .btn.btn-whatsapp, .c-btn.c-btn--whatsapp { --edge-color: #0B3D20; }
 .btn.btn-outline, .c-btn.c-btn--outline, .c-btn.c-btn--secondary { --edge-color: currentColor; }
-.btn.btn-outline:not(:hover), .c-btn.c-btn--outline:not(:hover) { background-color: #fff; }
+.btn.btn-outline:not(:hover), .c-btn.c-btn--outline:not(:hover) { background-color: var(--color-surface); }
 
 /* Press: the cap travels down onto its edge */
 .btn.btn:active:not(:disabled),
@@ -223,7 +223,7 @@
 }
 
 .c-btn:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-ink);
   outline-offset: 2px;
 }
 

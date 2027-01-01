@@ -13,8 +13,8 @@ Today, adding a product means: fill in the admin form → a JSON file is
 saved locally or downloaded → you (the developer) copy it into
 `product-data/` → rebuild → redeploy. With this backend running and
 configured, the same admin form instead writes straight into MongoDB, and
-the change is live immediately — no rebuild, no redeploy, no developer in
-the loop.
+the change is live within a minute (see Caching) — no rebuild, no redeploy,
+no developer in the loop.
 
 ## Setup
 
@@ -101,6 +101,10 @@ the admin to be signed in:
 | POST | `/api/uploads` | **admin** | `{ "dataUrl": "data:image/webp;base64,..." }` → `{ url }`. WebP/PNG/JPEG only, ≤ 400 KB, file contents checked against the declared type. |
 | GET  | `/api/uploads/:id` | public | The photo, cached for a year. |
 | POST | `/api/problems` | public | A browser reports a script error. Scrubbed; 20 an hour per visitor, 300 in total. |
+| POST | `/api/orders/track` | public | `{ id, phone }` → status, dates, items and totals of one order, nothing personal. One answer for a wrong number or phone; 20 wrong tries an hour per visitor. |
+| GET | `/api/orders/summary` | **admin** | `{ open, newest }`, for the new-order alert. |
+| PATCH | `/api/orders/:id/ready` | **admin** | `{ ready }`: an open order can be collected, or is on its way. |
+| POST | `/api/orders/:id/uncancel` | **admin** | Opens a cancelled order again and takes its stock, or changes nothing (409). |
 | GET / DELETE | `/api/problems` | **admin** | List or clear the problems of the last 30 days. |
 | GET | `/api/reviews` | public | The 12 newest customer reviews that are not hidden. |
 | GET | `/api/reviews/all` | **admin** | Every review, hidden ones too. |
@@ -175,6 +179,14 @@ Set these in Netlify (Site configuration → Environment variables), never in th
 | `ADMIN_TOTP_SECRET` | optional: turns on two-step sign-in (see above) |
 
 Then set `VITE_API_BASE_URL` to the site's own address (for example `https://your-site.netlify.app`) and redeploy. Login and order limits are stored in MongoDB (`ratelimits`, auto-expiring), as is the 30-day sign-in history (`signins`), because serverless instances don't share memory. `npm start` here still works for running the API on any normal Node host.
+
+## Caching
+
+Netlify's CDN keeps a response from the function only when it sends `Netlify-CDN-Cache-Control`:
+
+- Uploaded photos: a year. A new photo gets a new address.
+- `GET /api/products`: a minute, one copy per query string. So a price or stock change can take a minute to show in lists. Product pages, cart checks and orders are never kept, and the admin asks with `?fresh=1`.
+- Everything else is not kept. A deploy clears the kept copies.
 
 ## Orders
 

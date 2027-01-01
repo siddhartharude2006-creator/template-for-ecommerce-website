@@ -4,9 +4,43 @@ import { loadAll, syncFromBackend } from '../products.js';
 import { escapeHtml } from '../../utils.js';
 import { isBackendConfigured } from '../../apiClient.js';
 import { initSiteHealth } from './siteHealth.js';
+import { notificationsOn, switchNotifications, timeAgo } from '../orderAlerts.js';
 import { showToast } from '../../../components/admin/toast/toast.js';
 
+/** "3 orders to do. The newest arrived 5 minutes ago." */
+function initOrdersPanel() {
+  const textEl = document.getElementById('dash-orders-text');
+  const button = document.getElementById('dash-notify-btn');
+  const noteEl = document.getElementById('dash-notify-note');
+  document.getElementById('dash-orders').hidden = false;
+  window.addEventListener('admin:orders', ({ detail: { open, newest, isNew } }) => {
+    const text = open
+      ? `${isNew ? 'New order! ' : ''}${open} order${open === 1 ? '' : 's'} to do. The newest arrived ${timeAgo(newest.createdAt)}.`
+      : 'No orders waiting.';
+    if (textEl.textContent !== text) textEl.textContent = text;
+  });
+  window.addEventListener('admin:orders-failed', ({ detail }) => {
+    textEl.textContent =
+      detail.status === 401 ? 'Your login has ended, so new orders are not checked. Log out and sign in again.' : 'Could not check for orders just now. Trying again every minute.';
+  });
+  const label = () => (button.textContent = notificationsOn() ? 'Turn Off Computer Notifications' : 'Turn On Computer Notifications');
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      noteEl.textContent = await switchNotifications(!notificationsOn());
+    } catch (err) {
+      noteEl.textContent = err.message;
+    } finally {
+      button.disabled = false;
+      label();
+      button.focus();
+    }
+  });
+  label();
+}
+
 if (initAdminShell('dashboard')) {
+  if (isBackendConfigured()) initOrdersPanel();
   const renderStats = () => {
     const all = loadAll();
     const laptops = all.filter((p) => p.category === 'laptop');

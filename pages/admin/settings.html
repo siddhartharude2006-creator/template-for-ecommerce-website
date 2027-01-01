@@ -14,7 +14,7 @@
     <div class="c-admin-page-head">
       <div>
         <h1 class="c-admin-page-title">Settings &amp; Backup</h1>
-        <p class="c-admin-page-desc">Change your shop name, address, PIN codes and contact details, change your admin password, or back up all shop data.</p>
+        <p class="c-admin-page-desc">Change your shop name, address, PIN codes and contact details, change your admin password, or back up and restore your shop data.</p>
       </div>
     </div>
 
@@ -260,14 +260,17 @@
 
     <div class="c-admin-panel">
       <h2 class="c-admin-panel__title">Backup &amp; Restore Data</h2>
-      <p class="text-sm text-gray-600 mb-4">Download a backup file containing all your products, website text, and delivery areas, or restore from a previous backup.</p>
-      <div class="flex flex-wrap items-center gap-3">
-        <button type="button" class="c-admin-btn c-admin-btn--primary" id="export-all-zip-btn">Download All Data (ZIP)</button>
-        <label class="c-admin-btn c-admin-btn--outline" style="cursor: pointer;">
-          <span>Restore from Backup (ZIP / JSON)</span>
-          <input type="file" id="import-backup-input" accept=".zip,.json" hidden>
-        </label>
+      <p class="text-sm text-gray-600 mb-4">Download a backup file with your products, shop details, delivery areas and Website Text drafts, or restore from a previous backup.</p>
+      <div class="c-admin-notice" id="backup-live-notes" hidden>
+        <p class="m-0"><strong>Keep the backup file private.</strong> It also holds all your orders, with customers' names, phone numbers, emails and addresses. Do not send it on WhatsApp or keep it on a shared computer.</p>
+        <p class="m-0 mt-2">Not in the file: photos you uploaded (only links to them) and reviews. Orders are for your records: <strong>orders.csv</strong> opens in Excel, and restoring never changes your orders.</p>
       </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" class="c-admin-btn c-admin-btn--primary" id="export-all-zip-btn">Download Backup (ZIP)</button>
+        <button type="button" class="c-admin-btn c-admin-btn--outline" id="import-backup-btn">Restore from Backup (ZIP / JSON)</button>
+        <input type="file" id="import-backup-input" accept=".zip,.json" aria-label="Backup file to restore" hidden>
+      </div>
+      <div class="text-sm mt-3" id="backup-status" role="status"></div>
     </div>
   </div>
 

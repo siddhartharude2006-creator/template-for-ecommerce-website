@@ -1,4 +1,68 @@
 // Filters & Sorting module
+
+/** "Intel Core i7-11800H" → "Core i7", "AMD Ryzen 5 5500U" → "Ryzen 5", "Apple M1" → "Apple M1". */
+export function processorFamily(processor) {
+  const found = String(processor || '').match(/core\s*(?:ultra\s*)?i?\s*\d\b|ryzen\s*\d|apple\s*m\d|celeron|pentium|athlon|xeon/i);
+  if (!found) return '';
+  return found[0].replace(/\s+/g, ' ').replace(/\b(core|ultra|ryzen|apple|celeron|pentium|athlon|xeon|m)/gi, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
+}
+
+/** '15.6" FHD' → 15.6, '13.3-inch Retina' → 13.3 */
+export function screenSize(display) {
+  const found = String(display || '').match(/(\d{2}(?:\.\d)?)\s*(?:"|”|''|-?\s*inch)/i);
+  return found ? Number(found[1]) : null;
+}
+
+/** "1 TB SSD" → 1024, so sizes sort by how big they are. */
+export function capacityInGb(value) {
+  const found = String(value || '').match(/(\d+(?:\.\d+)?)\s*(tb|gb)/i);
+  return found ? Number(found[1]) * (found[2].toLowerCase() === 'tb' ? 1024 : 1) : 0;
+}
+
+export const BUDGET_STEPS = [20000, 25000, 30000, 35000, 45000, 60000, 85000];
+
+const unique = (values) => [...new Set(values.filter(Boolean))];
+const bySize = (a, b) => capacityInGb(a) - capacityInGb(b) || a.localeCompare(b);
+
+/** The choices to offer for these laptops: nothing that would match none of them. */
+export function laptopFilterOptions(laptops) {
+  const prices = laptops.map((l) => Number(l.price));
+  const count = (limit) => prices.filter((price) => price <= limit).length;
+  return {
+    brands: unique(laptops.map((l) => l.brand)).sort(),
+    conditions: unique(laptops.map((l) => l.conditionGrade || l.condition)).sort(),
+    // A step that adds no laptop to the one before it is not worth a line.
+    budgets: BUDGET_STEPS.filter((step, i) => count(step) > (i ? count(BUDGET_STEPS[i - 1]) : 0)),
+    rams: unique(laptops.map((l) => l.specifications?.ram)).sort(bySize),
+    storages: unique(laptops.map((l) => l.specifications?.storage)).sort(bySize),
+    processors: unique(laptops.map((l) => processorFamily(l.specifications?.processor))).sort(),
+    screens: unique(laptops.map((l) => screenSize(l.specifications?.display))).sort((a, b) => a - b),
+    useCases: unique(laptops.flatMap((l) => l.useCases || [])).sort(),
+  };
+}
+
+const rupees = (amount) => `₹${Number(amount).toLocaleString('en-IN')}`;
+
+/** The filters in force, as short labels a customer can remove one at a time. */
+export function activeFilterLabels(state = {}) {
+  const labels = {
+    brand: (v) => v,
+    condition: (v) => `${v} condition`,
+    minPrice: (v) => `Over ${rupees(v)}`,
+    maxPrice: (v) => `Under ${rupees(v)}`,
+    ram: (v) => `RAM: ${v}`,
+    storage: (v) => `Storage: ${v}`,
+    processor: (v) => v,
+    gpu: (v) => `${v} graphics`,
+    display: (v) => `${v}" screen`,
+    useCase: (v) => `For ${v}`,
+  };
+  const active = Object.entries(labels)
+    .filter(([key]) => state[key] !== undefined && state[key] !== '')
+    .map(([key, label]) => ({ key, label: label(state[key]) }));
+  (state.useCases || []).forEach((v) => active.push({ key: 'useCases', value: v, label: `For ${v}` }));
+  return active;
+}
 export const filters = {
   // Apply filters and sorting to a product list
   apply(products, filterState = {}) {
@@ -66,7 +130,8 @@ export const filters = {
       }
 
       if (filterState.display) {
-        if (!specs.display || !specs.display.toLowerCase().includes(String(filterState.display).toLowerCase())) {
+        // By size, so 14 does not also match a 1440p screen.
+        if (screenSize(specs.display) !== Number(filterState.display)) {
           return false;
         }
       }
@@ -111,8 +176,9 @@ export const filters = {
     const maxRaw = params.get('maxPrice');
     return {
       brand: params.get('brand') || undefined,
-      minPrice: minRaw !== null && minRaw !== '' ? parseFloat(minRaw) : undefined,
-      maxPrice: maxRaw !== null && maxRaw !== '' ? parseFloat(maxRaw) : undefined,
+      // Anything that isn't a number is no limit at all.
+      minPrice: Number.isFinite(parseFloat(minRaw)) ? parseFloat(minRaw) : undefined,
+      maxPrice: Number.isFinite(parseFloat(maxRaw)) ? parseFloat(maxRaw) : undefined,
       condition: params.get('condition') || undefined,
       useCase: params.get('useCase') || undefined,
       useCases: params.getAll('useCase[]'),

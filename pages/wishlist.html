@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Sets light or dark before the first paint: a classic file, so it runs at once -->
+  <script src="/theme.js"></script>
   <title>My Wishlist — {{shop.name}}</title>
   <meta name="description" content="View your saved refurbished laptops and accessories.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -15,9 +17,15 @@
   <main id="main-content" class="py-12 c-page hue-people">
     <div class="container">
       <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <h1 class="heading-2 m-0">Saved Wishlist (<span id="wishlist-count">0</span>)</h1>
+        <h1 class="heading-2 m-0" tabindex="-1">Saved Wishlist (<span id="wishlist-count">0</span>)</h1>
         <button type="button" id="wishlist-clear-btn" class="btn btn-outline btn-sm" hidden>Clear Wishlist</button>
       </div>
+
+      <div id="wishlist-undo" class="c-undo mb-4" hidden>
+        <p class="c-undo__text" id="wishlist-undo-text"></p>
+        <button type="button" class="btn btn-outline btn-sm" id="wishlist-undo-btn">Undo</button>
+      </div>
+      <p class="visually-hidden" role="status" id="wishlist-status"></p>
 
       <div id="wishlist-empty" class="card p-6 text-center" hidden>
         <p class="text-gray-600 mb-4">No items saved in your wishlist yet.</p>
@@ -45,6 +53,15 @@
     const clearBtn = document.getElementById('wishlist-clear-btn');
 
     async function renderWishlist() {
+      // Where the keyboard was, before the cards are replaced.
+      const focused = document.activeElement;
+      const at = [...grid.children].findIndex((card) => card.contains(focused));
+      const hadFocus = at >= 0 || focused === clearBtn;
+      const restoreFocus = () => {
+        if (!hadFocus) return;
+        const next = grid.children[Math.min(Math.max(at, 0), grid.children.length - 1)];
+        (next?.querySelector('[data-wishlist-toggle]') || document.querySelector('h1')).focus();
+      };
       const slugs = wishlist.getAll();
       const all = await api.getProducts();
       const items = slugs.map((s) => all.find((p) => p.slug === s)).filter(Boolean);
@@ -55,19 +72,51 @@
       if (!items.length) {
         emptyEl.hidden = false;
         grid.innerHTML = '';
+        restoreFocus();
         return;
       }
 
       emptyEl.hidden = true;
       grid.innerHTML = items.map(renderProductCard).join('');
+      restoreFocus();
     }
 
-    clearBtn?.addEventListener('click', () => {
-      wishlist.clear();
-      renderWishlist();
-    });
+    // Undo stays on the page, one step back per press, instead of a message that disappears.
+    const undoBar = document.getElementById('wishlist-undo');
+    const undoText = document.getElementById('wishlist-undo-text');
+    const statusEl = document.getElementById('wishlist-status');
+    const steps = []; // the list before each removal
+    let known = wishlist.getAll();
 
-    window.addEventListener('wishlist:updated', renderWishlist);
+    function showUndo(sentence) {
+      undoBar.hidden = !steps.length;
+      undoText.textContent = sentence || 'Removed from your wishlist.';
+    }
+
+    function onChange() {
+      const now = wishlist.getAll();
+      const gone = known.filter((slug) => !now.includes(slug));
+      if (gone.length) {
+        steps.push(known);
+        const sentence = gone.length === 1 ? 'Removed 1 item from your wishlist.' : `Removed ${gone.length} items from your wishlist.`;
+        showUndo(sentence);
+        statusEl.textContent = `${sentence} Undo is at the top of the list.`;
+      }
+      known = now;
+      return renderWishlist();
+    }
+
+    document.getElementById('wishlist-undo-btn').addEventListener('click', async () => {
+      const before = steps.pop();
+      if (!before) return;
+      wishlist.restore(before); // draws the list through onChange
+      showUndo();
+      statusEl.textContent = 'Your wishlist is back as it was.';
+      if (undoBar.hidden) document.querySelector('h1').focus();
+    });
+    clearBtn?.addEventListener('click', () => wishlist.clear());
+
+    window.addEventListener('wishlist:updated', onChange);
     renderWishlist();
   </script>
 </body>

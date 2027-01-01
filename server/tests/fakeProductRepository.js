@@ -9,6 +9,7 @@
  * real product or customer data, no secrets.
  */
 import { DuplicateSlugError, RepositoryValidationError, StockChangedError } from '../src/repositories/productRepository.js';
+import { matchesSearch, parseQuery } from '../src/search.js';
 
 const CATEGORIES = ['laptop', 'accessory', 'service'];
 
@@ -38,8 +39,8 @@ export function createFakeProductRepository(seed = []) {
       }
       if (filters.brand) list = list.filter((p) => (p.brand || '').toLowerCase() === String(filters.brand).toLowerCase());
       if (filters.search) {
-        const q = String(filters.search).toLowerCase();
-        list = list.filter((p) => `${p.name} ${p.brand} ${p.description || ''}`.toLowerCase().includes(q));
+        const parsed = parseQuery(filters.search);
+        list = list.filter((p) => matchesSearch(p, parsed));
       }
       return list.map((p) => ({ ...p }));
     },

@@ -43,7 +43,7 @@
             <span class="hidden-mobile">Wishlist</span>
             <span class="c-header__wishlist-count badge badge-stock" aria-live="polite" hidden>0</span>
           </a>
-          <a href="/account.html" class="c-header__account btn btn-ghost btn-sm hidden-mobile" aria-label="Customer Account and Orders">Account</a>
+          <a href="/account.html" class="c-header__account btn btn-ghost btn-sm hidden-mobile" aria-label="My Orders and Details">My Orders</a>
           <button class="c-header__cart btn btn-ghost relative" aria-label="Shopping cart" data-component="cart-toggle">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
             <span class="c-header__cart-count badge badge-stock" aria-live="polite" hidden>0</span>
@@ -58,17 +58,17 @@
 
   <nav class="c-header__nav" aria-label="Main navigation">
     <div class="container">
-      <ul class="c-header__nav-list flex justify-center gap-1 md:gap-4 flex-wrap" role="menubar">
-        <li role="none"><a href="/laptops.html" class="c-header__nav-link hue-laptop" role="menuitem">Laptops</a></li>
-        <li role="none"><a href="/accessories.html" class="c-header__nav-link hue-accessory" role="menuitem">Accessories</a></li>
-        <li role="none"><a href="/services.html" class="c-header__nav-link hue-service" role="menuitem">Services</a></li>
-        <li role="none"><a href="/about.html" class="c-header__nav-link hue-people" role="menuitem">About Us</a></li>
-        <li role="none"><a href="/contact.html" class="c-header__nav-link hue-service" role="menuitem">Contact</a></li>
+      <ul class="c-header__nav-list flex justify-center gap-1 md:gap-4 flex-wrap">
+        <li><a href="/laptops.html" class="c-header__nav-link hue-laptop">Laptops</a></li>
+        <li><a href="/accessories.html" class="c-header__nav-link hue-accessory">Accessories</a></li>
+        <li><a href="/services.html" class="c-header__nav-link hue-service">Services</a></li>
+        <li><a href="/about.html" class="c-header__nav-link hue-people">About Us</a></li>
+        <li><a href="/contact.html" class="c-header__nav-link hue-service">Contact</a></li>
       </ul>
     </div>
   </nav>
 
-  <div id="mobile-menu" class="c-header__mobile-menu" role="dialog" aria-labelledby="mobile-menu-title" hidden>
+  <dialog id="mobile-menu" class="c-header__mobile-menu" aria-labelledby="mobile-menu-title">
     <div class="c-header__mobile-menu-header flex justify-between items-center p-4 border-b">
       <h2 id="mobile-menu-title" class="font-semibold">Menu</h2>
       <button class="c-header__mobile-menu-close btn btn-ghost" aria-label="Close menu" data-component="mobile-menu-close">
@@ -84,19 +84,30 @@
         </button>
       </form>
     </div>
-    <nav class="c-header__mobile-nav p-4">
-      <ul class="space-y-2" role="menubar">
-        <li role="none"><a href="/laptops.html" class="c-header__mobile-nav-link block py-2 text-lg hue-laptop" role="menuitem">Laptops</a></li>
-        <li role="none"><a href="/accessories.html" class="c-header__mobile-nav-link block py-2 text-lg hue-accessory" role="menuitem">Accessories</a></li>
-        <li role="none"><a href="/services.html" class="c-header__mobile-nav-link block py-2 text-lg hue-service" role="menuitem">Services</a></li>
-        <li role="none"><a href="/about.html" class="c-header__mobile-nav-link block py-2 text-lg hue-people" role="menuitem">About Us</a></li>
-        <li role="none"><a href="/contact.html" class="c-header__mobile-nav-link block py-2 text-lg hue-service" role="menuitem">Contact</a></li>
-        <li role="none"><a href="/wishlist.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Wishlist</a></li>
-        <li role="none"><a href="/account.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">My Account &amp; Orders</a></li>
-        <li role="none"><a href="/admin/index.html" class="c-header__mobile-nav-link block py-2 text-lg" role="menuitem">Admin Login</a></li>
-        <li role="none"><a href="tel:{{shopPhone}}" class="c-header__mobile-nav-link btn btn-primary btn-full mt-4" role="menuitem">Call Us</a></li>
-        <li role="none"><a href="https://wa.me/{{shopWhatsApp}}" class="c-header__mobile-nav-link btn btn-whatsapp btn-full" target="_blank" rel="noopener noreferrer" role="menuitem">WhatsApp</a></li>
+    <nav class="c-header__mobile-nav p-4" aria-label="Menu">
+      <ul class="space-y-2">
+        <li><a href="/laptops.html" class="c-header__mobile-nav-link block py-2 text-lg hue-laptop">Laptops</a></li>
+        <li><a href="/accessories.html" class="c-header__mobile-nav-link block py-2 text-lg hue-accessory">Accessories</a></li>
+        <li><a href="/services.html" class="c-header__mobile-nav-link block py-2 text-lg hue-service">Services</a></li>
+        <li><a href="/about.html" class="c-header__mobile-nav-link block py-2 text-lg hue-people">About Us</a></li>
+        <li><a href="/contact.html" class="c-header__mobile-nav-link block py-2 text-lg hue-service">Contact</a></li>
+        <li><a href="/wishlist.html" class="c-header__mobile-nav-link block py-2 text-lg">Wishlist</a></li>
+        <li><a href="/track-order.html" class="c-header__mobile-nav-link block py-2 text-lg">Track Your Order</a></li>
+        <li><a href="/account.html" class="c-header__mobile-nav-link block py-2 text-lg">My Orders &amp; Details</a></li>
+        <li><a href="/admin/index.html" class="c-header__mobile-nav-link block py-2 text-lg">Admin Login</a></li>
+        <li><a href="tel:{{shopPhone}}" class="c-header__mobile-nav-link btn btn-primary btn-full mt-4">Call Us</a></li>
+        <li><a href="https://wa.me/{{shopWhatsApp}}" class="c-header__mobile-nav-link btn btn-whatsapp btn-full" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
       </ul>
     </nav>
-  </div>
+    <div class="p-4 border-t">
+      <fieldset class="c-theme">
+        <legend class="c-theme__legend">Colour theme</legend>
+        <div class="c-theme__options">
+          <label class="c-theme__option"><input type="radio" name="theme-menu" value="system" data-theme-choice><span>Phone setting</span></label>
+          <label class="c-theme__option"><input type="radio" name="theme-menu" value="light" data-theme-choice><span>Light</span></label>
+          <label class="c-theme__option"><input type="radio" name="theme-menu" value="dark" data-theme-choice><span>Dark</span></label>
+        </div>
+      </fieldset>
+    </div>
+  </dialog>
 </header>

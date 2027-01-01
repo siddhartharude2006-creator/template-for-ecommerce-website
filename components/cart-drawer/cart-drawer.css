@@ -15,7 +15,7 @@
   height: 100dvh;
   max-height: 100dvh;
   box-shadow: var(--shadow-xl);
-  background-color: var(--color-secondary);
+  background-color: var(--color-surface);
   overflow: hidden;
 }
 
@@ -41,7 +41,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background-color: var(--color-secondary);
+  background-color: var(--color-surface);
   animation: c-cart-drawer-slide var(--transition-normal) ease;
 }
 
@@ -134,7 +134,7 @@
 .c-cart-drawer__item-name {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
+  color: var(--color-ink);
   margin: 0 0 var(--space-1);
 }
 
@@ -147,7 +147,7 @@
 .c-cart-drawer__item-qty {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--color-neutral-300);
+  border: 1px solid var(--color-control-edge);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -157,7 +157,7 @@
   height: 44px;
   border: none;
   background: var(--color-neutral-100);
-  color: var(--color-primary);
+  color: var(--color-ink);
   cursor: pointer;
   font-weight: var(--font-weight-bold);
 }
@@ -167,13 +167,17 @@
 }
 
 .c-cart-drawer__qty-input {
+  background: var(--color-surface); /* the browser's own dark field is grey */
   width: 42px;
   height: 44px;
   border: none;
   text-align: center;
   font-size: var(--font-size-sm);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
+
+/* Inside the box, which clips anything drawn around these */
+.c-cart-drawer__item-qty :focus-visible { outline: 3px solid var(--color-ink); outline-offset: -3px; }
 
 .c-cart-drawer__item-end {
   display: flex;
@@ -186,14 +190,14 @@
 .c-cart-drawer__item-total {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
-  color: var(--color-primary);
+  color: var(--color-ink);
   margin: 0;
 }
 
 .c-cart-drawer__item-remove {
   border: none;
   background: transparent;
-  color: #B91C1C;
+  color: var(--color-danger-ink);
   font-size: var(--font-size-sm);
   cursor: pointer;
   min-height: 44px;
@@ -245,7 +249,7 @@
   font-family: var(--font-family-heading);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
+  color: var(--color-ink);
   margin-bottom: var(--space-4);
 }
 
@@ -268,13 +272,13 @@
 
 .c-cart-drawer__summary-value {
   font-weight: var(--font-weight-medium);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .c-cart-drawer__summary-line--total {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
-  color: var(--color-primary);
+  color: var(--color-ink);
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-neutral-200);
   margin-top: var(--space-2);
@@ -288,7 +292,7 @@
 .c-cart-drawer__delivery-title {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
+  color: var(--color-ink);
   margin-bottom: var(--space-3);
 }
 
@@ -303,7 +307,7 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-3);
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-lg);
   cursor: pointer;
@@ -327,7 +331,7 @@
 .c-cart-drawer__delivery-option-name {
   display: block;
   font-weight: var(--font-weight-medium);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .c-cart-drawer__delivery-option-desc {
@@ -348,7 +352,7 @@
   display: block;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--color-primary);
+  color: var(--color-ink);
   margin-bottom: var(--space-2);
 }
 
@@ -358,33 +362,36 @@
 }
 
 .c-cart-drawer__pin-input-field {
+  background: var(--color-surface); /* the browser's own dark field is grey */
   flex: 1;
   padding: var(--space-2) var(--space-3);
   font-size: var(--font-size-base);
   text-align: center;
   letter-spacing: var(--space-1);
-  border: 1px solid var(--color-neutral-300);
+  border: 1px solid var(--color-control-edge);
   border-radius: var(--radius-lg);
 }
 
 .c-cart-drawer__pin-input-field:focus {
-  outline: none;
-  border-color: var(--color-accent);
+  outline: 2px solid transparent; /* shows in Windows contrast themes */
+  border-color: var(--color-accent-ink);
   box-shadow: 0 0 0 3px var(--color-accent-light);
 }
 
 .c-cart-drawer__pin-message {
   margin-top: var(--space-2);
   font-size: var(--font-size-xs);
-  color: var(--color-error);
+  color: var(--color-error-ink);
 }
 
+.c-cart-drawer__pin-message:empty { margin: 0; }
+
 .c-cart-drawer__pin-message--ok {
-  color: #047857;
+  color: var(--color-accent-ink);
 }
 
 .c-cart-drawer__pin-message--error {
-  color: #B91C1C;
+  color: var(--color-danger-ink);
 }
 
 /* WhatsApp Notice */
@@ -393,10 +400,10 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  background-color: #E8F5E9;
+  background-color: var(--color-wa-bg);
   border-radius: var(--radius-lg);
   margin-bottom: var(--space-4);
-  color: #1B5E20;
+  color: var(--color-wa-text);
   font-size: var(--font-size-xs);
 }
 
@@ -412,7 +419,7 @@
 .c-cart-drawer__payment-title {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-primary);
+  color: var(--color-ink);
   margin-bottom: var(--space-2);
 }
 

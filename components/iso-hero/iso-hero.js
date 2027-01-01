@@ -4,11 +4,14 @@
  * - Pointer tilt: eases --tilt-x / --tilt-y; the rAF loop stops once settled.
  * - Scroll parallax: writes --scroll (0..1) while the hero is on screen.
  * - Slides: tablist dots, autoplay (paused on hover/focus/hidden tab), keyboard arrows.
+ * - Pause/Play stops the slides and the page's other loops, remembered for the visit.
+ *   Picking a slide stops the autoplay.
  * Respects prefers-reduced-motion (no tilt, no parallax, no autoplay).
  */
 
 const MAX_TILT = 7; // degrees
 const AUTOPLAY_MS = 6500;
+const PAUSED_KEY = 'laptop-shop-motion-paused';
 
 export function initIsoHero(root) {
   if (!root || root.dataset.isoHeroReady) return;
@@ -89,6 +92,22 @@ export function initIsoHero(root) {
   let index = Math.max(0, slides.findIndex((s) => s.classList.contains('is-active')));
   let timer = 0;
   let hovering = false;
+  let picked = false;
+  let paused = false;
+  try {
+    paused = sessionStorage.getItem(PAUSED_KEY) === '1';
+  } catch {
+    // storage blocked: the choice lasts for this page only
+  }
+  const pauseBtn = root.querySelector('[data-iso-pause]');
+
+  function showPaused() {
+    document.documentElement.classList.toggle('is-motion-paused', paused);
+    if (pauseBtn) {
+      pauseBtn.textContent = paused ? 'Play' : 'Pause';
+      pauseBtn.setAttribute('aria-label', paused ? 'Play animations' : 'Pause animations');
+    }
+  }
 
   function goTo(i, { focus = false } = {}) {
     index = (i + slides.length) % slides.length;
@@ -112,7 +131,7 @@ export function initIsoHero(root) {
 
   function startAutoplay() {
     stopAutoplay();
-    if (reduceMotion.matches || hovering || document.hidden || !visible || slides.length < 2) return;
+    if (paused || picked || reduceMotion.matches || hovering || document.hidden || !visible || slides.length < 2) return;
     timer = window.setInterval(() => goTo(index + 1), AUTOPLAY_MS);
   }
 
@@ -123,16 +142,34 @@ export function initIsoHero(root) {
 
   dots.forEach((dot, n) => {
     dot.addEventListener('click', () => {
+      picked = true;
+      stopAutoplay();
       goTo(n);
-      startAutoplay();
     });
     dot.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
         e.preventDefault();
+        picked = true;
         goTo(index + (e.key === 'ArrowRight' ? 1 : -1), { focus: true });
       }
     });
   });
+
+  if (pauseBtn) {
+    pauseBtn.hidden = false;
+    pauseBtn.addEventListener('click', () => {
+      paused = !paused;
+      picked = false;
+      try {
+        sessionStorage.setItem(PAUSED_KEY, paused ? '1' : '0');
+      } catch {
+        // storage blocked
+      }
+      showPaused();
+      startAutoplay();
+    });
+    showPaused();
+  }
 
   root.addEventListener('mouseenter', () => { hovering = true; stopAutoplay(); });
   root.addEventListener('mouseleave', () => { hovering = false; startAutoplay(); });

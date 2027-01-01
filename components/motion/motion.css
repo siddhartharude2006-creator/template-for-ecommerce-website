@@ -7,7 +7,7 @@
 :root {
   --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* Deep hues only, so every letter keeps 4.5:1 on white and on the soft tints */
-  --fx-grad-warm: linear-gradient(90deg, var(--color-coral-deep), var(--color-pink-deep));
+  --fx-grad-warm: linear-gradient(90deg, var(--color-coral-ink), var(--color-pink-ink));
 }
 
 /* ---------- 3D tilt (generic; product cards style theirs in product-card.css) ---------- */

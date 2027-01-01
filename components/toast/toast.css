@@ -1,0 +1,71 @@
+/* Messages that appear for a few seconds (services/forms.js showToast) */
+.c-toast-region {
+  position: fixed;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 6.5rem; /* above the WhatsApp button */
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+/* The product page's buy bar sits under the button on phones and tablets. */
+@media (max-width: 1023px) {
+  body.has-buybar .c-toast-region { bottom: 11rem; }
+}
+
+.c-toast-region__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.c-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 28rem;
+  padding: var(--space-3) var(--space-4);
+  color: #FFFFFF;
+  background: #1D4ED8;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 25px -10px rgb(11 29 58 / 0.6);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+  animation: c-toast-in 0.25s ease-out;
+}
+
+/* White text on each of these is at least 4.5:1 */
+.c-toast--success { background: #047857; }
+.c-toast--error { background: #B91C1C; }
+.c-toast--warning { background: #92400E; }
+
+.c-toast__close {
+  flex-shrink: 0;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  margin: -0.25rem -0.5rem -0.25rem 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.c-toast__close:focus-visible { outline: 2px solid #FFFFFF; }
+
+@keyframes c-toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-toast { animation: none; }
+}

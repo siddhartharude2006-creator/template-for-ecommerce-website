@@ -62,10 +62,45 @@
   --gradient-ribbon: linear-gradient(90deg, var(--color-coral) 0 25%, var(--color-marigold) 25% 50%, var(--color-aqua) 50% 75%, var(--color-pink) 75% 100%);
   --gradient-navy: linear-gradient(160deg, #142D5E 0%, #0B1D3A 60%, #061126 100%);
 
+  /* Theme roles. Rules that paint a page, a card or words on them use these,
+     never a raw colour; components/theme/theme.css gives the storefront's dark
+     values. The values here are the light theme (and the admin panel). */
+  --color-bg: var(--color-white);
+  --color-surface: var(--color-white);
+  --color-ink: var(--color-primary);            /* words and outlines on a surface */
+  --color-fill: var(--color-primary);           /* navy fill under white words */
+  --color-fill-hover: var(--color-primary-light);
+  --color-control-edge: #64748B;
+  --color-hairline-soft: rgb(11 29 58 / 0.08);
+  --color-hairline: rgb(11 29 58 / 0.1);
+  --color-hairline-strong: rgb(11 29 58 / 0.12);
+  --color-accent-ink: var(--color-accent);
+  --color-accent-ink-hover: var(--color-accent-hover);
+  --color-success-ink: var(--color-success);
+  --color-warning-ink: var(--color-warning);
+  --color-error-ink: var(--color-error);
+  --color-danger-ink: #B91C1C;                  /* error words on tinted surfaces */
+  --color-wa-ink: #166534;
+  --color-coral-ink: var(--color-coral-deep);
+  --color-aqua-ink: var(--color-aqua-deep);
+  --color-marigold-ink: var(--color-marigold-deep);
+  --color-pink-ink: var(--color-pink-deep);
+  --color-warn-bg: #FEF3C7;
+  --color-warn-text: #78350F;
+  --color-warn-edge: #F59E0B;
+  --color-alert-bg: #FEE2E2;
+  --color-alert-text: #991B1B;
+  --color-alert-edge: #FCA5A5;
+  --color-ok-bg: #D1FAE5;
+  --color-ok-text: #065F46;
+  --color-wa-bg: #E8F5E9;
+  --color-wa-text: #1B5E20;
+
   /* Active hue: set by the .hue-* classes, read by components */
   --hue: var(--color-aqua);
   --hue-deep: var(--color-aqua-deep);
   --hue-soft: var(--color-aqua-soft);
+  --hue-ink: var(--color-aqua-ink);
 
   /* Neutral Scale */
   --color-neutral-50: #F8FAFC;
@@ -192,10 +227,10 @@
 }
 
 /* Category hue scopes */
-.hue-laptop { --hue: var(--color-coral); --hue-deep: var(--color-coral-deep); --hue-soft: var(--color-coral-soft); }
-.hue-accessory { --hue: var(--color-aqua); --hue-deep: var(--color-aqua-deep); --hue-soft: var(--color-aqua-soft); }
-.hue-service { --hue: var(--color-marigold); --hue-deep: var(--color-marigold-deep); --hue-soft: var(--color-marigold-soft); }
-.hue-people { --hue: var(--color-pink); --hue-deep: var(--color-pink-deep); --hue-soft: var(--color-pink-soft); }
+.hue-laptop { --hue: var(--color-coral); --hue-deep: var(--color-coral-deep); --hue-soft: var(--color-coral-soft); --hue-ink: var(--color-coral-ink); }
+.hue-accessory { --hue: var(--color-aqua); --hue-deep: var(--color-aqua-deep); --hue-soft: var(--color-aqua-soft); --hue-ink: var(--color-aqua-ink); }
+.hue-service { --hue: var(--color-marigold); --hue-deep: var(--color-marigold-deep); --hue-soft: var(--color-marigold-soft); --hue-ink: var(--color-marigold-ink); }
+.hue-people { --hue: var(--color-pink); --hue-deep: var(--color-pink-deep); --hue-soft: var(--color-pink-soft); --hue-ink: var(--color-pink-ink); }
 
 /* ========================================
    Reset & Base Styles
@@ -216,12 +251,16 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
 body {
   font-family: var(--font-family-base);
   font-size: var(--font-size-base);
   line-height: var(--font-line-height-normal);
-  color: var(--color-primary);
-  background-color: var(--color-secondary);
+  color: var(--color-ink);
+  background-color: var(--color-bg);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -248,13 +287,28 @@ ul, ol {
 
 /* Focus Styles for Accessibility */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-accent-ink);
   outline-offset: 2px;
+}
+
+/* Windows contrast themes drop backgrounds and shadows: give controls an edge
+   and mark what is selected. :root outweighs the component files. */
+@media (forced-colors: active) {
+  :root :is(.btn, .c-btn, .c-button, .c-cart-drawer, .c-cart-drawer__qty-btn, .c-cart-drawer__item-remove,
+    .c-iso-hero__cta, .c-iso-hero__pause, .c-toast, .c-whatsapp-fab, .c-header__cart-count, .c-header__wishlist-count) {
+    border: 1px solid CanvasText;
+  }
+  :root .c-header__nav-link[aria-current='page'],
+  :root .c-header__mobile-nav-link[aria-current='page'],
+  :root .c-iso-hero__nav a.is-current { text-decoration: underline; text-decoration-thickness: 3px; }
+  :root .c-iso-hero__dot[aria-selected='true']::before { background: Highlight; border-color: Highlight; }
+  :root .c-stage .thumb[aria-pressed='true'] { border: 4px solid Highlight; }
+  :root .c-whatsapp-fab__icon { color: LinkText; } /* its white would vanish into the white circle */
 }
 
 /* Skip Link for Keyboard Navigation */
 .skip-link {
-  position: absolute;
+  position: fixed; /* stays on screen however far the page is scrolled */
   top: -100%;
   left: var(--space-4);
   background: var(--color-primary);
@@ -271,10 +325,14 @@ ul, ol {
   top: var(--space-4);
 }
 
+.skip-link:hover {
+  color: var(--color-secondary);
+}
+
 /* Selection */
 ::selection {
   background-color: var(--color-accent-light);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 /* ========================================
@@ -284,7 +342,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-family-heading);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 h1 { font-size: var(--font-size-5xl); }
@@ -307,13 +365,13 @@ p {
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--color-accent-hover);
+  color: var(--color-accent-ink-hover);
 }
 
 img {
@@ -451,7 +509,7 @@ img {
 .object-cover { object-fit: cover; }
 
 /* Colors & Backgrounds */
-.bg-white { background-color: var(--color-white); }
+.bg-white { background-color: var(--color-surface); }
 .bg-gray-50 { background-color: var(--color-gray-50); }
 .bg-primary\/10 { background-color: rgb(11 29 58 / 0.1); }
 .bg-success\/10 { background-color: rgb(16 185 129 / 0.1); }
@@ -502,12 +560,12 @@ img {
 .text-white\/80 { color: rgb(255 255 255 / 0.85); }
 .text-white\/90 { color: rgb(255 255 255 / 0.92); }
 .rounded-full { border-radius: var(--radius-full); }
-.text-primary { color: var(--color-primary); }
+.text-primary { color: var(--color-ink); }
 .text-secondary { color: var(--color-neutral-600); }
-.text-accent { color: var(--color-accent); }
-.text-success { color: var(--color-success); }
-.text-warning { color: var(--color-warning); }
-.text-error { color: var(--color-error); }
+.text-accent { color: var(--color-accent-ink); }
+.text-success { color: var(--color-success-ink); }
+.text-warning { color: var(--color-warning-ink); }
+.text-error { color: var(--color-error-ink); }
 .text-gray-200 { color: var(--color-gray-200); }
 .text-gray-400 { color: var(--color-gray-400); }
 .text-gray-500 { color: var(--color-gray-500); }
@@ -518,13 +576,13 @@ img {
 .cursor-pointer { cursor: pointer; }
 .transition-colors { transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast); }
 .transition-transform { transition: transform var(--transition-fast); }
-.hover\:text-primary:hover { color: var(--color-primary); }
+.hover\:text-primary:hover { color: var(--color-ink); }
 .hover\:bg-gray-100:hover { background-color: var(--color-gray-100); }
 .hover\:bg-primary\/5:hover { background-color: rgb(11 29 58 / 0.05); }
 .hover\:underline:hover { text-decoration: underline; }
 .hover\:scale-105:hover { transform: scale(1.05); }
 .group:hover .group-hover\:bg-primary\/10 { background-color: rgb(11 29 58 / 0.1); }
-.accent-primary { accent-color: var(--color-primary); }
+.accent-primary { accent-color: var(--color-ink); }
 
 /* Display */
 .block { display: block; }
@@ -650,17 +708,17 @@ img {
 }
 
 .btn-secondary {
-  background-color: var(--color-primary);
+  background-color: var(--color-fill);
   color: var(--color-secondary);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: var(--color-primary-light);
+  background-color: var(--color-fill-hover);
 }
 
 .btn-ghost {
   background-color: transparent;
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -678,13 +736,13 @@ img {
 
 .btn-outline {
   background-color: transparent;
-  border: 2px solid var(--color-primary);
-  color: var(--color-primary);
+  border: 2px solid var(--color-ink);
+  color: var(--color-ink);
 }
 
 .btn-outline:hover:not(:disabled) {
-  background-color: var(--color-primary);
-  color: var(--color-secondary);
+  background-color: var(--color-ink);
+  color: var(--color-surface);
 }
 
 .btn-sm {
@@ -716,24 +774,28 @@ input, select, textarea, button {
   margin-bottom: var(--space-1);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .form-input {
   width: 100%;
   padding: var(--space-3) var(--space-4);
   font-size: var(--font-size-base);
-  color: var(--color-primary);
-  background-color: var(--color-secondary);
-  border: 1px solid var(--color-neutral-300);
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-control-edge);
   border-radius: var(--radius-lg);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .form-input:focus {
-  outline: none;
-  border-color: var(--color-accent);
+  outline: 2px solid transparent; /* shows in Windows contrast themes, where box-shadow does not */
+  border-color: var(--color-accent-ink);
   box-shadow: 0 0 0 3px var(--color-accent-light);
+}
+
+.form-input[aria-invalid="true"] {
+  border-color: var(--color-error-ink);
 }
 
 .form-input::placeholder {
@@ -748,7 +810,7 @@ input, select, textarea, button {
 .form-error {
   margin-top: var(--space-1);
   font-size: var(--font-size-xs);
-  color: var(--color-error);
+  color: var(--color-error-ink);
 }
 
 .form-help {
@@ -818,7 +880,7 @@ input, select, textarea, button {
    Cards (Base)
    ======================================== */
 .card {
-  background: var(--color-secondary);
+  background: var(--color-surface);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-sm);
@@ -841,5 +903,32 @@ input, select, textarea, button {
 
 /* Print Styles */
 @media print {
-  .no-print { display: none !important; }
+  .no-print, .skip-link { display: none !important; } /* a fixed link would print over the page */
+}
+/* Room for what JavaScript is about to add (services/catalog.js removes
+   aria-busy), so the footer and the page below don't jump as it arrives. */
+[id$='-grid'][aria-busy='true'],
+#featured-laptops[aria-busy='true'],
+#product-gallery[aria-busy='true'] { min-height: 100vh; }
+
+[id$='-grid'][aria-busy='true']::before,
+#featured-laptops[aria-busy='true']::before {
+  content: 'Loading\2026';
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-neutral-600, #4b5563);
+}
+
+/* The details column is still empty: shown once, in place, when it is filled. */
+#product-gallery[aria-busy='true'] .grid > div:last-child { visibility: hidden; }
+
+/* The filters appear above the list: their height, measured per width. */
+#laptop-filter-bar[aria-busy='true'] { min-height: 145px; }
+#accessory-filter-bar[aria-busy='true'] { min-height: 97px; }
+@media (min-width: 640px) {
+  #laptop-filter-bar[aria-busy='true'] { min-height: 100px; }
+  #accessory-filter-bar[aria-busy='true'] { min-height: 48px; }
+}
+@media (min-width: 1024px) {
+  #laptop-filter-bar[aria-busy='true'] { min-height: 246px; }
 }

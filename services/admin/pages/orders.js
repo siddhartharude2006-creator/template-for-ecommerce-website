@@ -1,7 +1,8 @@
 /**
  * Admin → Orders: order history from the live database, with a button to mark
  * each order done (and back to "to do" if it was clicked by mistake), or
- * cancel it, which puts its stock back. Also keeps serial numbers and a
+ * cancel it, which puts its stock back. Each of these can be undone, in the
+ * message and with a button on the order. Also keeps serial numbers and a
  * private note on an order, and removes a customer's details on request.
  * Each tab is loaded page by page, so old open orders are never left out.
  * Needs the live API (VITE_API_BASE_URL); without it orders only exist in
@@ -14,7 +15,8 @@ import { escapeHtml, formatCurrency } from '../../utils.js';
 import { config } from '../../config.js';
 import { loadSettings } from '../settingsStore.js';
 import { openConfirmDialog, openModal } from '../../../components/admin/modal/modal.js';
-import { cancelledOnWhatsappUrl, confirmOnWhatsappUrl, formatDay, isOpen, openOrdersFromSamePhone, warrantyEnd, warrantyOnWhatsappUrl } from '../orderContact.js';
+import { hasNewOrder, markOrdersSeen } from '../orderAlerts.js';
+import { cancelledOnWhatsappUrl, confirmOnWhatsappUrl, formatDay, isOpen, openOrdersFromSamePhone, readyOnWhatsappUrl, warrantyEnd, warrantyOnWhatsappUrl } from '../orderContact.js';
 
 const PAYMENT_LABELS = {
   'contact-owner': 'Pay at shop / on delivery',
@@ -92,7 +94,9 @@ function openDetails(order, onSave) {
 function orderCard(order, openContacts) {
   const open = isOpen(order);
   const cancelled = order.fulfilment === 'cancelled';
-  const [badge, tone] = cancelled ? ['Cancelled', 'danger'] : open ? ['To do', 'warn'] : ['Done', 'ok'];
+  const ready = open && Boolean(order.readyAt);
+  const delivery = order.deliveryMethod === 'delivery';
+  const [badge, tone] = cancelled ? ['Cancelled', 'danger'] : ready ? [delivery ? 'On its way' : 'Ready to collect', 'ok'] : open ? ['To do', 'warn'] : ['Done', 'ok'];
   const finished = cancelled ? ['Cancelled', order.cancelledAt] : ['Done', order.completedAt];
   const items = (order.items || [])
     .map((i) => `<li>${escapeHtml(i.name)} × ${Number(i.qty)} — ${formatCurrency(Number(i.price) * Number(i.qty))}${itemRecord(order, i)}</li>`)
@@ -108,8 +112,10 @@ function orderCard(order, openContacts) {
   const samePhone = open ? openOrdersFromSamePhone(order, openContacts) : 0;
   const [whatsappUrl, whatsappLabel] = cancelled
     ? [cancelledOnWhatsappUrl(order, config.shop.name), 'Tell Customer on WhatsApp']
+    : ready
+      ? [readyOnWhatsappUrl(order, config.shop), delivery ? 'Tell Customer It Is on Its Way' : 'Tell Customer It Is Ready']
     : open
-      ? [confirmOnWhatsappUrl(order, config.shop.name), 'Confirm on WhatsApp']
+      ? [confirmOnWhatsappUrl(order, config.shop.name, config.shop.siteUrl), 'Confirm on WhatsApp']
       : [warrantyOnWhatsappUrl(order, config.shop.name), 'Send Warranty on WhatsApp'];
   const id = escapeHtml(order.id);
   return `
@@ -121,12 +127,14 @@ function orderCard(order, openContacts) {
             ${order.highValueConfirmation && !cancelled ? '<span class="c-admin-badge c-admin-badge--danger">Confirm by phone</span>' : ''}
             ${samePhone > 1 ? `<span class="c-admin-badge c-admin-badge--warn">${samePhone} open orders from this phone</span>` : ''}
           </h2>
-          <p class="c-admin-order__meta">Placed ${escapeHtml(when(order.createdAt))}${!open && finished[1] ? ` · ${finished[0]} ${escapeHtml(when(finished[1]))}` : ''}</p>
+          <p class="c-admin-order__meta">Placed ${escapeHtml(when(order.createdAt))}${ready ? ` · ${delivery ? 'Left' : 'Ready'} ${escapeHtml(when(order.readyAt))}` : ''}${!open && finished[1] ? ` · ${finished[0]} ${escapeHtml(when(finished[1]))}` : ''}</p>
         </div>
         <div class="flex flex-wrap gap-2">
         ${whatsappUrl ? `<a class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer">${whatsappLabel}</a>` : ''}
         <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" data-details="${id}">Serial Number &amp; Note</button>
-        ${open ? `<button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" data-cancel="${escapeHtml(order.id)}">Cancel Order</button>` : ''}
+        ${open ? `<button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" data-cancel="${escapeHtml(order.id)}">Cancel Order</button>
+        <button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" data-ready="${id}">${ready ? (delivery ? 'Not on Its Way Yet' : 'Not Ready Yet') : delivery ? 'On Its Way' : 'Mark Ready'}</button>` : ''}
+        ${cancelled && !order.erasedAt ? `<button type="button" class="c-admin-btn c-admin-btn--outline c-admin-btn--sm" data-uncancel="${id}">Bring Order Back</button>` : ''}
         ${
           cancelled || order.erasedAt
             ? ''
@@ -175,6 +183,7 @@ if (initAdminShell('orders')) {
   let search = '';
   let latest = 0; // only the newest request may change the page
   let loading = null; // the options of the load that is running
+  const newBar = document.getElementById('orders-new');
 
   const tabOf = (order) => (isOpen(order) ? 'open' : order.fulfilment);
 
@@ -202,6 +211,7 @@ if (initAdminShell('orders')) {
     }
     orders = orders.map((o) => (o.id === updated.id ? updated : o));
     render();
+    window.dispatchEvent(new CustomEvent('admin:orders-changed')); // the number in the menu
     // An answer on its way may be older than this change: ask again.
     if (loading || !before) load(loading || {});
   };
@@ -237,6 +247,11 @@ if (initAdminShell('orders')) {
       ({ next, counts, openContacts } = page);
       noteEl.textContent = '';
       render();
+      if (!more && !search && ['open', 'all'].includes(filter)) {
+        newBar.hidden = true;
+        if (orders.length) markOrdersSeen(orders[0].createdAt);
+        window.dispatchEvent(new CustomEvent('admin:orders-changed'));
+      }
       if (more && wasOnButton && added.length) focusOrder(added[0].id);
     } catch (err) {
       if (mine !== latest) return;
@@ -270,6 +285,17 @@ if (initAdminShell('orders')) {
         load();
       })
     );
+    // Never redraw under the owner's hands: offer it.
+    window.addEventListener('admin:orders', ({ detail }) => {
+      newBar.hidden = !hasNewOrder(detail) || orders.some((o) => o.id === detail.newest.id);
+      document.getElementById('orders-new-text').textContent = newBar.hidden ? '' : `New order ${detail.newest.id} has arrived.`;
+    });
+    document.getElementById('orders-new-btn').addEventListener('click', () => {
+      searchEl.value = '';
+      search = '';
+      document.querySelector('[data-filter="open"]').click();
+      document.querySelector('[data-filter="open"]').focus();
+    });
     document.getElementById('orders-refresh-btn')?.addEventListener('click', () => load());
     moreBtn.addEventListener('click', () => loading || load({ more: true }));
 
@@ -290,6 +316,40 @@ if (initAdminShell('orders')) {
       searchNow();
     });
 
+    const undoWith = (onClick) => ({ label: 'Undo', onClick });
+
+    /** One change to an order: show the result, keep the keyboard on it, and offer Undo. */
+    const change = async (id, request, message, undo, btn) => {
+      if (btn) btn.disabled = true;
+      try {
+        replace(await request());
+        focusOrder(id);
+        showToast(message, 'success', undefined, undo ? undoWith(undo) : null);
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        showToast(err.message || 'Could not update the order.', 'error', 8000);
+      }
+    };
+    const uncancelOrder = (id, btn) =>
+      change(id, () => apiClient.uncancelOrder(id), 'The order is open again and its items are taken out of stock. If you told the customer it was cancelled, tell them again.', null, btn);
+    const setReady = (order, ready, btn) => {
+      const delivery = order.deliveryMethod === 'delivery';
+      return change(
+        order.id,
+        () => apiClient.setOrderReady(order.id, ready),
+        ready ? `Marked as ${delivery ? 'on its way' : 'ready to collect'}. Now tell the customer on WhatsApp.` : 'Taken back: the customer no longer sees it.',
+        () => setReady(order, !ready),
+        btn
+      );
+    };
+    /** Undo "Done", or undo "Reopen" with the day it was done before, so the warranty dates stay. */
+    const setBack = (before) =>
+      change(
+        before.id,
+        () => apiClient.setOrderFulfilment(before.id, isOpen(before) ? 'open' : 'done', { completedAt: before.completedAt || undefined }),
+        isOpen(before) ? 'Undone: the order is back in To Do.' : 'Undone: the order is marked as done again.'
+      );
+
     const cancelOrder = async (id) => {
       try {
         const { stockNotReturned = [], ...updated } = await apiClient.setOrderFulfilment(id, 'cancelled');
@@ -298,7 +358,7 @@ if (initAdminShell('orders')) {
         if (stockNotReturned.length) {
           showToast(`Order cancelled, but the stock of ${stockNotReturned.join(', ')} was not put back. Check it in Quick Stock.`, 'warning', 10000);
         } else {
-          showToast('Order cancelled and stock put back. Let the customer know: see the Cancelled tab.', 'success', 8000);
+          showToast('Order cancelled and stock put back. Let the customer know: see the Cancelled tab.', 'success', 12000, undoWith(() => uncancelOrder(id)));
         }
       } catch (err) {
         showToast(err.message || 'Could not cancel the order.', 'error');
@@ -315,12 +375,16 @@ if (initAdminShell('orders')) {
       }
     };
 
-    const setFulfilment = async (btn) => {
+    const setFulfilment = async (btn, before) => {
       btn.disabled = true;
       try {
-        const updated = await apiClient.setOrderFulfilment(btn.dataset.id, btn.dataset.set);
+        const { alreadyDone, ...updated } = await apiClient.setOrderFulfilment(btn.dataset.id, btn.dataset.set);
         replace(updated);
         focusOrder(updated.id);
+        if (alreadyDone) {
+          showToast(`This order was already marked as done on ${when(updated.completedAt)}. That date stays.`, 'info', 8000);
+          return;
+        }
         const warranty = updated.items.some((i) => warrantyEnd(updated, i));
         showToast(
           updated.fulfilment !== 'done'
@@ -329,7 +393,8 @@ if (initAdminShell('orders')) {
               ? 'Order marked as done. In the Done tab you can add the serial number and send the warranty on WhatsApp.'
               : 'Order marked as done.',
           'success',
-          warranty ? 8000 : undefined
+          undefined,
+          undoWith(() => setBack(before))
         );
       } catch (err) {
         btn.disabled = false;
@@ -340,9 +405,11 @@ if (initAdminShell('orders')) {
     listEl.addEventListener('click', (e) => {
       const btn = e.target.closest('button');
       if (!btn) return;
-      const order = orders.find((o) => o.id === (btn.dataset.cancel || btn.dataset.details || btn.dataset.erase || btn.dataset.id));
+      const order = orders.find((o) => o.id === (btn.dataset.cancel || btn.dataset.ready || btn.dataset.uncancel || btn.dataset.details || btn.dataset.erase || btn.dataset.id));
       if (!order) return;
-      if (btn.dataset.set) setFulfilment(btn);
+      if (btn.dataset.set) setFulfilment(btn, order);
+      if (btn.dataset.ready) setReady(order, !order.readyAt, btn);
+      if (btn.dataset.uncancel) uncancelOrder(order.id, btn);
       if (btn.dataset.details) {
         openDetails(order, async (details) => {
           replace(await apiClient.setOrderDetails(order.id, details));
@@ -353,7 +420,7 @@ if (initAdminShell('orders')) {
       if (btn.dataset.cancel) {
         openConfirmDialog({
           title: 'Cancel This Order?',
-          message: `Order ${order.id} for ${order.customer?.name || 'this customer'} will be cancelled and its items go back in stock. This cannot be undone.`,
+          message: `Order ${order.id} for ${order.customer?.name || 'this customer'} will be cancelled and its items go back in stock. You can bring it back later while the items are still in stock.`,
           confirmLabel: 'Cancel the Order',
           cancelLabel: 'Keep the Order',
           onConfirm: () => cancelOrder(order.id),

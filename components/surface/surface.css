@@ -6,10 +6,10 @@
 
 /* ---------- Page backdrop ---------- */
 .c-page {
-  background: linear-gradient(180deg, var(--hue-soft) 0, #fff 34rem);
+  background: linear-gradient(180deg, var(--hue-soft) 0, var(--color-bg) 34rem);
 }
 .c-page > section.bg-gray-50 {
-  background: linear-gradient(180deg, #fff 0%, var(--hue-soft) 100%);
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--hue-soft) 100%);
 }
 .c-page > #product-gallery { padding-top: var(--space-6); }
 
@@ -17,7 +17,7 @@
 main .text-gray-500,
 main .form-help { color: var(--color-neutral-600); }
 main .text-error,
-main .form-error { color: #B91C1C; }
+main .form-error { color: var(--color-danger-ink); }
 main .form-input::placeholder { color: var(--color-neutral-500); }
 
 /* ---------- Section bands (home) ---------- */
@@ -29,7 +29,7 @@ main .form-input::placeholder { color: var(--color-neutral-500); }
   background:
     radial-gradient(38rem 26rem at 8% 0%, var(--hue-soft) 0%, transparent 70%),
     radial-gradient(34rem 26rem at 96% 100%, var(--hue-soft) 0%, transparent 70%),
-    #fff;
+    var(--color-bg);
 }
 .c-band--solid { background: var(--hue-soft); }
 /* A folded edge: the band tucks under the one above it */
@@ -45,7 +45,7 @@ main .form-input::placeholder { color: var(--color-neutral-500); }
 
 /* ---------- Cards ---------- */
 main .card {
-  border-color: rgb(11 29 58 / 0.1);
+  border-color: var(--color-hairline);
   border-radius: var(--radius-2xl);
   box-shadow: 0 2px 0 rgb(11 29 58 / 0.08), 0 14px 28px -18px rgb(11 29 58 / 0.35);
 }
@@ -64,13 +64,13 @@ main:not(.c-home) .card:not(.c-service):hover { transform: none; }
   .c-reviews { grid-template-columns: 1fr; }
 }
 .c-review {
-  background: linear-gradient(180deg, #fff 0%, var(--hue-soft) 100%);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--hue-soft) 100%);
   height: 100%;
 }
 main .c-review { border-bottom: 5px solid var(--hue); }
 .c-review { display: flex; flex-direction: column; gap: var(--space-2); }
 .c-review__stars {
-  color: var(--color-marigold-deep);
+  color: var(--color-marigold-ink);
   letter-spacing: 0.12em;
   font-size: var(--font-size-lg);
 }
@@ -82,13 +82,13 @@ main .c-review { border-bottom: 5px solid var(--hue); }
   overflow-wrap: anywhere;
 }
 .c-review__by { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); font-size: var(--font-size-xs); color: var(--color-neutral-600); overflow-wrap: anywhere; }
-.c-review__by strong { color: var(--color-primary); }
+.c-review__by strong { color: var(--color-ink); }
 .c-review__source { display: inline-flex; align-items: center; min-height: 24px; text-decoration: underline; }
 
 /* ---------- Service cards ---------- */
 main .c-service { border-top: 5px solid var(--hue); }
 .c-service__name { font-size: var(--font-size-xl); }
-.c-service .badge-info { background: var(--hue-soft); color: var(--hue-deep); }
+.c-service .badge-info { background: var(--hue-soft); color: var(--hue-ink); }
 
 /* Spacing helpers the checkout, account, contact and receipt markup already
    uses but global.css never defined (their cards had no inner padding) */
@@ -100,8 +100,8 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
 
 /* ---------- Panels: filters, forms, store card ---------- */
 #laptop-filter-controls {
-  background: #fff;
-  border-color: rgb(11 29 58 / 0.12);
+  background: var(--color-surface);
+  border-color: var(--color-hairline-strong);
   border-top: 4px solid var(--hue);
   box-shadow: 0 14px 28px -20px rgb(11 29 58 / 0.4);
 }
@@ -122,7 +122,7 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   min-height: 44px;
   cursor: pointer;
   font-weight: var(--font-weight-semibold);
-  color: var(--hue-deep);
+  color: var(--hue-ink);
 }
 .c-grades summary::before {
   content: '?';
@@ -149,7 +149,7 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   justify-content: space-between;
   align-items: baseline;
   margin-bottom: 0;
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 .c-checkout-total strong { font-family: var(--font-family-heading); font-size: var(--font-size-2xl); }
 @media (min-width: 1024px) {
@@ -157,8 +157,8 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
 }
 .c-panel {
   padding: var(--space-6);
-  background: #fff;
-  border: 1px solid rgb(11 29 58 / 0.1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
   border-top: 5px solid var(--hue);
   border-radius: var(--radius-2xl);
   box-shadow: 0 2px 0 rgb(11 29 58 / 0.08), 0 24px 40px -28px rgb(11 29 58 / 0.45);
@@ -196,7 +196,7 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
 @media (min-width: 1024px) and (min-height: 800px) {
   .c-stage { position: sticky; top: 12rem; } /* below the sticky header */
 }
-.c-stage .thumb[aria-pressed='true'] { border: 2px solid var(--color-primary); }
+.c-stage .thumb[aria-pressed='true'] { border: 2px solid var(--color-ink); }
 #specs-table tr:nth-child(odd) { background: var(--hue-soft); }
 #specs-table th { width: 34%; text-align: left; font-weight: var(--font-weight-normal); }
 #specs-table th,
@@ -215,7 +215,7 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   margin-bottom: var(--space-6);
 }
 .c-buy .btn { padding-inline: var(--space-2); }
-.c-buy [data-wishlist-toggle] { color: var(--color-pink-deep); }
+.c-buy [data-wishlist-toggle] { color: var(--color-pink-ink); }
 .c-buy [data-wishlist-toggle].btn-outline { border-color: currentColor; }
 .c-buy [data-wishlist-toggle]:hover:not(:disabled) { color: #fff; background: var(--color-pink-deep); }
 
@@ -230,7 +230,7 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  background: #fff;
+  background: var(--color-surface);
   border-top: 4px solid var(--color-coral);
   box-shadow: 0 -12px 24px -16px rgb(11 29 58 / 0.55);
 }
@@ -255,8 +255,8 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   gap: var(--space-4);
   margin-bottom: var(--space-8);
   padding: var(--space-4);
-  background: #fff;
-  border: 1px solid rgb(11 29 58 / 0.1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-2xl);
 }
 .c-promises:empty { display: none; }
@@ -267,7 +267,7 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   font-size: var(--font-size-sm);
   color: var(--color-neutral-700);
 }
-.c-promises__item strong { color: var(--color-primary); }
+.c-promises__item strong { color: var(--color-ink); }
 @media (min-width: 640px) {
   .c-promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -283,8 +283,8 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
   max-width: 52rem;
   margin: 0 auto var(--space-4);
   padding: var(--space-4) var(--space-5);
-  background: #fff;
-  border: 1px solid rgb(11 29 58 / 0.1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-hairline);
   border-left: 5px solid var(--hue);
   border-radius: var(--radius-xl);
 }
@@ -293,9 +293,36 @@ main .space-y-8 > * + * { margin-top: var(--space-8); }
 .c-page #about h3 { font-size: var(--font-size-xl); }
 .c-page #contact h2,
 .c-page #contact h3 { font-size: var(--font-size-2xl); }
-.c-page #contact #map { background: #fff; border-top: 5px solid var(--hue); }
+.c-page #contact #map { background: var(--color-surface); border-top: 5px solid var(--hue); }
 
 .c-page .faq-accordion .faq-question { min-height: 44px; }
 
 /* Icons drawn without a stroke colour in contact.html */
 .c-page #contact svg:not([stroke]) { stroke: currentColor; }
+
+/* Filters in use, each removable */
+.c-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.c-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.c-chip:hover { background: var(--color-neutral-100); }
+.c-chip:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }

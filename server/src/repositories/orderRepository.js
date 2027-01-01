@@ -18,6 +18,7 @@ const OrderSchema = new mongoose.Schema(
     onceKey: { type: String, unique: true, sparse: true },
     status: { type: String, required: true },
     fulfilment: { type: String, enum: ['open', 'done', 'cancelled'], default: 'open' },
+    readyAt: { type: Date, default: null }, // can be collected, or is on its way
     completedAt: { type: Date, default: null },
     cancelledAt: { type: Date, default: null },
     erasedAt: { type: Date, default: null }, // customer details removed
@@ -61,8 +62,8 @@ const iso = (date) => (date ? new Date(date).toISOString() : null);
 
 function toPlain(doc) {
   if (!doc) return null;
-  const { _id, __v, onceKey, createdAt, updatedAt, completedAt, cancelledAt, erasedAt, ...rest } = doc;
-  return { ...rest, createdAt: iso(createdAt), completedAt: iso(completedAt), cancelledAt: iso(cancelledAt), erasedAt: iso(erasedAt) };
+  const { _id, __v, onceKey, createdAt, updatedAt, readyAt, completedAt, cancelledAt, erasedAt, ...rest } = doc;
+  return { ...rest, createdAt: iso(createdAt), readyAt: iso(readyAt), completedAt: iso(completedAt), cancelledAt: iso(cancelledAt), erasedAt: iso(erasedAt) };
 }
 
 const containing = (text) => new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
@@ -151,14 +152,15 @@ export const mongoOrderRepository = {
    * 'open' or 'done'. Null when there is no such order, it was cancelled, or
    * it should be reopened but its customer details are gone. An order that is
    * already done keeps its date, because its warranty runs from there.
+   * `completedAt`: the day it was done before, when a reopening is undone.
    */
-  async setFulfilment(id, fulfilment) {
+  async setFulfilment(id, fulfilment, { completedAt = new Date() } = {}) {
     if (fulfilment === 'open') {
       const query = { id, fulfilment: { $ne: 'cancelled' }, erasedAt: null };
       return toPlain(await Order.findOneAndUpdate(query, { fulfilment, completedAt: null }, { returnDocument: 'after' }).lean());
     }
     const query = { id, fulfilment: { $nin: ['cancelled', 'done'] } };
-    const doc = await Order.findOneAndUpdate(query, { fulfilment, completedAt: new Date() }, { returnDocument: 'after' }).lean();
+    const doc = await Order.findOneAndUpdate(query, { fulfilment, completedAt }, { returnDocument: 'after' }).lean();
     return toPlain(doc || (await Order.findOne({ id, fulfilment: 'done' }).lean()));
   },
   /**
@@ -173,6 +175,26 @@ export const mongoOrderRepository = {
       { returnDocument: 'after', session }
     ).lean();
     return toPlain(doc);
+  },
+  /** A cancelled order is open again. Null when it isn't cancelled, or its customer details are gone. */
+  async uncancel(id, { session } = {}) {
+    const query = { id, fulfilment: 'cancelled', erasedAt: null };
+    return toPlain(await Order.findOneAndUpdate(query, { fulfilment: 'open', cancelledAt: null }, { returnDocument: 'after', session }).lean());
+  },
+  /** An open order is ready (keeps its first date), or not after all. Null when it isn't open. */
+  async setReady(id, ready) {
+    const query = { id, fulfilment: OPEN };
+    if (!ready) return toPlain(await Order.findOneAndUpdate(query, { readyAt: null }, { returnDocument: 'after' }).lean());
+    const doc = await Order.findOneAndUpdate({ ...query, readyAt: null }, { readyAt: new Date() }, { returnDocument: 'after' }).lean();
+    return toPlain(doc || (await Order.findOne(query).lean()));
+  },
+  /** { open: how many orders are still to do, newest: { id, createdAt } | null }. */
+  async summary() {
+    const [open, newest] = await Promise.all([
+      Order.countDocuments({ fulfilment: OPEN }),
+      Order.findOne({ fulfilment: OPEN }, { id: 1, createdAt: 1 }).sort({ createdAt: -1, _id: -1 }).lean(),
+    ]);
+    return { open, newest: newest ? { id: newest.id, createdAt: iso(newest.createdAt) } : null };
   },
   /**
    * The owner's note, and serial numbers as { slug: [..] }; what is left out

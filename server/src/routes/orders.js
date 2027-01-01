@@ -10,6 +10,12 @@
  *                                      the checkout asks whether its order
  *                                      arrived. Only the browser that made the
  *                                      long random key knows it.
+ * POST  /api/orders/track            — public: { id, phone } → where the order is
+ *                                      now. Needs the order number and the phone
+ *                                      number it was placed with; never returns
+ *                                      who ordered it or the address.
+ * GET   /api/orders/summary          — admin only: { open, newest } for the
+ *                                      new-order alert in the admin.
  * GET   /api/orders[?fulfilment=]    — admin only: order history, newest first.
  *                                      With ?limit= one page of it: { orders,
  *                                      next, counts, openContacts }; also takes
@@ -20,7 +26,14 @@
  *                                      order. Can't be undone.
  * PATCH /api/orders/:id/fulfilment   — admin only: { fulfilment: "open"|"done"|
  *                                      "cancelled" }. Cancelling puts the stock
- *                                      back, once, and can't be undone.
+ *                                      back, once. Moving an order back to done
+ *                                      may give the day it was done before
+ *                                      ({ completedAt }), so that undoing a
+ *                                      reopened order keeps its warranty dates.
+ * PATCH /api/orders/:id/ready        — admin only: { ready: true|false }: an open
+ *                                      order can be collected, or is on its way.
+ * POST  /api/orders/:id/uncancel     — admin only: a cancelled order is open again
+ *                                      and takes its stock, or nothing changes.
  *
  * Orders hold customer contact details, so only creating is public. Creating
  * takes stock, so it is limited per visitor and per phone number; otherwise
@@ -37,6 +50,8 @@ const MAX_QTY = 10;
 // Mobile networks put many customers behind one IP address, so that limit is looser.
 const VISITOR_LIMIT = { max: 10, windowMs: 60 * 60 * 1000 };
 const PHONE_LIMIT = { max: 5, windowMs: 24 * 60 * 60 * 1000 };
+// Wrong order number and phone pairs. Right ones are not counted.
+const TRACK_LIMIT = { max: 20, windowMs: 60 * 60 * 1000 };
 // While an order is being saved, a repeat of it waits for the result.
 const SAME_ORDER = { windowMs: 60 * 1000, checks: 10, waitMs: 500 };
 // The shop has no payment gateway: every order is paid in person. A browser
@@ -135,6 +150,32 @@ function forCustomer(order) {
   return rest;
 }
 
+const lastTen = (phone) => String(phone || '').replace(/\D/g, '').slice(-10);
+
+/** What the tracking page may show: nothing about who ordered, or where it goes. */
+function forTracking(order) {
+  const { id, fulfilment, createdAt, readyAt, completedAt, cancelledAt, deliveryMethod, subtotal, deliveryCharge, total } = order;
+  return {
+    id,
+    fulfilment: fulfilment || 'open',
+    createdAt,
+    readyAt: readyAt || null,
+    completedAt,
+    cancelledAt,
+    deliveryMethod,
+    items: order.items.map(({ name, qty, price, warrantyMonths }) => ({ name, qty, price, warrantyMonths })),
+    subtotal,
+    deliveryCharge,
+    total,
+  };
+}
+
+/** The day an order was done before, as the admin page sent it back. Undefined when it can't be right. */
+function earlierDate(value, order) {
+  const time = typeof value === 'string' ? Date.parse(value) : NaN;
+  return time >= Date.parse(order?.createdAt) && time <= Date.now() ? new Date(time) : undefined;
+}
+
 export function createOrdersRouter({ orderRepository, productRepository, settingsRepository, atomically, limiter, defaultSettings }, { requireAdmin }) {
   const router = Router();
 
@@ -176,6 +217,40 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
       }
       return { ...order, stockNotReturned };
     });
+
+  /**
+   * Open a cancelled order again. Its units were put back in stock, so they
+   * have to be there still. Returns { order }, { missing: name } or {} when
+   * the order isn't cancelled (any more).
+   */
+  async function uncancelOrder(id) {
+    let missing;
+    try {
+      const order = await atomically(async ({ session, onUndo }) => {
+        missing = undefined;
+        const cancelled = await orderRepository.get(id);
+        if (cancelled?.fulfilment !== 'cancelled' || cancelled.erasedAt) return null;
+        for (const { slug, name, qty, category } of cancelled.items) {
+          if (category === 'service') continue;
+          if (!(await productRepository.decrementStock(slug, qty, { session }))) {
+            missing = name;
+            throw new Error('Not in stock.');
+          }
+          onUndo(() => productRepository.restoreStock(slug, qty));
+        }
+        const opened = await orderRepository.uncancel(id, { session });
+        if (!opened) throw new Error('Someone else was first.'); // puts the stock back
+        return opened;
+      });
+      return { order };
+    } catch (err) {
+      // A second click, or another tab, may have brought it back in the meantime.
+      const now = await orderRepository.get(id);
+      if (now && now.fulfilment !== 'cancelled') return {};
+      if (missing) return { missing };
+      throw err;
+    }
+  }
 
   const refuse = (status, body, headers) => ({ status, body, headers });
 
@@ -363,6 +438,45 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
     }
   });
 
+  router.post('/track', async (req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      const id = clean(req.body?.id, 40).replace(/^#/, '').toUpperCase();
+      const phone = lastTen(clean(req.body?.phone, 30));
+      if (!id || phone.length < 10) {
+        return res.status(400).json({ error: 'Enter your order number and the 10-digit phone number you ordered with.' });
+      }
+      // Counted first and taken back when right, so guesses sent together can't slip past.
+      const key = `track:${visitorKey(req.ip) || 'unknown'}`;
+      const { count, resetAt } = await limiter.hit(key, { windowMs: TRACK_LIMIT.windowMs });
+      if (count > TRACK_LIMIT.max) {
+        await limiter.undo(key);
+        return res
+          .status(429)
+          .set('Retry-After', String(Math.max(1, Math.ceil((resetAt - Date.now()) / 1000))))
+          .json({ error: 'Too many tries. Please wait an hour, or ask the shop.' });
+      }
+      const order = await orderRepository.get(id);
+      // The same answer for a wrong number and a wrong phone: it must not say which orders exist.
+      if (!order || lastTen(order.customer?.phone) !== phone) {
+        return res.status(404).json({ error: 'We found no order with this number and phone. Check both, or ask the shop.', code: 'order_not_found' });
+      }
+      await limiter.undo(key);
+      res.json(forTracking(order));
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/summary', requireAdmin, async (_req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      res.json(await orderRepository.summary());
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.get('/', requireAdmin, async (req, res, next) => {
     try {
       const fulfilment = FULFILMENT.includes(req.query.fulfilment) ? req.query.fulfilment : undefined;
@@ -382,9 +496,11 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
         return res.status(400).json({ error: 'fulfilment must be "open", "done" or "cancelled".' });
       }
       const cancelling = fulfilment === 'cancelled';
+      const before = fulfilment === 'done' ? await orderRepository.get(req.params.id) : null;
+      const completedAt = req.body.completedAt ? earlierDate(req.body.completedAt, before) : undefined;
       const updated = cancelling
         ? await cancelOrder(req.params.id)
-        : await orderRepository.setFulfilment(req.params.id, fulfilment);
+        : await orderRepository.setFulfilment(req.params.id, fulfilment, { completedAt });
       if (!updated) {
         const order = await orderRepository.get(req.params.id);
         if (!order) return res.status(404).json({ error: 'Order not found.' });
@@ -397,7 +513,41 @@ export function createOrdersRouter({ orderRepository, productRepository, setting
                 : 'This order is marked as done. Reopen it first if you want to cancel it.',
         });
       }
-      res.json(updated);
+      // Told apart, so the page doesn't offer to undo what someone else did.
+      res.json(before?.fulfilment === 'done' ? { ...updated, alreadyDone: true } : updated);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch('/:id/ready', requireAdmin, async (req, res, next) => {
+    try {
+      const ready = req.body?.ready;
+      if (typeof ready !== 'boolean') return res.status(400).json({ error: 'ready must be true or false.' });
+      const updated = await orderRepository.setReady(req.params.id, ready);
+      if (updated) return res.json(updated);
+      if (!(await orderRepository.get(req.params.id))) return res.status(404).json({ error: 'Order not found.' });
+      res.status(409).json({ error: 'This order is no longer open. Refresh the page to see it.' });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/uncancel', requireAdmin, async (req, res, next) => {
+    try {
+      const { order, missing } = await uncancelOrder(req.params.id);
+      if (order) return res.json(order);
+      if (missing) {
+        return res.status(409).json({
+          code: 'stock_changed',
+          error: `"${missing}" is not in stock any more, so this order can't be brought back. Nothing was changed. If you still have it, correct its stock first.`,
+        });
+      }
+      const now = await orderRepository.get(req.params.id);
+      if (!now) return res.status(404).json({ error: 'Order not found.' });
+      res.status(409).json({
+        error: now.erasedAt ? 'The customer details of this order were removed, so it cannot be brought back.' : 'This order is not cancelled. Refresh the page to see it.',
+      });
     } catch (err) {
       next(err);
     }

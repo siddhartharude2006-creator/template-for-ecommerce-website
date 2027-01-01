@@ -4,13 +4,9 @@
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
-  background: var(--color-white);
+  background: var(--color-surface);
   box-shadow: 0 10px 24px -18px rgb(11 29 58 / 0.55);
 }
-
-/* The menu lives inside the header's stacking context, so without this the
-   dimming overlay covered it and swallowed taps on its links. */
-.c-header.is-menu-open { z-index: var(--z-modal); }
 
 /* Four-hue ribbon: the colour key for the whole shop */
 .c-header::after {
@@ -76,7 +72,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  color: var(--color-primary);
+  color: var(--color-ink);
   text-decoration: none;
   min-width: 0;
 }
@@ -117,6 +113,8 @@
   border-bottom-right-radius: 0;
   border-right: none;
 }
+
+.c-header__search-input::placeholder { color: var(--color-neutral-500); }
 
 .c-header .c-header__search-btn {
   box-shadow: none; /* sits flush with the field, so no keycap edge */
@@ -172,7 +170,7 @@
 
 .c-header__nav {
   border-top: 1px solid var(--color-gray-200);
-  background: var(--color-white);
+  background: var(--color-surface);
 }
 
 .c-header__nav-list {
@@ -187,7 +185,7 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: var(--space-2) var(--space-4);
-  color: var(--color-primary);
+  color: var(--color-ink);
   border-radius: var(--radius-full);
   transition: all var(--transition-fast);
 }
@@ -205,7 +203,7 @@
 }
 
 .c-header__nav-link:hover {
-  color: var(--hue-deep);
+  color: var(--hue-ink);
   background: var(--hue-soft);
   text-decoration: none;
 }
@@ -222,22 +220,21 @@
 
 .c-header__mobile-menu {
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0 0 0 auto;
   width: 100%;
   max-width: 320px;
-  background: var(--color-white);
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: var(--color-surface);
+  border: 0;
   box-shadow: var(--shadow-xl);
-  transform: translateX(100%);
-  transition: transform var(--transition-normal);
-  z-index: var(--z-modal);
   overflow-y: auto;
 }
 
-.c-header__mobile-menu:not([hidden]) {
-  transform: translateX(0);
-}
+.c-header__mobile-menu::backdrop { background: rgb(0 0 0 / 0.5); }
 
 .c-header__mobile-menu { border-top: 6px solid var(--color-coral); }
 
@@ -278,11 +275,11 @@
   align-items: center;
   gap: var(--space-3);
   background: var(--hue-soft);
-  color: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .c-header__mobile-nav-link:not(.btn):hover {
-  color: var(--color-primary);
+  color: var(--color-ink);
   background: var(--hue-soft);
   text-decoration: none;
 }
@@ -292,24 +289,8 @@
   color: #fff;
 }
 
-.c-header__overlay {
-  position: fixed;
-  inset: 0;
-  background: rgb(0 0 0 / 0.5);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity var(--transition-normal), visibility var(--transition-normal);
-  z-index: calc(var(--z-modal) - 1);
-}
-
-.c-header__overlay:not([hidden]) {
-  opacity: 1;
-  visibility: visible;
-}
-
 @media (min-width: 768px) {
   .c-header__mobile-menu,
-  .c-header__overlay,
   .c-header__menu-toggle {
     display: none;
   }
@@ -327,7 +308,7 @@
   .c-header__main-content { gap: var(--space-2); }
   .c-header__actions { flex-shrink: 0; gap: var(--space-1); }
   .c-header__actions .btn { min-width: 44px; padding: var(--space-2); }
-  .c-header__wishlist { font-size: 1.6rem; line-height: 1; color: var(--color-pink-deep); }
+  .c-header__wishlist { font-size: 1.6rem; line-height: 1; color: var(--color-pink-ink); }
 }
 
 /* Smallest phones: the shop name on two lines instead of cut off */
